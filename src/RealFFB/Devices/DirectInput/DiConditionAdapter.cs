@@ -11,7 +11,9 @@
 //    cf = sqrt(8 / pico); transmissao por engrenagens/correia: rigidez x1,5;
 //  - centragem moldada (direct drive): o centro da mola desloca-se a cada ciclo para que, na posicao
 //    atual, a mola faca sat * tanh(|x| / 0,08) (a mola DI linear dava pouca forca perto do centro);
-//    + ajuda ao regresso (compensa o Natural Damper da base) e travao a chegada ao centro.
+//    + regulador de regresso (0.16): o volante volta ao centro a uma velocidade ligada a velocidade e ao
+//    peso do veiculo, abrandando nos ultimos 30 graus; a ajuda (compensa o Natural Damper da base) so
+//    atua quando o volante vem mais lento do que esse alvo. Substitui o "travao a chegada" da 0.9.4.
 using System;
 
 namespace FS25RealFFB
@@ -20,12 +22,31 @@ namespace FS25RealFFB
     {
         public const double TunedBaseNm = 8.0;
         private const double CenterShapeU = 800.0;
-        private double prevPos = double.NaN, turnFac = 1.0, lastVel, lastDt = 0.016;
+        private double prevPos = double.NaN, turnFac = 1.0, lastVel, velF, lastDt = 0.016;
+        // Regulador de regresso (0.16). Medido em simulacao com uma base calibrada pelo trace de 2026-11-08
+        // (0.9.4: ~0,8 s de 100 graus a 27 km/h): 90 graus -> centro em ~2,0 s a 10 km/h, ~1,35 s a 30 km/h,
+        // ~1,1 s a 50 km/h, sem passar do centro, estavel a 45-100 Hz. Nao e um teste de hardware.
+        private const double WheelDeg = 540.0;          // graus por unidade de eixo (base a 1080 graus)
+        private const double GovKv = 50000.0;           // unidades de forca por (eixo/s) acima do alvo
+        private const double GovBrakeNm = 0.6;          // travao maximo do regulador
+        private const double GovSlowDeg = 30.0;         // abaixo disto o alvo desce em proporcao ao angulo
+        private const double GovMinDegS = 15.0;         // alvo minimo junto ao centro (sem tremer)
+        private const double GovDeadDegS = 8.0;         // excesso ignorado (ruido da posicao)
 
         private static double Clamp(double v, double lo, double hi) { return v < lo ? lo : (v > hi ? hi : v); }
         private static bool Ok(double v) { return !double.IsNaN(v) && !double.IsInfinity(v); }
 
-        public void Reset() { prevPos = double.NaN; turnFac = 1.0; lastVel = 0; }
+        public void Reset() { prevPos = double.NaN; turnFac = 1.0; lastVel = 0; velF = 0; }
+
+        // Velocidade alvo de regresso ao centro, em eixo/s, para o angulo atual (|x| em eixo).
+        public static double ReturnTarget(double kmh, double massT, double scale, double ax)
+        {
+            double w = 50.0 + 2.0 * Math.Max(0, kmh);
+            w *= Clamp(Math.Sqrt(8.0 / Math.Max(0.5, massT)), 0.75, 1.15);
+            w = Math.Min(180.0, w) * Clamp(scale, 0.5, 2.0);
+            double prof = Math.Max(GovMinDegS, w * Math.Min(1.0, ax * WheelDeg / GovSlowDeg));
+            return prof / WheelDeg;
+        }
 
         public FfbOutput Map(ForceRequest r, double wheelPos, double dt, Settings s)
         {
@@ -50,39 +71,37 @@ namespace FS25RealFFB
             if (!s.GearDriven && !r.Follow)
             {
                 int sat = o.SpringSat;
-                o.SpringOffset = ShapeCentering(o.SpringCoef, ref sat, wheelPos, s.ToMag(s.ForceCapNm));
+                o.SpringOffset = ShapeCentering(o.SpringCoef, ref sat, wheelPos, s.ToMag(s.ForceCapNm),
+                    ReturnTarget(r.SpeedKmh, r.MassT, s.ReturnSpeed, Math.Abs(Ok(wheelPos) ? wheelPos : 0)), s.ToMag(GovBrakeNm));
                 o.SpringSat = sat;
-                // travao so a chegada ao centro (ultimos ~25 graus, volante a chegar depressa)
-                if (o.SpringCoef > 0 && Ok(wheelPos))
-                {
-                    double nearC = 1 - Clamp(Math.Abs(wheelPos) / 0.046, 0, 1);
-                    double fast = Clamp((Math.Abs(lastVel) - 0.15) / 0.45, 0, 1);
-                    double add = nearC * fast;
-                    if (add > 0)
-                    {
-                        o.DamperCoef = (int)Math.Max(o.DamperCoef, 6000 * add);
-                        o.DamperSat = Math.Max(o.DamperSat, s.ToMag(0.6 * add));
-                    }
-                }
             }
             return o;
         }
 
-        private int ShapeCentering(int coef, ref int satU, double wheelPos, int capU)
+        private int ShapeCentering(int coef, ref int satU, double wheelPos, int capU, double target, int brakeU)
         {
-            if (coef < 200 || satU <= 0 || !Ok(wheelPos)) { prevPos = double.NaN; turnFac = 1.0; return 0; }
+            if (coef < 200 || satU <= 0 || !Ok(wheelPos)) { prevPos = double.NaN; turnFac = 1.0; velF = 0; return 0; }
             double x = Clamp(wheelPos, -1, 1) * 10000.0;
             double ax = Math.Abs(x);
             double vel = Ok(prevPos) ? (wheelPos - prevPos) / Math.Max(0.002, lastDt) : 0;
             prevPos = wheelPos;
             lastVel = vel;
-            double toward = -vel * Math.Sign(x);
+            velF += (vel - velF) * Clamp(lastDt / 0.02, 0, 1);     // ~20 ms: tira o ruido da posicao
+            double toward = -velF * Math.Sign(x);                   // > 0: a caminho do centro
             double fade = Clamp((ax / 10000.0 - 0.02) / 0.10, 0, 1);
-            double tgt = 1.0 + 0.8 * Clamp(toward / 0.15, 0, 1) * fade;
+            // ajuda ao regresso so quando o volante vem MAIS LENTO do que o alvo (o NDP da base a trava-lo);
+            // antes ajudava mais quanto mais depressa ja vinha
+            double slow = Clamp((0.7 * target - toward) / Math.Max(1e-6, 0.7 * target), 0, 1);
+            double tgt = toward > 0 ? 1.0 + 0.8 * slow * fade : 1.0;
             turnFac += (tgt - turnFac) * Clamp(lastDt / 0.08, 0, 1);
-            // 0.13: a ajuda ao regresso nunca passa o teto ("Maximum force" / pico): antes podia chegar a 1,8x
-            satU = (int)Math.Min(capU, satU * turnFac);
-            double want = satU * Math.Tanh(ax / CenterShapeU);
+            int capSat = (int)Math.Min(capU, satU * turnFac);
+            double want = capSat * Math.Tanh(ax / CenterShapeU);
+            // regulador: a vir mais depressa do que o alvo, a forca para o centro baixa e pode inverter-se
+            // (travao ate GovBrakeNm). So atua a caminho do centro: virar para fora nao muda.
+            double excess = toward - target - GovDeadDegS / WheelDeg;
+            if (excess > 0 && ax * WheelDeg / 10000.0 > 2.0) want -= GovKv * excess;
+            if (want < -brakeU) want = -brakeU;
+            satU = (int)Math.Max(capSat, Math.Abs(want));
             if (ax < 1) return 0;
             double off = x - Math.Sign(x) * want * 10000.0 / coef;
             return (int)Math.Round(Clamp(off, -10000, 10000));

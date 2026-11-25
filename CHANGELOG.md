@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.16.0] - 2026-11-25 (beta, not compiled yet)
+Self-centering that follows the vehicle instead of snapping back. Direct drive wheels only; gear wheels (G29, G27) and the vehicles that do not center (realistic centering) are unchanged.
+
+**What was wrong:** nothing limited how fast the wheel came back to centre. The spring was already at full strength at 12 km/h, and the "return assist" pushed harder the faster the wheel was already coming back, so trucks and cars returned in ~0.7 s at any speed, only braked by the base's Natural Damper.
+
+### Centering
+- **Return speed governor.** The wheel now comes back at a speed tied to the vehicle: (50 + 2 x km/h) degrees per second, at most 180, a little slower for heavy vehicles, and slowing down over the last 30 degrees so it settles on the centre instead of hitting it. If the wheel comes back faster than that, the app brakes it (up to 0.6 Nm). It only acts when the wheel moves **towards** the centre: turning away feels the same. Replaces the 0.9.4 "arrival brake".
+- **Return assist only when the wheel is slow.** The extra push (up to 1.8x) now only helps when the Natural Damper holds the wheel below 70% of that speed; it no longer pushes a wheel that is already fast.
+- **Centering grows up to the reference speed** (30 km/h by default) instead of being full at 12 km/h: lighter and slower when manoeuvring, firmer on the road.
+- **New slider "Return speed"** (50-200 %, default 100 %) on the Force feedback page.
+- Simulated (virtual wheel calibrated to the 0.9.4 measurement on a CSL DD, **not a hardware test**): 90 degrees back to the centre in ~2.9 s at 10 km/h, ~1.2 s at 30 km/h, ~1.1 s at 50 km/h, no overshoot. The old model gave ~0.7 s at every speed. New automated check in `FfbTests`.
+
+### Other
+- "Follow AI / GPS" spring on gear wheels limited to ~55 % of the wheel's peak (it was 2.5 Nm = 100 % of a G29 for the whole AI job).
+- The mod no longer writes the list of vehicle fields to the FS25 `log.txt` every time you enter a vehicle (developer probe, now off by default). Mod version 0.16.0.0.
+
 ## [0.15.2] - 2026-11-15 (beta)
 Support for the **Microsoft Store / Xbox app / PC Game Pass** edition of FS25 (GitHub issue #3).
 

@@ -32,6 +32,7 @@ namespace FS25RealFFB
             { "Damping", "Resistance to fast wheel movements while driving. Higher = calmer, slower wheel." },
             { "Standstill weight (friction)", "Weight of the hydraulic steering when stopped or crawling. Fades as speed rises." },
             { "Reference speed", "Speed at which centering and damping reach full strength." },
+            { "Return speed", "How fast the wheel comes back to centre by itself. 100% = like the vehicle: slow when crawling, quicker at speed, slowing down as it reaches the centre. Lower = slower return. Direct drive wheels only." },
             { "Suspension bumps", "Strength of bumps, potholes and impacts." },
             { "Terrain texture", "Vibration of the ground: tarmac, dirt, grass and field." },
             { "Engine vibration", "Engine vibration. Follows RPM and load; stronger at a standstill, softer while driving." },
@@ -432,6 +433,9 @@ namespace FS25RealFFB
                 delegate(int v) { settings.Friction = v / 100.0; }, Pct));
             flow.Controls.Add(Slider("Reference speed", 5, 80, (int)settings.RefSpeedKmh,
                 delegate(int v) { settings.RefSpeedKmh = v; }, delegate(int v) { return v + " km/h"; }));
+            // 0.16: velocidade do regresso ao centro (global, nao por veiculo)
+            flow.Controls.Add(Slider("Return speed", 50, 200, (int)Math.Round(settings.ReturnSpeed * 100),
+                delegate(int v) { settings.ReturnSpeed = v / 100.0; try { settings.Save(); } catch { } }, Pct));
 
             flow.Controls.Add(Theme.Section(L.T("Terrain and engine"), W));
             flow.Controls.Add(Slider("Suspension bumps", 0, 100, (int)(settings.Bumps * 100),
