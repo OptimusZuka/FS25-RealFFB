@@ -22,13 +22,15 @@ namespace FS25RealFFB
     {
         public const double TunedBaseNm = 8.0;
         private const double CenterShapeU = 800.0;
-        private double prevPos = double.NaN, turnFac = 1.0, lastVel, velF, lastDt = 0.016;
+        private double prevPos = double.NaN, turnFac = 1.0, lastVel, velF, lastDt = 0.016, velAcc;
         // Regulador de regresso (0.16). Medido em simulacao com uma base calibrada pelo trace de 2026-11-08
         // (0.9.4: ~0,8 s de 100 graus a 27 km/h): 90 graus -> centro em ~2,0 s a 10 km/h, ~1,35 s a 30 km/h,
         // ~1,1 s a 50 km/h, sem passar do centro, estavel a 45-100 Hz. Nao e um teste de hardware.
         private const double WheelDeg = 540.0;          // graus por unidade de eixo (base a 1080 graus)
-        private const double GovKv = 50000.0;           // unidades de forca por (eixo/s) acima do alvo
-        private const double GovBrakeNm = 0.6;          // travao maximo do regulador
+        private const double GovKv = 25000.0;           // unidades de forca por (eixo/s) acima do alvo (0.16.1: era 50000)
+        private const double GovBrakeNm = 0.0;          // 0.16.1: sem travao invertido (era 0.6 Nm; fazia o volante parar e arrancar)
+        private const double VelTau = 0.04;             // filtro da velocidade (s)
+        private const double VelStale = 0.06;           // sem mudanca de posicao durante isto = volante parado
         private const double GovSlowDeg = 30.0;         // abaixo disto o alvo desce em proporcao ao angulo
         private const double GovMinDegS = 15.0;         // alvo minimo junto ao centro (sem tremer)
         private const double GovDeadDegS = 8.0;         // excesso ignorado (ruido da posicao)
@@ -36,7 +38,7 @@ namespace FS25RealFFB
         private static double Clamp(double v, double lo, double hi) { return v < lo ? lo : (v > hi ? hi : v); }
         private static bool Ok(double v) { return !double.IsNaN(v) && !double.IsInfinity(v); }
 
-        public void Reset() { prevPos = double.NaN; turnFac = 1.0; lastVel = 0; velF = 0; }
+        public void Reset() { prevPos = double.NaN; turnFac = 1.0; lastVel = 0; velF = 0; velAcc = 0; }
 
         // Velocidade alvo de regresso ao centro, em eixo/s, para o angulo atual (|x| em eixo).
         public static double ReturnTarget(double kmh, double massT, double scale, double ax)
@@ -80,13 +82,21 @@ namespace FS25RealFFB
 
         private int ShapeCentering(int coef, ref int satU, double wheelPos, int capU, double target, int brakeU)
         {
-            if (coef < 200 || satU <= 0 || !Ok(wheelPos)) { prevPos = double.NaN; turnFac = 1.0; velF = 0; return 0; }
+            if (coef < 200 || satU <= 0 || !Ok(wheelPos)) { prevPos = double.NaN; turnFac = 1.0; velF = 0; velAcc = 0; return 0; }
             double x = Clamp(wheelPos, -1, 1) * 10000.0;
             double ax = Math.Abs(x);
-            double vel = Ok(prevPos) ? (wheelPos - prevPos) / Math.Max(0.002, lastDt) : 0;
-            prevPos = wheelPos;
-            lastVel = vel;
-            velF += (vel - velF) * Clamp(lastDt / 0.02, 0, 1);     // ~20 ms: tira o ruido da posicao
+            // 0.16.1: velocidade medida so quando a posicao muda. Uma leitura repetida (o driver ainda nao
+            // tinha posicao nova) dava velocidade 0 e a seguinte o dobro: o regulador ajudava e travava aos
+            // solavancos ("volta, trava, volta"). Sem mudanca durante VelStale, o volante esta parado mesmo.
+            velAcc += Math.Max(0.001, lastDt);
+            if (!Ok(prevPos)) { prevPos = wheelPos; velAcc = 0; }
+            else if (wheelPos != prevPos || velAcc >= VelStale)
+            {
+                double vel = (wheelPos - prevPos) / velAcc;
+                lastVel = vel;
+                velF += (vel - velF) * Clamp(velAcc / VelTau, 0, 1);
+                prevPos = wheelPos; velAcc = 0;
+            }
             double toward = -velF * Math.Sign(x);                   // > 0: a caminho do centro
             double fade = Clamp((ax / 10000.0 - 0.02) / 0.10, 0, 1);
             // ajuda ao regresso so quando o volante vem MAIS LENTO do que o alvo (o NDP da base a trava-lo);
@@ -96,8 +106,8 @@ namespace FS25RealFFB
             turnFac += (tgt - turnFac) * Clamp(lastDt / 0.08, 0, 1);
             int capSat = (int)Math.Min(capU, satU * turnFac);
             double want = capSat * Math.Tanh(ax / CenterShapeU);
-            // regulador: a vir mais depressa do que o alvo, a forca para o centro baixa e pode inverter-se
-            // (travao ate GovBrakeNm). So atua a caminho do centro: virar para fora nao muda.
+            // regulador: a vir mais depressa do que o alvo, a forca para o centro baixa progressivamente
+            // (nunca inverte desde a 0.16.1; o Natural Damper da base faz o resto). So atua a caminho do centro.
             double excess = toward - target - GovDeadDegS / WheelDeg;
             if (excess > 0 && ax * WheelDeg / 10000.0 > 2.0) want -= GovKv * excess;
             if (want < -brakeU) want = -brakeU;

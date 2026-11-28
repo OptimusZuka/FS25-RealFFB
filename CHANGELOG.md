@@ -1,6 +1,13 @@
 # Changelog
 
-## [0.16.0] - 2026-11-25 (beta, not compiled yet)
+## [0.16.1] - 2026-11-28 (beta)
+Fixes the return to centre coming back in steps ("returns, stops, returns, stops") on direct drive wheels.
+
+- **Wheel speed is measured only when the position really changes.** When the driver had no new position yet, the app saw speed 0 (and pushed harder), then double the real speed on the next reading (and braked hard). The wheel now counts as stopped only after 60 ms without moving, with a 40 ms filter (was 20 ms).
+- **The return governor no longer pulls the wheel backwards.** It only lowers the centering force when the wheel comes back too fast (was: up to 0.6 Nm reversed, which together with the base's friction stopped the wheel). Gain halved, so it eases off progressively instead of on/off.
+- Return times stay the same as 0.16.0. Simulated with repeated position readings, 25 ms delay and base friction: the stops halfway back are gone; the wheel can still settle a few degrees short of the centre (to be looked at separately). Not yet measured on hardware.
+
+## [0.16.0] - 2026-11-25 (beta)
 Self-centering that follows the vehicle instead of snapping back. Direct drive wheels only; gear wheels (G29, G27) and the vehicles that do not center (realistic centering) are unchanged.
 
 **What was wrong:** nothing limited how fast the wheel came back to centre. The spring was already at full strength at 12 km/h, and the "return assist" pushed harder the faster the wheel was already coming back, so trucks and cars returned in ~0.7 s at any speed, only braked by the base's Natural Damper.
