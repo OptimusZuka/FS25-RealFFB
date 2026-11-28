@@ -50,6 +50,7 @@ namespace FS25RealFFB.Tests
             MixerLimits();
             ConditionMapperParity();
             ReturnGovernorTest();
+            SupportLinkTest();
             ContractConditionAdapter();
             ContractTorqueAdapter();
             TorqueModelLimits();
@@ -167,6 +168,22 @@ namespace FS25RealFFB.Tests
                 if (tIn >= 0) overDeg = Math.Max(overDeg, -w.Pos * 540.0);
             }
             return tIn;
+        }
+
+        // 0.16.2: cartao de apoio. Endereco fixo, imagem embutida, textos traduzidos.
+        private static void SupportLinkTest()
+        {
+            Ok("support: Ko-fi address is the fixed constant", MainForm.KofiUrl == "https://ko-fi.com/optimuszuka");
+            System.IO.Stream st = typeof(MainForm).Assembly.GetManifestResourceStream("RealFFB.kofi.png");
+            bool img = false;
+            if (st != null) using (System.Drawing.Image i = System.Drawing.Image.FromStream(st)) img = i.Width >= 64 && i.Height >= 64;
+            Ok("support: coffee emote is embedded in the program", img);
+            string[] keys = { "Support FS25 RealFFB", "FS25 RealFFB is free. If it helped you, you can buy the author a coffee on Ko-fi.", "PayPal or card · no account needed" };
+            bool tr = true;
+            foreach (string c in new[] { "pt", "es", "fr" })
+            { L.Set(c); foreach (string k in keys) if (L.T(k) == k) tr = false; }
+            L.Set("en");
+            Ok("support: texts translated to PT, ES and FR", tr);
         }
 
         private static void ReturnGovernorTest()
