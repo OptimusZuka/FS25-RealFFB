@@ -20,6 +20,18 @@
   <a href="https://ko-fi.com/optimuszuka"><b>☕ Support on Ko-fi</b></a>
 </p>
 
+### ☕ Support the project
+
+<p align="center">
+  <a href="https://ko-fi.com/optimuszuka"><img src="assets/kofi-coffee.png" alt="OptimusZuka with a coffee: support on Ko-fi" width="120"></a>
+</p>
+
+<p align="center">
+  <a href="https://ko-fi.com/optimuszuka"><img src="https://img.shields.io/badge/Support%20FS25%20RealFFB-on%20Ko--fi-FFCC00?style=for-the-badge&logo=kofi&logoColor=white&labelColor=111111" alt="Support FS25 RealFFB on Ko-fi" height="40"></a>
+</p>
+
+<p align="center">FS25 RealFFB is free and stays free. If it made the game better for you, you can support its development (and the OptimusZuka videos) on <a href="https://ko-fi.com/optimuszuka">Ko-fi</a>. No account is needed to donate.</p>
+
 > 🙏 **Special thanks to TheNobunaga**, who tirelessly tested the mod build after build and kept sending honest, detailed feedback. Thanks to him, the force feedback is finely tuned and the Logitech **G29**, the wheel most of the community drives with, is confirmed compatible. Thanks also to **barbudo_nippon** <a href="https://twitch.tv/barbudo_nippon" title="barbudo_nippon on Twitch"><img src="https://cdn.simpleicons.org/twitch/9146FF" alt="Twitch" width="16" height="16"></a>, who tested the Logitech **G27**.
 
 ---
@@ -179,15 +191,3 @@ docs/                guides, images and developer notes
 HidHide is a separate project by Nefarius Software Solutions with its own license. It is downloaded from its official repository and not redistributed here.
 
 Farming Simulator is a trademark of GIANTS Software, Fanatec of Endor AG, Logitech of Logitech International, and other wheel brands of their respective owners. This project is not affiliated with any of them.
-
-## Support the project
-
-<p align="center">
-  <a href="https://ko-fi.com/optimuszuka"><img src="assets/kofi-coffee.png" alt="OptimusZuka with a coffee: support on Ko-fi" width="120"></a>
-</p>
-
-<p align="center">
-  <a href="https://ko-fi.com/optimuszuka"><img src="https://img.shields.io/badge/Support%20FS25%20RealFFB-on%20Ko--fi-FFCC00?style=for-the-badge&logo=kofi&logoColor=white&labelColor=111111" alt="Support FS25 RealFFB on Ko-fi" height="40"></a>
-</p>
-
-FS25 RealFFB is free and stays free. If it made the game better for you, you can support its development (and the OptimusZuka videos) on [Ko-fi](https://ko-fi.com/optimuszuka). No account is needed to donate.

@@ -4,7 +4,7 @@
 A way to support the project. Nothing changes in the force feedback or in the mod.
 
 - **Support card** at the bottom of the side menu: the OptimusZuka coffee emote, a short line and a **Support FS25 RealFFB** button that opens https://ko-fi.com/optimuszuka in your browser. The address is fixed in the code and the picture is built into the program: no new internet requests, no new files or programs. The card hides itself when the window is too short. In English, Portuguese (Brazil), Spanish and French.
-- GitHub **Sponsor** button (Ko-fi). README: Ko-fi badge, a "Support on Ko-fi" link next to the download link, a "Support the project" section with a large Ko-fi button, and a privacy note.
+- GitHub **Sponsor** button (Ko-fi). README: Ko-fi badge, a "Support on Ko-fi" link next to the download link, a "Support the project" block at the top with a large Ko-fi button, and a privacy note.
 
 ## [0.16.1] - 2026-11-28 (beta)
 Fixes the return to centre coming back in steps ("returns, stops, returns, stops") on direct drive wheels.
