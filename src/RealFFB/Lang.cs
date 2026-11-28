@@ -65,6 +65,8 @@ namespace FS25RealFFB
             "Damping", "Amortecimento", "Amortiguación", "Amortissement",
             "Standstill weight (friction)", "Peso parado (atrito)", "Peso en parado (fricción)", "Poids à l'arrêt (friction)",
             "Reference speed", "Velocidade de referência", "Velocidad de referencia", "Vitesse de référence",
+            "Return speed", "Velocidade do regresso", "Velocidad de retorno", "Vitesse de retour",
+            "How fast the wheel comes back to centre by itself. 100% = like the vehicle: slow when crawling, quicker at speed, slowing down as it reaches the centre. Lower = slower return. Direct drive wheels only.", "Rapidez com que o volante volta sozinho ao centro. 100% = como o veículo: devagar em manobra, mais rápido com velocidade, abrandando ao chegar ao centro. Menos = regresso mais lento. Só volantes direct drive.", "Rapidez con la que el volante vuelve solo al centro. 100% = como el vehículo: lento al maniobrar, más rápido con velocidad, frenando al llegar al centro. Menos = retorno más lento. Solo volantes direct drive.", "Vitesse à laquelle le volant revient seul au centre. 100 % = comme le véhicule : lent en manœuvre, plus rapide avec la vitesse, en ralentissant à l'approche du centre. Moins = retour plus lent. Volants direct drive uniquement.",
             "Suspension bumps", "Pancadas da suspensão", "Golpes de suspensión", "Chocs de suspension",
             "Terrain texture", "Textura do terreno", "Textura del terreno", "Texture du terrain",
             "Engine vibration", "Vibração do motor", "Vibración del motor", "Vibration moteur",

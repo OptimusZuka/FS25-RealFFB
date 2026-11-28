@@ -49,6 +49,7 @@ namespace FS25RealFFB.Tests
             PhysicsIsDeviceIndependent();
             MixerLimits();
             ConditionMapperParity();
+            ReturnGovernorTest();
             ContractConditionAdapter();
             ContractTorqueAdapter();
             TorqueModelLimits();
@@ -132,6 +133,66 @@ namespace FS25RealFFB.Tests
             FfbOutput od = dm.Map(Req(1.0, 0.5, 0, 0, 0, 0, 0, 0), 0.3, 0.01, s);
             Ok("shaped centering: offset between centre and wheel (sign kept)", od.SpringOffset > 0 && od.SpringOffset < 3000);
             Ok("shaped centering: saturation never above the cap", od.SpringSat <= s.ToMag(s.ForceCapNm));
+        }
+
+        // 0.16: regulador de regresso ao centro. Volante simulado: inercia 0,35, amortecimento 3,8 (NDP 50 de
+        // fabrica, calibrado para o regresso medido na 0.9.4: ~0,8 s de 100 graus a 27 km/h). A base aplica a
+        // mola a 1 kHz; a app atualiza a 60 Hz. NAO e um teste de hardware.
+        private static double ReturnTime(double kmh, double springNm, out double overDeg, out double peakDegS)
+        {
+            Settings s = Dd();
+            DiConditionMapper m = new DiConditionMapper();
+            VirtualWheel w = new VirtualWheel();
+            w.Damping = 3.8;
+            w.Pos = 90.0 / 540.0;
+            ForceRequest r = Req(springNm, 0.9, 0.05, 0.02, 0, 0, 0, 0);
+            r.SpeedKmh = kmh; r.MassT = 8;
+            double dt = 0.001, appDt = 1.0 / 60.0, nextApp = 0, t = 0, tIn = -1;
+            int coef = 0, sat = 0, off = 0;
+            overDeg = 0; peakDegS = 0;
+            while (t < 6.0)
+            {
+                if (t >= nextApp)
+                {
+                    FfbOutput o = m.Map(r, w.Pos, appDt, s);
+                    coef = o.SpringCoef; sat = o.SpringSat; off = o.SpringOffset;
+                    nextApp += appDt;
+                }
+                double f = coef / 10000.0 * (off - w.Pos * 10000.0);
+                f = Math.Max(-sat, Math.Min(sat, f)) / 10000.0 * s.PeakNm;
+                w.Step(f, dt);
+                t += dt;
+                peakDegS = Math.Max(peakDegS, Math.Abs(w.Vel) * 540.0);
+                if (tIn < 0 && Math.Abs(w.Pos) * 540.0 < 2.0) tIn = t;
+                if (tIn >= 0) overDeg = Math.Max(overDeg, -w.Pos * 540.0);
+            }
+            return tIn;
+        }
+
+        private static void ReturnGovernorTest()
+        {
+            double o10, o30, o50, p10, p30, p50;
+            double t10 = ReturnTime(10, 0.55, out o10, out p10);
+            double t30 = ReturnTime(30, 1.0, out o30, out p30);
+            double t50 = ReturnTime(50, 1.03, out o50, out p50);
+            Console.WriteLine(string.Format(System.Globalization.CultureInfo.InvariantCulture,
+                "  return to centre (simulated, 90 deg): 10 km/h {0:0.00} s, 30 km/h {1:0.00} s, 50 km/h {2:0.00} s; overshoot {3:0.0}/{4:0.0}/{5:0.0} deg",
+                t10, t30, t50, o10, o30, o50));
+            Ok("return governor: wheel reaches the centre at every speed (simulated)", t10 > 0 && t30 > 0 && t50 > 0);
+            Ok("return governor: slower when crawling than at speed (simulated)", t10 > t30 && t30 >= t50);
+            Ok("return governor: 30 km/h slower than the old ~0.7 s (simulated)", t30 > 0.9);
+            Ok("return governor: no overshoot past the centre (simulated)", o10 < 3 && o30 < 3 && o50 < 3);
+            Ok("return governor: peak return speed stays near the target (simulated)", p10 < 130 && p30 < 180);
+            // virar para FORA do centro nao e travado: o pedido e a mola moldada simples
+            Settings s = Dd();
+            DiConditionMapper m = new DiConditionMapper();
+            ForceRequest r = Req(1.0, 0.9, 0, 0, 0, 0, 0, 0);
+            r.SpeedKmh = 30;
+            m.Map(r, 0.20, 0.016, s);
+            FfbOutput away = m.Map(r, 0.21, 0.016, s);   // a afastar-se do centro
+            double x = 0.21 * 10000.0, want = away.SpringSat * Math.Tanh(x / 800.0);
+            int expect = (int)Math.Round(x - want * 10000.0 / away.SpringCoef);
+            Ok("return governor: turning away is not braked", Math.Abs(away.SpringOffset - expect) <= 2);
         }
 
         // ------------------------------------------------------------------ contrato dos adaptadores

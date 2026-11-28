@@ -26,6 +26,7 @@ namespace FS25RealFFB
 
         // estado (para a interface e os registos)
         public double Gain, Grip;
+        public double SpeedKmh, MassT = 8;  // 0.16: para o regulador de regresso ao centro (adaptador)
         public string State = "";
         public bool Follow;                 // o volante segue a IA / o GPS (centro deslocado, rigidez maxima)
         public int CollCount; public double CollLevel, CollX, CollZ, CollDv;

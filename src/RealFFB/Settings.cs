@@ -40,6 +40,7 @@ namespace FS25RealFFB
         public bool PerVehicle = true;  // afinacoes de FFB guardadas por veiculo
         public bool OpenGame = true;   // 0.15.1: o atalho do ambiente de trabalho tambem abre o FS25
         public bool AutoFfb = true;    // FFB ativo logo ao abrir a app   // liga o HidHide ao abrir a app e desliga ao fechar   // comandos -> teclas (so sem HidHide)
+        public double ReturnSpeed = 1.0;   // 0.16: velocidade do regresso ao centro (1 = modelo base; 0,5..2)
         public double SteerSens = 1.0;     // 1.0 = rotacao total da base = esbarro total do trator
         public bool SteerInvert = false;
         public bool FollowAuto = true;     // 0.11: o volante segue a IA / o GPS do jogo
@@ -167,6 +168,7 @@ namespace FS25RealFFB
             sb.AppendLine("OpenGame=" + (OpenGame ? "1" : "0"));
             sb.AppendLine("PerVehicle=" + (PerVehicle ? "1" : "0"));
             sb.AppendLine("SteerSens=" + SteerSens.ToString(c));
+            sb.AppendLine("ReturnSpeed=" + ReturnSpeed.ToString(c));
             sb.AppendLine("SteerInvert=" + (SteerInvert ? "1" : "0"));
             sb.AppendLine("FollowAuto=" + (FollowAuto ? "1" : "0"));
             sb.AppendLine("RealisticCentering=" + (RealisticCentering ? "1" : "0"));
@@ -231,6 +233,7 @@ namespace FS25RealFFB
                         case "OpenGame": s.OpenGame = v == "1"; break;
                         case "PerVehicle": s.PerVehicle = v == "1"; break;
                         case "SteerSens": if (isNum) s.SteerSens = Math.Max(0.5, Math.Min(4, d)); break;
+                        case "ReturnSpeed": if (isNum) s.ReturnSpeed = Math.Max(0.5, Math.Min(2, d)); break;
                         case "SteerInvert": s.SteerInvert = v == "1"; break;
                         case "FollowAuto": s.FollowAuto = v == "1"; break;
                         case "RealisticCentering": s.RealisticCentering = v == "1"; break;

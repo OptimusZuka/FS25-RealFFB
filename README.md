@@ -18,7 +18,7 @@
   <a href="docs/TROUBLESHOOTING.md">Troubleshooting</a>
 </p>
 
-> 🙏 **Special thanks to TheNobunaga**, who tirelessly tested the mod build after build and kept sending honest, detailed feedback. Thanks to him, the force feedback is finely tuned and several wheels are now confirmed compatible: the Logitech **G27**, the MOZA **R5** and, above all, the Logitech **G29**, the wheel most of the community drives with.
+> 🙏 **Special thanks to TheNobunaga**, who tirelessly tested the mod build after build and kept sending honest, detailed feedback. Thanks to him, the force feedback is finely tuned and the Logitech **G29**, the wheel most of the community drives with, is confirmed compatible. Thanks also to **barbudo_nippon** <a href="https://twitch.tv/barbudo_nippon" title="barbudo_nippon on Twitch"><img src="https://cdn.simpleicons.org/twitch/9146FF" alt="Twitch" width="16" height="16"></a>, who tested the Logitech **G27**.
 
 ---
 
@@ -32,7 +32,7 @@ Farming Simulator 25 supports steering wheels, but its force feedback is almost 
 
 <p align="center">
   <img src="docs/screenshot-app.png" alt="FS25 RealFFB: settings, live commands and forces" width="900">
-  <br><sub>Real screenshot of the v0.15.2 interface: settings on the left, live commands and forces on the right. Captured automatically on GitHub's build server, with no wheel and no game, which is why it shows "HidHide is not installed" and "NOT OPEN".</sub>
+  <br><sub>Real screenshot of the v0.15.1 interface: settings on the left, live commands and forces on the right. Captured automatically on GitHub's build server, with no wheel and no game, which is why it shows "HidHide is not installed" and "NOT OPEN".</sub>
 </p>
 
 ## Live vehicle view

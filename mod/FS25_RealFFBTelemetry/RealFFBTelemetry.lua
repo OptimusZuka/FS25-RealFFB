@@ -177,6 +177,8 @@ local function groundName(w)
 end
 
 -- Regista no log.txt que campos existem neste veiculo (para validar dados reais).
+-- Desligado por omissao: ligar com RealFFB_DEBUG_PROBE = true so para desenvolvimento.
+local RealFFB_DEBUG_PROBE = false
 local function probe(vehicle)
     local function keys(t)
         if type(t) ~= "table" then return "(nil)" end
@@ -396,7 +398,8 @@ function RealFFBTelemetry:buildLine()
 
     if st.probed ~= vehicle then
         st.probed = vehicle
-        try(function() probe(vehicle) end)
+        -- 0.16: lista de campos so em modo de desenvolvimento (enchia o log.txt do FS25 a cada veiculo)
+        if RealFFB_DEBUG_PROBE then try(function() probe(vehicle) end) end
     end
 
     table.insert(parts, "veh=" .. clean(try(function() return vehicle:getFullName() end) or "?"))

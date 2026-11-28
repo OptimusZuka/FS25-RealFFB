@@ -123,14 +123,17 @@ namespace FS25RealFFB
             double massF = Clamp(Math.Sqrt(massT / 8.0), 0.6, 1.5);
             double grip = SurfaceGrip(f.Surface);
             o.Grip = grip;
+            o.SpeedKmh = v * 3.6; o.MassT = massT;
 
             // Centragem (alinhamento): so existe com o trator em andamento;
             // parado, o volante fica onde o deixar. Direcao hidraulica de trator = leve.
             // Direct drive: a centragem cresce mais cedo (plena a ~60% da velocidade de referencia) e
             // com mais rigidez, para o volante voltar ao centro a andar em ~1 s, como num trator real.
             // Logitech: curva da 0.6.2, ja validada pelo utilizador.
+            // 0.16 (DD): a mola cresce ate a velocidade de referencia (antes plena a 40% dela, ~12 km/h): a
+            // centragem de um veiculo real fica mais firme com a velocidade, devagar em manobra.
             double speedF = s.GearDriven ? Math.Pow(Clamp((v - 0.4) / vRef, 0, 1), 0.7)
-                                         : Math.Pow(Clamp((v - 0.4) / (0.4 * vRef), 0, 1), 0.5);
+                                         : Math.Pow(Clamp((v - 0.4) / vRef, 0, 1), 0.5);
             // Rigidez da mola (DD) com rampa propria e mais rapida: a rigidez define a forca PERTO do
             // centro; a saturacao (SpringNm) define o peso maximo numa curva longa.
             double stiffF = Math.Sqrt(Clamp((v - 0.4) / (0.3 * vRef), 0, 1));
@@ -487,7 +490,8 @@ namespace FS25RealFFB
             o.State = f.Auto == 2 ? "following GPS steering" : "following AI steering";
             o.SpringOffset = Clamp(followTgt, -1, 1);
             o.SpringK = 1.0;
-            o.SpringNm = Math.Min(s.MaxNm, FollowNm);
+            // 0.16: volantes de engrenagens a ~55% do pico (antes 2,5 Nm = 100% de um G29 durante toda a tarefa)
+            o.SpringNm = Math.Min(s.MaxNm, s.GearDriven ? 0.55 * s.PeakNm : FollowNm);
             o.FrictionNm = 0;
             o.DamperNm = 0.25;
             o.DamperK = 0.12;
