@@ -32,11 +32,11 @@ set COMMON=/nologo /optimize+ /platform:x64 /win32icon:assets\realffb.ico /r:Sys
 
 echo [1/6] RealFFB.exe
 rem 0.13: the app has sub-folders (Ffb, Devices, UI) and an embedded device catalog (devices.ini)
-"%CSC%" %COMMON% /target:winexe /r:System.Core.dll /resource:assets\logo.png,RealFFB.logo.png /resource:src\RealFFB\Devices\devices.ini,RealFFB.devices.ini /out:dist\app\RealFFB.exe build\Version.g.cs /recurse:src\RealFFB\*.cs > build\app_log.txt 2>&1
+"%CSC%" %COMMON% /target:winexe /r:System.Core.dll /resource:assets\logo.png,RealFFB.logo.png /resource:assets\kofi-coffee.png,RealFFB.kofi.png /resource:src\RealFFB\Devices\devices.ini,RealFFB.devices.ini /out:dist\app\RealFFB.exe build\Version.g.cs /recurse:src\RealFFB\*.cs > build\app_log.txt 2>&1
 if errorlevel 1 ( type build\app_log.txt & echo [ERROR] RealFFB.exe & exit /b 1 )
 
 echo [2/6] FFB tests (simulated devices, no hardware needed)
-"%CSC%" /nologo /platform:x64 /target:exe /main:FS25RealFFB.Tests.TestMain /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Core.dll /resource:assets\logo.png,RealFFB.logo.png /resource:src\RealFFB\Devices\devices.ini,RealFFB.devices.ini /out:build\FfbTests.exe build\Version.g.cs /recurse:src\RealFFB\*.cs tests\Ffb\*.cs > build\ffbtests_log.txt 2>&1
+"%CSC%" /nologo /platform:x64 /target:exe /main:FS25RealFFB.Tests.TestMain /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Core.dll /resource:assets\logo.png,RealFFB.logo.png /resource:assets\kofi-coffee.png,RealFFB.kofi.png /resource:src\RealFFB\Devices\devices.ini,RealFFB.devices.ini /out:build\FfbTests.exe build\Version.g.cs /recurse:src\RealFFB\*.cs tests\Ffb\*.cs > build\ffbtests_log.txt 2>&1
 if errorlevel 1 ( type build\ffbtests_log.txt & echo [ERROR] building the FFB tests & exit /b 1 )
 build\FfbTests.exe > build\ffbtests_result.txt 2>&1
 if errorlevel 1 (

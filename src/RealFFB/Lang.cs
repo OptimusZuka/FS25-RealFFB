@@ -35,6 +35,9 @@ namespace FS25RealFFB
         // en, pt-BR, es, fr
         private static readonly string[] T4 = {
             "STOP (Esc)", "PARAR (Esc)", "PARAR (Esc)", "ARRÊT (Échap)",
+            "Support FS25 RealFFB", "Apoiar o FS25 RealFFB", "Apoyar FS25 RealFFB", "Soutenir FS25 RealFFB",
+            "FS25 RealFFB is free. If it helped you, you can buy the author a coffee on Ko-fi.", "O FS25 RealFFB é gratuito. Se ele te ajudou, você pode pagar um café ao autor no Ko-fi.", "FS25 RealFFB es gratuito. Si te ha ayudado, puedes invitar a un café al autor en Ko-fi.", "FS25 RealFFB est gratuit. S'il vous a aidé, vous pouvez offrir un café à l'auteur sur Ko-fi.",
+            "PayPal or card · no account needed", "PayPal ou cartão · sem precisar de conta", "PayPal o tarjeta · sin necesidad de cuenta", "PayPal ou carte · sans compte",
             "Pin on top", "Fixar no topo", "Fijar arriba", "Épingler",
             "Unpin", "Desafixar", "Desfijar", "Désépingler",
             "Open FS25", "Abrir FS25", "Abrir FS25", "Lancer FS25",

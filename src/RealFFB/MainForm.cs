@@ -586,7 +586,15 @@ namespace FS25RealFFB
             pageHost.Controls.Add(foot);
             leftPanel.Controls.Add(pageHost);
             leftPanel.Controls.Add(navSep);
-            leftPanel.Controls.Add(nav);
+            // coluna do menu: secoes em cima, cartao de apoio (Ko-fi) em baixo; o cartao esconde-se se a janela for baixa
+            Panel navCol = new Panel(); navCol.Dock = DockStyle.Left; navCol.Width = NavW; navCol.BackColor = Theme.Nav;
+            nav.Dock = DockStyle.Fill;
+            Panel support = BuildSupportCard(NavW);
+            int navNeed = nav.Padding.Vertical + pageNames.Length * 44 + 8;
+            navCol.Resize += delegate { support.Visible = navCol.Height >= navNeed + support.Height; };
+            navCol.Controls.Add(nav);
+            navCol.Controls.Add(support);
+            leftPanel.Controls.Add(navCol);
             leftPanel.Controls.Add(sep);
 
             // ---------------------------------------------------------- ao vivo (coluna direita)
