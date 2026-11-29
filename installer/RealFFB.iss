@@ -688,8 +688,10 @@ begin
   begin
     Txt := FmtMessage(CustomMessage('UnHidText'), [GetIniString('r', 'hidhide_version', '', Ini)]);
     if GetIniString('r', 'preexisting', '0', Ini) = '1' then Txt := Txt + CustomMessage('UnHidPre');
-    // default button = "No, keep HidHide installed"
-    if TaskDialogMsgBox(CustomMessage('UnHidInstr'), Txt, mbConfirmation, MB_YESNO or MB_DEFBUTTON2, [CustomMessage('UnHidYes'), CustomMessage('UnHidNo')], 0) = IDYES then
+    // 0.17.1: TaskDialogMsgBox so aceita MB_OK/MB_OKCANCEL/MB_YESNO/... sem MB_DEFBUTTON*; com MB_DEFBUTTON2 o
+    // Inno parava a desinstalacao com "Invalid buttons" (relatado no itch.io). MsgBox aceita o botao por omissao:
+    // default = "No, keep HidHide installed".
+    if MsgBox(CustomMessage('UnHidInstr') + #13#10#13#10 + Txt, mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES then
       RemoveHidHide := MsgBox(CustomMessage('UnHidConfirm'), mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES;
   end;
 end;

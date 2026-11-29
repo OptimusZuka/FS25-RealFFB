@@ -46,7 +46,11 @@ namespace FS25RealFFB
             flow.Controls.Add(hwMode);
             tips.SetToolTip(hwMode, L.T("Condition effects: the wheel base computes centering, damping and friction itself (validated on the CSL DD). Computed torque: the app computes them and sends only constant force; for wheels whose spring/damper are missing or muted by the manufacturer's software. Experimental."));
 
-            Button test = Theme.Btn(L.T("Test my wheel (guided, low forces)"), W, 32, true);
+            Button probe = Theme.Btn(L.T("Measure my wheel (automatic, 25 s, hands off)"), W, 32, true);
+            probe.Click += delegate { RunWheelProbe(); };
+            flow.Controls.Add(probe);
+            tips.SetToolTip(probe, L.T("The app turns the wheel by itself with low forces and measures how the base resists and returns. Nothing in the wheel's driver is changed."));
+            Button test = Theme.Btn(L.T("Test my wheel (guided, low forces)"), W, 32, false);
             test.Click += delegate { RunWheelTest(); };
             flow.Controls.Add(test);
             Button cal = Theme.Btn(L.T("Calibrate force (peak torque and manufacturer FF %)"), W, 30, false);
@@ -160,6 +164,35 @@ namespace FS25RealFFB
             if (ta != null) sb.AppendLine(L.F("Computed-torque loop: {0} Hz", ta.LoopHz));
             hwInfo.Text = sb.ToString();
             hwInfo.ForeColor = ce.Validation == ValidationLevel.Confirmed ? Theme.Text : Theme.Soft;
+        }
+
+        // 0.17.1: medicao automatica (WheelProbe). O FFB normal fica em pausa durante a medicao.
+        private void RunWheelProbe()
+        {
+            if (wheel == null || !wheel.IsOpen) { Log("Wheel measurement: no wheel open."); return; }
+            bool wasOn = enableBox.Checked;
+            Panic("wheel measurement (normal force feedback paused)");
+            using (WheelProbeForm f = new WheelProbeForm(wheel, settings))
+            {
+                f.ShowDialog(this);
+                WheelProbe p = f.Probe;
+                if (p != null)
+                {
+                    Log("Wheel measurement: " + p.Summary());
+                    if (p.Ok)
+                    {
+                        settings.ProbeDevice = settings.BaseDevice;
+                        settings.ProbeConstSign = p.ConstSign;
+                        settings.ProbeFrictionNm = p.FrictionNm;
+                        settings.ProbeDampNmPerDegS = p.DampNmPerDegS;
+                        settings.ProbeSummary = p.Summary();
+                        try { settings.Save(); } catch (Exception ex) { Log("Could not save: " + ex.Message); }
+                    }
+                }
+            }
+            wheel.EmergencyStop();
+            UpdateHardwareInfo();
+            RestoreFfbAfter("wheel measurement", wasOn);
         }
 
         private void RunWheelTest()

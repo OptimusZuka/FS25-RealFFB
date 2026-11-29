@@ -313,6 +313,20 @@ namespace FS25RealFFB
             "Experimental", "Experimental", "Experimental", "Expérimental",
             "Not supported", "Não suportado", "No compatible", "Non pris en charge",
             "Unknown device: works through its detected capabilities, not tested", "Dispositivo desconhecido: funciona pelas capacidades detectadas, não testado", "Dispositivo desconocido: funciona según sus capacidades detectadas, no probado", "Périphérique inconnu : fonctionne selon ses capacités détectées, non testé",
+            "Measure my wheel", "Medir o volante", "Medir el volante", "Mesurer le volant",
+            "Measure my wheel (automatic, 25 s, hands off)", "Medir o volante (automático, 25 s, mãos fora)", "Medir el volante (automático, 25 s, sin manos)", "Mesurer le volant (automatique, 25 s, mains libres)",
+            "The app turns the wheel by itself with low forces and measures how the base resists and returns. Nothing in the wheel's driver is changed.", "A app vira o volante sozinha com forças baixas e mede como a base resiste e volta. Nada no driver do volante é alterado.", "La app gira el volante sola con fuerzas bajas y mide cómo la base resiste y vuelve. No se cambia nada en el driver del volante.", "L'app tourne le volant toute seule avec de faibles forces et mesure comment la base résiste et revient. Rien n'est modifié dans le pilote du volant.",
+            "The app measures how your wheel base behaves, by itself, in about 25 seconds.", "A app mede sozinha como a sua base se comporta, em cerca de 25 segundos.", "La app mide sola cómo se comporta su base, en unos 25 segundos.", "L'app mesure toute seule le comportement de votre base, en 25 secondes environ.",
+            "1. Stop the vehicle (or pause the game).", "1. Pare o veículo (ou pause o jogo).", "1. Detenga el vehículo (o pause el juego).", "1. Arrêtez le véhicule (ou mettez le jeu en pause).",
+            "2. Take your hands OFF the wheel and keep them off until the end.", "2. Tire as mãos do volante e mantenha-as fora até ao fim.", "2. Quite las manos del volante y manténgalas fuera hasta el final.", "2. Lâchez le volant et gardez les mains éloignées jusqu'à la fin.",
+            "3. The wheel will turn by itself to about 90 degrees and come back to the centre, several times, with low forces.", "3. O volante vai virar sozinho até cerca de 90 graus e voltar ao centro, várias vezes, com forças baixas.", "3. El volante girará solo hasta unos 90 grados y volverá al centro, varias veces, con fuerzas bajas.", "3. Le volant tournera tout seul jusqu'à environ 90 degrés et reviendra au centre, plusieurs fois, avec de faibles forces.",
+            "Nothing in the wheel's driver is changed. You can close this window at any time: the forces stop.", "Nada no driver do volante é alterado. Pode fechar esta janela a qualquer momento: as forças param.", "No se cambia nada en el driver del volante. Puede cerrar esta ventana en cualquier momento: las fuerzas se detienen.", "Rien n'est modifié dans le pilote du volant. Vous pouvez fermer cette fenêtre à tout moment : les forces s'arrêtent.",
+            "Measuring...", "A medir...", "Midiendo...", "Mesure en cours...",
+            "Stopped:", "Parado:", "Detenido:", "Arrêté :",
+            "Measure again", "Medir outra vez", "Medir de nuevo", "Mesurer à nouveau",
+            "Start", "Iniciar", "Iniciar", "Démarrer",
+            "Close", "Fechar", "Cerrar", "Fermer",
+            "Done.", "Concluído.", "Listo.", "Terminé.",
         };
     }
 }

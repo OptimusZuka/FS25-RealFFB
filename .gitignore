@@ -8,3 +8,4 @@ RealFFB_crash.txt
 TesteA_resultado.txt
 build/
 dist/
+__pycache__/

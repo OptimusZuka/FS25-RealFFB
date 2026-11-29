@@ -144,7 +144,9 @@ namespace FS25RealFFB
                 lock (gate)
                 {
                     if (paused) continue;
-                    try { sink.SetConstant(s.ToSignedMag(tq)); } catch { }
+                    // 0.17.1: sentido medido pela medicao automatica (WheelProbe). Na CSL DD o modo torque "virava sozinho":
+                    // suspeita de forca constante com sentido oposto ao eixo nesta base (a confirmar pela medicao).
+                    try { sink.SetConstant(s.ToSignedMag(tq * s.ConstSignFor(s.BaseDevice))); } catch { }
                 }
                 count++;
                 if (now - hzStart >= 1000) { LoopHz = count; count = 0; hzStart = now; }

@@ -51,7 +51,8 @@ namespace FS25RealFFB.Tests
             ConditionMapperParity();
             ReturnGovernorTest();
             SupportLinkTest();
-            SelfAdjustTest();
+            FalseDampTest();
+            WheelProbeTest();
             WheelButtonImportTest();
             ContractConditionAdapter();
             ContractTorqueAdapter();
@@ -152,10 +153,16 @@ namespace FS25RealFFB.Tests
         private static double ReturnTime(double kmh, double springNm, double baseDamping, double stiction,
             out double overDeg, out double peakDegS, out double endDeg)
         {
+            return ReturnTime(kmh, springNm, baseDamping, stiction, 0.02, out overDeg, out peakDegS, out endDeg);
+        }
+
+        private static double ReturnTime(double kmh, double springNm, double baseDamping, double stiction, double coulomb,
+            out double overDeg, out double peakDegS, out double endDeg)
+        {
             Settings s = Dd();
             DiConditionMapper m = new DiConditionMapper();
             VirtualWheel w = new VirtualWheel();
-            w.Damping = baseDamping; w.Stiction = stiction;
+            w.Damping = baseDamping; w.Stiction = stiction; w.Coulomb = coulomb;
             w.Pos = 90.0 / 540.0;
             ForceRequest r = Req(springNm, 0.9, 0.05, 0.02, 0, 0, 0, 0);
             r.SpeedKmh = kmh; r.MassT = 8;
@@ -184,26 +191,86 @@ namespace FS25RealFFB.Tests
             return tIn;
         }
 
-        // 0.17: autoajuste. Com qualquer Natural Damper (alto a quase zero) e atrito de arranque da base,
-        // o volante largado tem de chegar ao centro, sem ficar parado antes nem passar muito.
-        private static void SelfAdjustTest()
+        // 0.17.1: o amortecedor adaptativo nao pode subir por causa de UMA leitura de velocidade errada
+        // (trace do FH16, 2026-11-29: dampK ~2750 com o volante a regressar devagar). Excesso continuo, sim.
+        private static void FalseDampTest()
         {
-            double[] damp = { 3.8, 2.0, 0.9, 0.4 };
-            double[] stic = { 0.0, 0.05, 0.1, 0.15 };
-            bool reach = true, near = true, over = true;
-            string worst = "";
-            foreach (double d in damp) foreach (double st in stic) foreach (double kmh in new double[] { 10, 30, 50 })
+            Settings s = Dd();
+            ForceRequest r = Req(0.7, 0.9, 0.05, 0.02, 0, 0, 0, 0);
+            r.SpeedKmh = 22; r.MassT = 15;
+            DiConditionMapper m = new DiConditionMapper();
+            double pos = -0.86, dt = 1.0 / 60.0;
+            int dMin = int.MaxValue, dMax = 0;
+            for (int i = 0; i < 120; i++)
             {
-                double ov, pk, end;
-                double sp = kmh == 10 ? 0.55 : kmh == 30 ? 1.0 : 1.03;
-                double ti = ReturnTime(kmh, sp, d, st, out ov, out pk, out end);
-                if (ti < 0) { reach = false; worst += string.Format(System.Globalization.CultureInfo.InvariantCulture, " [no centre: NDP {0} stiction {1} {2} km/h end {3:0.0}]", d, st, kmh, end); }
-                if (Math.Abs(end) > 2.0) near = false;
-                if (ov > 5.0) { over = false; worst += string.Format(System.Globalization.CultureInfo.InvariantCulture, " [over {0:0.0}: NDP {1} {2} km/h]", ov, d, kmh); }
+                double p = pos + i * 0.0004;                 // ~13 graus/s para o centro
+                if (i == 40 || i == 41) p += 0.02;           // posicao isolada errada
+                FfbOutput o = m.Map(r, p, dt, s);
+                dMin = Math.Min(dMin, o.DamperCoef); dMax = Math.Max(dMax, o.DamperCoef);
             }
-            Ok("self-adjust: released wheel reaches the centre with any base damper/friction" + worst, reach);
-            Ok("self-adjust: wheel ends within 2 degrees of the centre", near);
-            Ok("self-adjust: overshoot below 5 degrees even with almost no base damper", over);
+            m.Reset();
+            bool cut = false;
+            for (int i = 0; i < 60; i++)
+            {
+                double p = pos + i * 0.012;                  // ~390 graus/s
+                FfbOutput o = m.Map(r, p, dt, s);
+                dMin = Math.Min(dMin, o.DamperCoef); dMax = Math.Max(dMax, o.DamperCoef);
+                if (Math.Abs(p) > 0.05 && Math.Abs(o.SpringOffset - p * 10000.0) < 50) cut = true;
+            }
+            // 0.17.1: sem regulador. O amortecimento nao depende de leituras de velocidade (nem certas nem erradas)
+            Ok("centering: damping does not switch on and off with the wheel speed", dMin == dMax && dMin > 0);
+            Ok("centering: a fast return never cuts the centering force to zero", !cut);
+        }
+
+        // 0.17.1: medicao automatica do volante contra volantes simulados (o binario da base e calculado aqui a partir
+        // dos efeitos pedidos; a forca constante pode ter o sentido contrario ao eixo, como se suspeita na CSL DD).
+        private static WheelProbe RunProbe(double damping, double stiction, int constSign)
+        {
+            Settings s = Dd();
+            SimulatedEffectDevice d = new SimulatedEffectDevice(SimProfile.Standard);
+            VirtualWheel w = new VirtualWheel(); w.Damping = damping; w.Stiction = stiction; d.Wheel = w;
+            WheelProbe p = new WheelProbe(d, s);
+            double t = 0, dt = 0.001, next = 0;
+            while (t < 40 && !p.Finished)
+            {
+                if (t >= next) { p.Step(t); next += 1.0 / 60.0; }
+                double f = d.SpringCoef / 10000.0 * (d.SpringOffset - w.Pos * 10000.0);
+                f = Math.Max(-d.SpringSat, Math.Min(d.SpringSat, f)) / 10000.0 * s.PeakNm;
+                f -= Math.Sign(w.Vel) * Math.Min(d.DamperSat / 10000.0 * s.PeakNm, Math.Abs(d.DamperCoef / 10000.0 * 7.5 * w.Vel));
+                f += constSign * d.Constant / 10000.0 * s.PeakNm;
+                w.Step(f, dt);
+                t += dt;
+            }
+            return p;
+        }
+
+        private static void WheelProbeTest()
+        {
+            bool all = true, sign = true, reached = true; string why = "";
+            foreach (double[] b in new double[][] { new double[] { 0.9, 0 }, new double[] { 0.9, 0.3 }, new double[] { 3.8, 0 }, new double[] { 0.3, 0.05 } })
+                foreach (int cs in new int[] { -1, 1 })
+                {
+                    WheelProbe p = RunProbe(b[0], b[1], cs);
+                    if (!p.Ok) { all = false; why += " [" + b[0] + "/" + b[1] + "/" + cs + ": " + p.Error + "]"; continue; }
+                    if (p.ConstSign != cs) sign = false;
+                    foreach (ProbeTrial tr in p.Trials) if (!tr.Reached) reached = false;
+                }
+            Ok("wheel measurement: completes on bases with high/low damping and start-up friction" + why, all);
+            Ok("wheel measurement: finds the direction of the constant force (normal and inverted bases)", sign);
+            Ok("wheel measurement: every release reaches the centre zone on these bases", reached);
+            WheelProbe held = RunProbe(0.9, 3.0, 1);   // volante preso (maos): nao se mexe com forcas pequenas
+            Ok("wheel measurement: stops safely when the wheel does not move", held.Finished && !held.Ok);
+            // analise: um regresso com uma paragem a meio conta 1 paragem; um regresso liso conta 0
+            ProbeTrial smooth = new ProbeTrial(), stop = new ProbeTrial();
+            for (int i = 0; i <= 80; i++)
+            {
+                double tt = i / 60.0;
+                smooth.T.Add(tt); smooth.P.Add((90 - 80 * tt) / 540.0);
+                stop.T.Add(tt); stop.P.Add((90 - 80 * Math.Min(tt, 0.4) - 80 * Math.Max(0, tt - 0.6)) / 540.0);
+            }
+            ProbeAnalysis.Analyze(smooth); ProbeAnalysis.Analyze(stop);
+            Ok("wheel measurement: a smooth return has no stalls", smooth.Reached && smooth.Stalls == 0);
+            Ok("wheel measurement: a return that stops half way is detected", stop.Reached && stop.Stalls == 1);
         }
 
         // 0.16.3: botoes do volante escondido. So o volante e traduzido; os outros comandos ficam com o jogo.
@@ -270,6 +337,9 @@ namespace FS25RealFFB.Tests
             Ok("support: texts translated to PT, ES and FR", tr);
         }
 
+        // 0.17.1: centragem estatica (sem regulador). Volante simulado: inercia 0,35, amortecimento 3,8; e a base MEDIDA
+        // na CSL DD pela medicao automatica (0,4 Nm -> 53 graus/s, 0,8 Nm -> 131 graus/s: ~0,13 Nm de atrito +
+        // ~2,75 Nm por eixo/s). NAO e um teste de hardware.
         private static void ReturnGovernorTest()
         {
             double o10, o30, o50, p10, p30, p50;
@@ -279,21 +349,38 @@ namespace FS25RealFFB.Tests
             Console.WriteLine(string.Format(System.Globalization.CultureInfo.InvariantCulture,
                 "  return to centre (simulated, 90 deg): 10 km/h {0:0.00} s, 30 km/h {1:0.00} s, 50 km/h {2:0.00} s; overshoot {3:0.0}/{4:0.0}/{5:0.0} deg",
                 t10, t30, t50, o10, o30, o50));
-            Ok("return governor: wheel reaches the centre at every speed (simulated)", t10 > 0 && t30 > 0 && t50 > 0);
-            Ok("return governor: slower when crawling than at speed (simulated)", t10 > t30 && t30 >= t50);
-            Ok("return governor: 30 km/h slower than the old ~0.7 s (simulated)", t30 > 0.9);
-            Ok("return governor: no overshoot past the centre (simulated)", o10 < 3 && o30 < 3 && o50 < 3);
-            Ok("return governor: peak return speed stays near the target (simulated)", p10 < 130 && p30 < 180);
-            // virar para FORA do centro nao e travado: o pedido e a mola moldada simples
+            Ok("static centering: wheel reaches the centre at every speed (simulated)", t10 > 0 && t30 > 0 && t50 > 0);
+            Ok("static centering: slower with less centering force (crawling) than at speed (simulated)", t10 > t30 && t30 >= t50);
+            Ok("static centering: overshoot below 5 degrees (simulated)", o10 < 5 && o30 < 5 && o50 < 5);
+            double ov, pk, end;
+            double tm = ReturnTime(20, 0.6, 2.75, 0.15, 0.13, out ov, out pk, out end);
+            Console.WriteLine(string.Format(System.Globalization.CultureInfo.InvariantCulture,
+                "  measured CSL DD base, 0.6 Nm from 90 deg: {0:0.00} s, overshoot {1:0.0} deg, ends at {2:0.0} deg", tm, ov, end));
+            Ok("static centering: on the measured CSL DD base the wheel reaches the centre (within 2 degrees)", tm > 0 && Math.Abs(end) <= 2.0);
+            Ok("static centering: on the measured CSL DD base overshoot stays below 3 degrees", ov < 3.0);
+
+            // a forca depende so da posicao: o mesmo pedido na mesma posicao da o mesmo efeito, venha o volante
+            // devagar, depressa ou parado (antes o regulador/turnFac mudavam a forca com a velocidade)
             Settings s = Dd();
-            DiConditionMapper m = new DiConditionMapper();
             ForceRequest r = Req(1.0, 0.9, 0, 0, 0, 0, 0, 0);
             r.SpeedKmh = 30;
+            DiConditionMapper slow = new DiConditionMapper(), fast = new DiConditionMapper();
+            FfbOutput a1 = null, b1 = null;
+            for (int i = 0; i < 30; i++) a1 = slow.Map(r, 0.30 - i * 0.0005, 0.016, s);
+            for (int i = 0; i < 30; i++) b1 = fast.Map(r, 0.30 - 29 * 0.0005 + (29 - i) * 0.01, 0.016, s);
+            Ok("static centering: the force does not depend on how fast the wheel moves", a1.SpringOffset == b1.SpringOffset && a1.SpringSat == b1.SpringSat);
+            // virar para FORA do centro: mesma mola
+            m0Away(s, r);
+        }
+
+        private static void m0Away(Settings s, ForceRequest r)
+        {
+            DiConditionMapper m = new DiConditionMapper();
             m.Map(r, 0.20, 0.016, s);
-            FfbOutput away = m.Map(r, 0.21, 0.016, s);   // a afastar-se do centro
-            double x = 0.21 * 10000.0, want = away.SpringSat * Math.Tanh(x / 800.0);
+            FfbOutput away = m.Map(r, 0.21, 0.016, s);
+            double x = 0.21 * 10000.0, want = away.SpringSat * Math.Tanh(x / DiConditionMapper.StaticShapeU);
             int expect = (int)Math.Round(x - want * 10000.0 / away.SpringCoef);
-            Ok("return governor: turning away is not braked", Math.Abs(away.SpringOffset - expect) <= 2);
+            Ok("static centering: turning away is not braked (same spring)", Math.Abs(away.SpringOffset - expect) <= 2);
         }
 
         // ------------------------------------------------------------------ contrato dos adaptadores

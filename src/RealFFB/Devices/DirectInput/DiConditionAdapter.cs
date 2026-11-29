@@ -22,29 +22,46 @@ namespace FS25RealFFB
     {
         public const double TunedBaseNm = 8.0;
         private const double CenterShapeU = 800.0;
-        private double prevPos = double.NaN, turnFac = 1.0, lastVel, velF, lastDt = 0.016, velAcc, floorNm, extraDamp;
+        public const double StaticShapeU = 150.0;    // 0.17.1: ~8 graus (unidades de eixo x10000)
+        public const double CenterDampWidth = 556.0;  // 0.17.1b: ~30 graus
+        public const int CenterDampCoef = 3000;
+        private double prevPos = double.NaN, turnFac = 1.0, lastVel, velF, lastDt = 0.016, velAcc, floorNm, extraDamp, overT;
         private bool returning;
         // Regulador de regresso (0.16). Medido em simulacao com uma base calibrada pelo trace de 2026-11-08
         // (0.9.4: ~0,8 s de 100 graus a 27 km/h): 90 graus -> centro em ~2,0 s a 10 km/h, ~1,35 s a 30 km/h,
         // ~1,1 s a 50 km/h, sem passar do centro, estavel a 45-100 Hz. Nao e um teste de hardware.
         private const double WheelDeg = 540.0;          // graus por unidade de eixo (base a 1080 graus)
-        private const double GovKv = 25000.0;           // unidades de forca por (eixo/s) acima do alvo (0.16.1: era 50000)
+        // 0.17.1: o regulador JA NAO corta a mola. Trace do FH16 (2026-11-29, Center 0.45): a andar com o volante fora do
+        // centro, a forca da centragem ia a ZERO em 27% do tempo (offset = posicao), ~3 vezes por segundo, ~64 ms de cada
+        // vez - o "volta, trava, volta". Era um laco de ganho alto a 60 Hz sobre uma velocidade filtrada (atrasada).
+        // O excesso de velocidade passa a ser travado so pelo amortecedor, que a base aplica a ~1 kHz sobre a
+        // velocidade real (suave, sem cortes de forca).
+        private const double GovKv = 0.0;
         private const double GovBrakeNm = 0.0;          // 0.16.1: sem travao invertido (era 0.6 Nm; fazia o volante parar e arrancar)
         // 0.17 (autoajuste, a confirmar no volante): nao depender do atrito nem do Natural Damper da base.
         private const double FloorMaxNm = 0.4;          // empurrao maximo perto do centro quando o volante fica preso
         private const double FloorUpNmS = 0.6, FloorDownNmS = 1.5;
-        private const double DampMaxNm = 0.6;           // amortecedor da app quando o volante vem depressa demais
-        private const int DampCoef = 4000;              // escala do DirectInput depende da base: calibrar
+        private const double DampMaxNm = 1.2;           // amortecedor da app quando o volante vem depressa demais (0.17.1: era 0,6)
+        private const int DampCoef = 7000;   // 0.17.1: ja nao e aplicado (ver HydCoef)
+        private const int HydCoef = 3500;              // 0.17.1: resistencia hidraulica constante (escala DI: ~7,5 Nm por eixo/s a 10000)
+        private const double HydSatFrac = 1.0;          // teto do amortecedor = forca da centragem              // escala do DirectInput depende da base: calibrar
         private const double VelTau = 0.04;             // filtro da velocidade (s)
         private const double VelStale = 0.06;           // sem mudanca de posicao durante isto = volante parado
         private const double GovSlowDeg = 30.0;         // abaixo disto o alvo desce em proporcao ao angulo
         private const double GovMinDegS = 15.0;         // alvo minimo junto ao centro (sem tremer)
         private const double GovDeadDegS = 8.0;         // excesso ignorado (ruido da posicao)
+        // 0.17.1: amortecedor adaptativo so com excesso CONFIRMADO. No trace do FH16 (2026-11-29) saltou duas vezes
+        // para dampK ~2750 durante ~0,2 s com o volante MAIS LENTO do que o alvo: uma leitura isolada de velocidade
+        // (posicao nova depois de um intervalo sem mudanca) bastava. Agora: excesso continuo durante DampConfirmS,
+        // histerese (desliga so abaixo de metade do limiar) e subida/descida limitadas.
+        private const double DampConfirmS = 0.05;
+        private const double DampRiseS = 0.20, DampFallS = 0.10;   // 0 -> 1 em 0,2 s; 1 -> 0 em 0,1 s
 
         private static double Clamp(double v, double lo, double hi) { return v < lo ? lo : (v > hi ? hi : v); }
         private static bool Ok(double v) { return !double.IsNaN(v) && !double.IsInfinity(v); }
 
-        public void Reset() { prevPos = double.NaN; turnFac = 1.0; lastVel = 0; velF = 0; velAcc = 0; floorNm = 0; extraDamp = 0; returning = false; }
+        public void Reset() { prevPos = double.NaN; turnFac = 1.0; lastVel = 0; velF = 0; velAcc = 0; floorNm = 0; extraDamp = 0; overT = 0; returning = false; }
+        public double ExtraDamp { get { return extraDamp; } }
 
         // Velocidade alvo de regresso ao centro, em eixo/s, para o angulo atual (|x| em eixo).
         public static double ReturnTarget(double kmh, double massT, double scale, double ax)
@@ -76,16 +93,26 @@ namespace FS25RealFFB
             o.SinePeriodUs = (int)(1000000 / Math.Max(1.0, r.TextureHz));
             o.EngineMag = s.ToMag(r.EngineNm);
             o.EnginePeriodUs = (int)(1000000 / Math.Max(1.0, r.EngineHz));
-            if (!s.GearDriven && !r.Follow)
+            if (!s.GearDriven && !r.Follow && o.SpringCoef >= 200 && o.SpringSat > 0 && Ok(wheelPos))
             {
-                int sat = o.SpringSat;
-                o.SpringOffset = ShapeCentering(o.SpringCoef, ref sat, wheelPos, s.ToMag(s.ForceCapNm),
-                    ReturnTarget(r.SpeedKmh, r.MassT, s.ReturnSpeed, Math.Abs(Ok(wheelPos) ? wheelPos : 0)), s.ToMag(GovBrakeNm), s.ToMag(1.0));
-                o.SpringSat = sat;
-                if (extraDamp > 0)
+                // 0.17.1: centragem ESTATICA - a forca depende so da posicao do volante (e da forca pedida pela
+                // fisica), nunca da velocidade do volante. A medicao automatica na CSL DD (2026-11-29, maos fora,
+                // valores de fabrica) mostrou a mola simples da base a regressar sem nenhuma paragem; o "volta, trava"
+                // a conduzir vinha do que a app juntava por cima com base na velocidade do volante (regulador, reforco
+                // turnFac ate 1,8x, empurrao, amortecedor so-quando-rapido). Tudo isso saiu.
+                // Forma: sat * tanh(|x| / StaticShapeU). Com o atrito medido na base (~0,13 Nm) uma mola linear parava a
+                // ~9 graus do centro; com a forma estreita (~8 graus) chega a ~1-2 graus (simulado com a base medida).
+                o.SpringCoef = 10000;
+                double x = Clamp(wheelPos, -1, 1) * 10000.0, ax = Math.Abs(x);
+                double want = o.SpringSat * Math.Tanh(ax / StaticShapeU);
+                o.SpringOffset = ax < 1 ? 0 : (int)Math.Round(Clamp(x - Math.Sign(x) * want * 10000.0 / o.SpringCoef, -10000, 10000));
+                // 0.17.1b: "no centro chega muito forte" (teste na CSL DD). Amortecimento que cresce perto do centro,
+                // em funcao so da POSICAO (nao ha decisao pela velocidade: a base aplica-o sobre a velocidade real).
+                // Com a base medida: chegada ao centro ~118 -> ~96 graus/s, passagem do centro 3,6 -> 0,5 graus (simulado).
+                if (ax < CenterDampWidth)
                 {
-                    o.DamperCoef = Math.Max(o.DamperCoef, (int)(DampCoef * extraDamp));
-                    o.DamperSat = Math.Max(o.DamperSat, s.ToMag(DampMaxNm * extraDamp));
+                    o.DamperCoef = Math.Max(o.DamperCoef, (int)(CenterDampCoef * (1.0 - ax / CenterDampWidth)));
+                    o.DamperSat = Math.Max(o.DamperSat, o.SpringSat);
                 }
             }
             return o;
@@ -93,7 +120,7 @@ namespace FS25RealFFB
 
         private int ShapeCentering(int coef, ref int satU, double wheelPos, int capU, double target, int brakeU, int unitsPerNm)
         {
-            if (coef < 200 || satU <= 0 || !Ok(wheelPos)) { prevPos = double.NaN; turnFac = 1.0; velF = 0; velAcc = 0; floorNm = 0; extraDamp = 0; returning = false; return 0; }
+            if (coef < 200 || satU <= 0 || !Ok(wheelPos)) { prevPos = double.NaN; turnFac = 1.0; velF = 0; velAcc = 0; floorNm = 0; extraDamp = 0; overT = 0; returning = false; return 0; }
             double x = Clamp(wheelPos, -1, 1) * 10000.0;
             double ax = Math.Abs(x);
             // 0.16.1: velocidade medida so quando a posicao muda. Uma leitura repetida (o driver ainda nao
@@ -130,7 +157,11 @@ namespace FS25RealFFB
             if (returning && deg > 1.0 && Math.Abs(spdDeg) < 3) floorNm = Math.Min(FloorMaxNm, floorNm + FloorUpNmS * fdt);
             else if (Math.Abs(spdDeg) > 6 || deg < 0.7 || !returning) floorNm = Math.Max(0, floorNm - FloorDownNmS * fdt);
             if (excess <= 0 && floorNm > 0) want = Math.Max(want, floorNm * unitsPerNm * Clamp((deg - 0.5) / 1.5, 0, 1));
-            extraDamp = Clamp(excess * WheelDeg / 40.0, 0, 1);
+            double dampWant = Clamp(excess * WheelDeg / 40.0, 0, 1);
+            if (excess > 0) overT += fdt; else if (excess < -0.5 * GovDeadDegS / WheelDeg) overT = 0;
+            if (overT < DampConfirmS) dampWant = 0;
+            extraDamp = dampWant > extraDamp ? Math.Min(dampWant, extraDamp + fdt / DampRiseS)
+                                             : Math.Max(dampWant, extraDamp - fdt / DampFallS);
             if (want < -brakeU) want = -brakeU;
             satU = (int)Math.Max(capSat, Math.Abs(want));
             if (ax < 1) return 0;

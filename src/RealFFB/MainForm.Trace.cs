@@ -38,7 +38,7 @@ namespace FS25RealFFB
                     try
                     {
                         traceW = new StreamWriter(AppInfo.DataFile("RealFFB_trace.csv"), true);
-                        traceW.WriteLine("ms;kmh;wheelPos;sentSteer;gameSteer;springSat;springK;springOff;damperSat;damperK;frictionSat;const;sine;active;engineOn;rpm;gain;engineMag");
+                        traceW.WriteLine("ms;kmh;wheelPos;sentSteer;gameSteer;springSat;springK;springOff;damperSat;damperK;frictionSat;const;sine;active;engineOn;rpm;gain;engineMag;yawRate;latVel;wheelAngle");
                         traceStartMs = clock.Elapsed.TotalMilliseconds;
                         Log("Diagnostic trace ON -> RealFFB_trace.csv (stops by itself after 30 min or 50 MB)");
                     }
@@ -67,9 +67,12 @@ namespace FS25RealFFB
                 double kmh = (f != null && !double.IsNaN(f.SpeedKmh)) ? f.SpeedKmh : 0;
                 double gs = (f != null && !double.IsNaN(f.Steer)) ? f.Steer : 0;
                 double wp = (wheel != null && wheel.IsOpen) ? wheel.Axes[0] / 10000.0 : 0;
-                traceW.WriteLine(string.Format(c, "{0:0.0};{1:0.0};{2:0.0000};{3:0.0000};{4:0.0000};{5};{6};{7};{8};{9};{10};{11};{12};{13};{14};{15:0};{16:0.00};{17}",
+                traceW.WriteLine(string.Format(c, "{0:0.0};{1:0.0};{2:0.0000};{3:0.0000};{4:0.0000};{5};{6};{7};{8};{9};{10};{11};{12};{13};{14};{15:0};{16:0.00};{17};{18:0.0000};{19:0.000};{20:0.0000}",
                     clock.Elapsed.TotalMilliseconds, kmh, wp, steerOut, gs, o.SpringSat, o.SpringCoef, o.SpringOffset, o.DamperSat, o.DamperCoef, o.FrictionSat, o.ConstMag, o.SineMag,
-                    (f != null && f.Active) ? 1 : 0, (f != null && f.EngineOn) ? 1 : 0, (f != null && !double.IsNaN(f.Rpm)) ? f.Rpm : 0, o.Gain, o.EngineMag));
+                    (f != null && f.Active) ? 1 : 0, (f != null && f.EngineOn) ? 1 : 0, (f != null && !double.IsNaN(f.Rpm)) ? f.Rpm : 0, o.Gain, o.EngineMag,
+                    // 0.17.1: dados para calibrar um modelo de autoalinhamento (guinada rad/s, velocidade lateral m/s,
+                    // angulo da roda mais virada rad). Ver docs/CENTERING-RESEARCH.md.
+                    (f != null && !double.IsNaN(f.Wy)) ? f.Wy : 0, (f != null && !double.IsNaN(f.Vx)) ? f.Vx : 0, f != null ? f.WheelSteer : 0));
             }
             catch { }
         }
