@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <a href="../../releases/tag/v0.16.2"><b>⬇ Download v0.16.2 (beta)</b></a> ·
+  <a href="../../releases/tag/v0.17.0"><b>⬇ Download v0.17.0 (beta)</b></a> ·
   <a href="https://optimuszuka.itch.io/fs25-realffb">🎮 Also on itch.io</a> ·
   <a href="docs/INSTALL.md">Installation guide</a> ·
   <a href="docs/dev/COMPATIBILITY-MATRIX.md">Supported wheels</a> ·
@@ -106,7 +106,7 @@ Own a wheel that is not confirmed yet? Open the app → **Hardware** → **Test 
 
 ## Install
 
-1. Open the **[latest release (v0.16.2)](../../releases/tag/v0.16.2)** and download `FS25_RealFFB_Setup_0.16.2.exe`.
+1. Open the **[latest release (v0.17.0)](../../releases/tag/v0.17.0)** and download `FS25_RealFFB_Setup_0.17.0.exe`.
    You can also download the same installer from [itch.io](https://optimuszuka.itch.io/fs25-realffb).
 2. Run it and follow the steps. The installer finds the game, installs HidHide and sets up your wheel by itself. Then unplug and replug the wheel's USB cable once.
 3. Open the **FS25 RealFFB** shortcut. It starts the app and the game.
