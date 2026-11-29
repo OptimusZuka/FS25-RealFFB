@@ -41,6 +41,8 @@ namespace FS25RealFFB
         public string Session = "";
         public bool MpClient { get { return Session == "client"; } }
         public bool ContactUnknown;    // 0.15: o jogo nao da o contacto das rodas (nao confundir com "no ar")
+        public double GameReturn = double.NaN, RotMax = double.NaN, RotMin = double.NaN;   // 0.17: regresso da direcao definido pelo jogo (campo ainda por confirmar)
+        public int GameReturnSpeedDep = -1;
         public bool Articulated, Crawler;   // 0.12: direcao articulada / rastos
         public int Auto;                // 0 jogador, 1 trabalhador de IA, 2 GPS do jogo (0.11)
     }
@@ -160,6 +162,10 @@ namespace FS25RealFFB
                     case "ses": f.Session = v.Trim(); break;
                     case "art": f.Articulated = v == "1"; break;
                     case "crawl": f.Crawler = v == "1"; break;
+                    case "rb": f.GameReturn = Num(v); break;
+                    case "rbs": f.GameReturnSpeedDep = v == "1" ? 1 : 0; break;
+                    case "rmax": f.RotMax = Num(v); break;
+                    case "rmin": f.RotMin = Num(v); break;
                     case "spd": f.SpeedKmh = Num(v); break;
                     case "mass": f.MassT = Num(v); break;
                     case "steer": f.Steer = Num(v); break;

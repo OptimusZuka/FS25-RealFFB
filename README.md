@@ -9,28 +9,27 @@
   <img src="https://img.shields.io/badge/languages-EN%20%7C%20PT%20%7C%20ES%20%7C%20FR-FFCC00?labelColor=111111" alt="languages">
   <img src="https://img.shields.io/badge/price-free%20to%20download-FFCC00?labelColor=111111" alt="free to download">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-all%20rights%20reserved-FFCC00?labelColor=111111" alt="all rights reserved"></a>
-  <a href="https://ko-fi.com/optimuszuka"><img src="https://img.shields.io/badge/Ko--fi-support%20the%20project-FFCC00?logo=kofi&logoColor=white&labelColor=111111" alt="Support on Ko-fi"></a>
+  <a href="https://ko-fi.com/optimuszuka"><img src="https://img.shields.io/badge/support-Ko--fi-FFCC00?logo=kofi&logoColor=white&labelColor=111111" alt="support on Ko-fi"></a>
 </p>
 
 <p align="center">
-  <a href="../../releases/tag/v0.16.2"><b>⬇ Download v0.16.2 (beta)</b></a> ·
+  <a href="../../releases/tag/v0.17.0"><b>⬇ Download v0.17.0 (beta)</b></a> ·
+  <a href="https://optimuszuka.itch.io/fs25-realffb">🎮 Also on itch.io</a> ·
   <a href="docs/INSTALL.md">Installation guide</a> ·
   <a href="docs/dev/COMPATIBILITY-MATRIX.md">Supported wheels</a> ·
   <a href="docs/TROUBLESHOOTING.md">Troubleshooting</a> ·
   <a href="https://ko-fi.com/optimuszuka"><b>☕ Support on Ko-fi</b></a>
 </p>
 
-### ☕ Support the project
-
 <p align="center">
   <a href="https://ko-fi.com/optimuszuka"><img src="assets/kofi-coffee.png" alt="OptimusZuka with a coffee: support on Ko-fi" width="120"></a>
 </p>
 
 <p align="center">
-  <a href="https://ko-fi.com/optimuszuka"><img src="https://img.shields.io/badge/Support%20FS25%20RealFFB-on%20Ko--fi-FFCC00?style=for-the-badge&logo=kofi&logoColor=white&labelColor=111111" alt="Support FS25 RealFFB on Ko-fi" height="40"></a>
+  FS25 RealFFB is <b>free</b> and stays free. If it made the game better for you, <a href="https://ko-fi.com/optimuszuka"><b>buy the author a coffee on Ko-fi</b></a> and support its development (and the OptimusZuka videos).
 </p>
 
-<p align="center">FS25 RealFFB is free and stays free. If it made the game better for you, you can support its development (and the OptimusZuka videos) on <a href="https://ko-fi.com/optimuszuka">Ko-fi</a>. No account is needed to donate.</p>
+<p align="center">PayPal or card · no account needed</p>
 
 > 🙏 **Special thanks to TheNobunaga**, who tirelessly tested the mod build after build and kept sending honest, detailed feedback. Thanks to him, the force feedback is finely tuned and the Logitech **G29**, the wheel most of the community drives with, is confirmed compatible. Thanks also to **barbudo_nippon** <a href="https://twitch.tv/barbudo_nippon" title="barbudo_nippon on Twitch"><img src="https://cdn.simpleicons.org/twitch/9146FF" alt="Twitch" width="16" height="16"></a>, who tested the Logitech **G27**.
 
@@ -107,7 +106,8 @@ Own a wheel that is not confirmed yet? Open the app → **Hardware** → **Test 
 
 ## Install
 
-1. Open the **[latest release (v0.16.2)](../../releases/tag/v0.16.2)** and download `FS25_RealFFB_Setup_0.16.2.exe`.
+1. Open the **[latest release (v0.17.0)](../../releases/tag/v0.17.0)** and download `FS25_RealFFB_Setup_0.17.0.exe`.
+   You can also download the same installer from [itch.io](https://optimuszuka.itch.io/fs25-realffb).
 2. Run it and follow the steps. The installer finds the game, installs HidHide and sets up your wheel by itself. Then unplug and replug the wheel's USB cable once.
 3. Open the **FS25 RealFFB** shortcut. It starts the app and the game.
 4. In the game, enable the **Real FFB Telemetry** mod in your savegame.

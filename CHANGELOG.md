@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.17.0] - 2026-11-29 (beta)
+Wheel buttons that work by themselves, and centering that no longer depends on the wheel's driver settings.
+
+### Wheel buttons
+HidHide hides the wheel from FS25 (so only RealFFB drives its force feedback), and with it the wheel's buttons. Until now they only worked after turning on "button-to-key translation" and importing by hand, and even then every other controller was translated too, so their buttons fired twice ("mapped all wrong").
+- **The hidden wheel's buttons now work with no setup.** As soon as the wheel is open, the app reads your FS25 bindings for that wheel and presses the keyboard key of each action. It reads them again by itself whenever you change your bindings in FS25.
+- **Only the hidden wheel is translated.** Button boxes, joysticks and other controllers stay with the game, as they should.
+- **Actions with no keyboard key** (common with mods) get one automatically: a key that is not used by any action in your FS25 bindings (numpad first), added only to those actions, only while FS25 is closed, after a backup (`inputBinding.xml.realffb-backup`). Your existing bindings are never changed or removed, and the file is checked before it is saved.
+- **New: "Set up the wheel buttons in FS25"** (Buttons page), for wheels that were never bound in FS25: the wheel is shown to the game for a moment (force feedback off), you bind the buttons in FS25's controls menu as usual, click Done, and the app hides the wheel again and picks up your bindings.
+- The wheel is shown with its real name (it was always called "Volante Fanatec").
+- "Enable button-to-key translation" is now "Also translate other controllers (set up by hand)", only for extra keys you set up yourself.
+
+### Centering
+- **Self-adjusting return to centre (direct drive).** The app no longer relies on the base's Natural Damper or on its internal friction:
+  - a released wheel that stops short of the centre gets a small push that grows slowly until it moves (at most 0.4 Nm). Only after the wheel has been coming back, so holding the wheel in a curve feels the same;
+  - a wheel coming back faster than the vehicle asks for gets the app's own damper (applied by the base itself, fades to zero as the wheel slows, so no "returns, stops").
+  - Simulated over 48 combinations (base damper high to almost zero, base friction none to high, 10/30/50 km/h): always reaches the centre, ends within 1.5 degrees, overshoot at most 2.3 degrees. 0.16.2 stopped up to 8.6 degrees short or overshot up to 17 degrees. New automated check in `FfbTests`. The damper strength still has to be checked on a real wheel.
+- **Game's own steering return (groundwork).** The mod looks for the vehicle's steering return settings (what you feel when you release the steering key) and the app logs them per vehicle ("Game return: ..."). Not used for the force yet: the field names still have to be confirmed in FS25.
+- "Restore default settings" now also resets **Return speed**.
+- Diagnostics: the log now lists where the mod says each wheel of the vehicle is, to fix the vehicle view of machines with many wheels.
+
 ## [0.16.2] - 2026-11-28 (beta)
 A way to support the project. Nothing changes in the force feedback or in the mod.
 

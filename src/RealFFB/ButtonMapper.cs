@@ -4,6 +4,9 @@
 // o A320, o aro Fanatec, etc., e carrega nas teclas que o FS25 usa para cada funcao.
 // "Importar do FS25" le o inputBinding.xml do jogo e cria as atribuicoes automaticamente:
 // para cada acao, o botao/eixo que estava no comando passa a carregar a tecla dessa acao.
+// 0.16.3: so o volante escondido pelo HidHide e traduzido (os outros comandos o FS25 ve diretamente;
+// traduzi-los fazia cada botao contar duas vezes). A importacao e automatica: ao abrir o volante e
+// sempre que o inputBinding.xml muda, sem o jogador ter de fazer nada.
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -75,6 +78,174 @@ namespace FS25RealFFB
         private int learnButton;
 
         public ButtonMapper(Action<string> log) { this.log = log; }
+
+        // ------------------------------------------------------------------ volante escondido (0.16.3)
+        private int hiddenVid = -1, hiddenPid = -1;
+        private string hiddenName = "Wheel";
+        private DateTime importedStamp = DateTime.MinValue;
+        private double nextCheckMs;
+
+        // MainForm chama isto em cada ciclo: o volante aberto pela saida de FFB e escondido do jogo, ou -1.
+        public void SetHiddenWheel(int vid, int pid, string name)
+        {
+            if (vid == hiddenVid && pid == hiddenPid) return;
+            hiddenVid = vid; hiddenPid = pid;
+            if (vid >= 0)
+            {
+                hiddenName = string.IsNullOrEmpty(name) ? "Wheel" : name;
+                foreach (Mapping m in Mappings) if (m.DeviceId == WheelId) m.DeviceName = hiddenName;
+                importedStamp = DateTime.MinValue;   // volante (novo): importar outra vez
+            }
+        }
+
+        public bool HasHiddenWheel { get { return hiddenVid >= 0; } }
+
+        // Importa sozinho quando o volante aparece e quando o jogador muda as atribuicoes no FS25.
+        public void AutoImport(double nowMs)
+        {
+            if (hiddenVid < 0 || nowMs < nextCheckMs) return;
+            nextCheckMs = nowMs + 2000;
+            string file;
+            try { file = Path.Combine(GameEdition.ProfileDir(), "inputBinding.xml"); } catch { return; }
+            DateTime stamp;
+            try { if (!File.Exists(file)) return; stamp = File.GetLastWriteTimeUtc(file); } catch { return; }
+            bool gameOn = GameRunning();
+            if (stamp == importedStamp && !(pendingKeys && !gameOn)) return;
+            if (!gameOn)
+            {
+                // com o jogo fechado: as acoes do volante sem tecla recebem uma tecla livre (o FS25 regrava o
+                // ficheiro ao sair, por isso so se escreve com ele fechado; le-o de novo ao arrancar)
+                try { AddFreeKeysToFile(file); } catch (Exception ex) { log("Wheel buttons: could not add keys - " + ex.Message); }
+                pendingKeys = false;
+                try { stamp = File.GetLastWriteTimeUtc(file); } catch { }
+            }
+            importedStamp = stamp;
+            ImportFromGame();
+        }
+
+        private bool pendingKeys;
+
+        public static bool GameRunning()
+        {
+            try { return System.Diagnostics.Process.GetProcessesByName("FarmingSimulator2025Game").Length > 0; }
+            catch { return false; }
+        }
+
+        // Volta a importar ja (fim do modo "configurar botoes do volante no FS25").
+        public void ForceImport() { importedStamp = DateTime.MinValue; nextCheckMs = 0; }
+
+        private void AddFreeKeysToFile(string file)
+        {
+            byte[] raw = File.ReadAllBytes(file);
+            bool bom = raw.Length >= 3 && raw[0] == 0xEF && raw[1] == 0xBB && raw[2] == 0xBF;
+            string xml = new UTF8Encoding(false).GetString(raw, bom ? 3 : 0, raw.Length - (bom ? 3 : 0));
+            List<string> added = new List<string>();
+            string nx = AddFreeKeys(xml, hiddenVid, hiddenPid, added);
+            if (added.Count == 0) return;
+            // o FS25 repoe o ficheiro de origem se o achar estragado (a pessoa perdia tudo): so gravar XML valido
+            try { new System.Xml.XmlDocument().LoadXml(nx); }
+            catch (Exception ex) { log("Wheel buttons: keys NOT added, the result would not be valid XML (" + ex.Message + "). Nothing was changed."); return; }
+            string bak = file + ".realffb-backup";
+            if (!File.Exists(bak)) File.Copy(file, bak);   // a copia do ficheiro original da pessoa, uma vez
+            File.Copy(file, file + ".realffb-last", true);
+            byte[] body = new UTF8Encoding(false).GetBytes(nx);
+            using (FileStream fs = new FileStream(file, FileMode.Create, FileAccess.Write))
+            {
+                if (bom) fs.Write(new byte[] { 0xEF, 0xBB, 0xBF }, 0, 3);
+                fs.Write(body, 0, body.Length);
+            }
+            log("Wheel buttons: " + added.Count + " actions on the wheel had no keyboard key; a free key was added to each (nothing else changed, backup: " + Path.GetFileName(bak) + "):");
+            foreach (string a in added) log("  " + a);
+        }
+
+        // Candidatas, por ordem: teclas que quase ninguem usa no FS25. So se usa uma que nao aparece em
+        // NENHUMA acao do ficheiro (nem sozinha, nem em combinacao), por isso nao pode criar conflitos.
+        private static readonly string[] FreeBase = {
+            "KEY_KP_0", "KEY_KP_1", "KEY_KP_2", "KEY_KP_3", "KEY_KP_4", "KEY_KP_5", "KEY_KP_6", "KEY_KP_7", "KEY_KP_8", "KEY_KP_9",
+            "KEY_KP_multiply", "KEY_KP_divide", "KEY_KP_minus", "KEY_KP_plus",
+            "KEY_f5", "KEY_f6", "KEY_f7", "KEY_f8", "KEY_f9", "KEY_f10", "KEY_f11", "KEY_f12",
+            "KEY_insert", "KEY_home", "KEY_end", "KEY_pageup", "KEY_pagedown" };   // so nomes confirmados no FS25
+        private static readonly string[] FreeMods = { "", "KEY_lctrl ", "KEY_lalt ", "KEY_lshift " };
+
+        // Puro (testado): acrescenta uma tecla livre as acoes ligadas a um botao do volante escondido que nao
+        // tem nenhuma tecla. Nao mexe em mais nada do ficheiro.
+        internal static string AddFreeKeys(string xml, int vid, int pid, List<string> added)
+        {
+            Regex actRx = new Regex("<actionBinding action=\"([^\"]+)\">(.*?)</actionBinding>", RegexOptions.Singleline);
+            Regex kbRx = new Regex("<binding device=\"KB_MOUSE_DEFAULT\" input=\"([^\"]*)\"[^>]*>");
+            Regex padRx = new Regex("<binding device=\"(0_[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}[^\"]*)\" input=\"BUTTON_\\d+\" axisComponent=\"([+-])\"");
+            string want = "0_" + vid.ToString("X4") + "-" + pid.ToString("X4");
+            // teclas ja usadas em todo o ficheiro
+            HashSet<string> usedCombo = new HashSet<string>(), usedKey = new HashSet<string>();
+            string template = null;
+            foreach (Match k in kbRx.Matches(xml))
+            {
+                string inp = k.Groups[1].Value.Trim();
+                if (inp.Length == 0) continue;
+                if (template == null) template = k.Value;
+                usedCombo.Add(inp);
+                foreach (string part in inp.Split(' ')) usedKey.Add(part);
+            }
+            if (template == null) return xml;   // sem nenhuma tecla de exemplo no ficheiro: nao arriscar o formato
+            StringBuilder sb = new StringBuilder();
+            int last = 0;
+            foreach (Match am in actRx.Matches(xml))
+            {
+                string inner = am.Groups[2].Value, comp = null;
+                foreach (Match pm in padRx.Matches(inner))
+                    if (pm.Groups[1].Value.StartsWith(want, StringComparison.OrdinalIgnoreCase)) { comp = pm.Groups[2].Value; break; }
+                if (comp == null) continue;
+                bool hasKey = false;
+                foreach (Match k in kbRx.Matches(inner)) if (k.Groups[1].Value.Trim().StartsWith("KEY_")) hasKey = true;
+                if (hasKey) continue;
+                string key = PickFree(usedCombo, usedKey);
+                if (key == null) break;   // sem teclas livres (muito improvavel)
+                usedCombo.Add(key); foreach (string part in key.Split(' ')) if (!IsModifier(part)) usedKey.Add(part);
+                string newInner;
+                Match empty = Regex.Match(inner, "<binding device=\"KB_MOUSE_DEFAULT\" input=\"\"[^>]*>");
+                if (empty.Success)
+                {
+                    string filled = empty.Value.Replace("input=\"\"", "input=\"" + key + "\"");
+                    filled = Regex.Replace(filled, "axisComponent=\"[+-]\"", "axisComponent=\"" + comp + "\"");
+                    newInner = inner.Substring(0, empty.Index) + filled + inner.Substring(empty.Index + empty.Length);
+                }
+                else
+                {
+                    string nb = Regex.Replace(template, "input=\"[^\"]*\"", "input=\"" + key + "\"");
+                    nb = Regex.Replace(nb, "axisComponent=\"[+-]\"", "axisComponent=\"" + comp + "\"");
+                    // entra antes do espaco final, com a mesma separacao da ultima <binding> (o XML fica igual ao do jogo)
+                    int end = inner.Length;
+                    while (end > 0 && char.IsWhiteSpace(inner[end - 1])) end--;
+                    int lb = inner.LastIndexOf("<binding");
+                    int ws = lb;
+                    while (ws > 0 && char.IsWhiteSpace(inner[ws - 1])) ws--;
+                    string sep = lb >= 0 ? inner.Substring(ws, lb - ws) : "";
+                    newInner = inner.Substring(0, end) + sep + nb + inner.Substring(end);
+                }
+                Group g = am.Groups[2];
+                sb.Append(xml, last, g.Index - last);
+                sb.Append(newInner);
+                last = g.Index + g.Length;
+                added.Add(am.Groups[1].Value + " -> " + key.Replace("KEY_", "").Replace(" ", "+"));
+            }
+            if (added.Count == 0) return xml;
+            sb.Append(xml, last, xml.Length - last);
+            return sb.ToString();
+        }
+
+        private static bool IsModifier(string k) { return k == "KEY_lctrl" || k == "KEY_lalt" || k == "KEY_lshift" || k == "KEY_rctrl" || k == "KEY_ralt" || k == "KEY_rshift"; }
+
+        private static string PickFree(HashSet<string> usedCombo, HashSet<string> usedKey)
+        {
+            foreach (string mod in FreeMods)
+                foreach (string b in FreeBase)
+                {
+                    if (usedKey.Contains(b)) continue;   // a tecla base nao pode aparecer em lado nenhum
+                    string c = (mod + b).Trim();
+                    if (!usedCombo.Contains(c)) return c;
+                }
+            return null;
+        }
 
         private IntPtr Alloc(int n)
         {
@@ -156,15 +327,17 @@ namespace FS25RealFFB
         }
 
         // ------------------------------------------------------------------ leitura
-        public void Poll(bool[] wheelButtons)
+        public void Poll(bool[] wheelButtons, bool others)
         {
             if (wheelButtons != null)
             {
                 for (int i = 0; i < Buttons; i++) wheelNow[i] = i < wheelButtons.Length && wheelButtons[i];
-                Apply(WheelId, "Volante Fanatec", wheelNow, null, null);
+                Apply(WheelId, hiddenName, wheelNow, null, null);
             }
+            if (!others) return;
             foreach (Joy j in joys)
             {
+                if (j.Vid == hiddenVid && j.Pid == hiddenPid) continue;   // ja lido acima (nao contar duas vezes)
                 j.Dev.Poll();
                 if (j.Dev.GetDeviceState(Size, buf) < 0) { j.Dev.Acquire(); continue; }
                 for (int i = 0; i < Axes; i++) j.Axis[i] = Marshal.ReadInt32(buf, i * 4);
@@ -296,14 +469,40 @@ namespace FS25RealFFB
         {
             string file = Path.Combine(GameEdition.ProfileDir(), "inputBinding.xml");
             if (!File.Exists(file)) { log("Import: not found " + file); return; }
-            string xml = File.ReadAllText(file);
+            if (hiddenVid < 0) { log("Import: the wheel is not open yet (or is not hidden from FS25), nothing to import."); return; }
+            string xml;
+            try { xml = File.ReadAllText(file); } catch (Exception ex) { log("Import: could not read " + file + " - " + ex.Message); return; }
+            List<string> missing = new List<string>();
+            int others;
+            List<Mapping> made = BuildFromBindings(xml, hiddenVid, hiddenPid, hiddenName, missing, out others);
+            ReleaseAll();
+            Mappings.RemoveAll(delegate(Mapping x) { return x.Action.Length > 0; });   // as manuais ficam
+            // um botao do volante que o jogador ja atribuiu a mao fica como ele quis (nao carregar duas teclas)
+            made.RemoveAll(delegate(Mapping n)
+            {
+                foreach (Mapping x in Mappings) if (x.DeviceId == WheelId && x.Kind == 0 && x.Index == n.Index) return true;
+                return false;
+            });
+            Mappings.AddRange(made);
+            Save();
+            log(string.Format("Wheel buttons: {0} bindings from FS25 for {1}. {2} with no keyboard key in FS25. Other controllers ({3} bindings) are used by the game directly.",
+                made.Count, hiddenName, missing.Count, others));
+            if (missing.Count > 0 && GameRunning())
+            {
+                pendingKeys = true;
+                log("  " + missing.Count + " wheel actions have no keyboard key in FS25. A free key will be added to them automatically next time FS25 is closed:");
+            }
+            foreach (string s in missing) log("    " + s);
+        }
+
+        // Puro (testado no FfbTests): atribuicoes do volante escondido a partir do inputBinding.xml.
+        internal static List<Mapping> BuildFromBindings(string xml, int vid, int pid, string wheelName, List<string> missing, out int others)
+        {
             Regex actRx = new Regex("<actionBinding action=\"([^\"]+)\">(.*?)</actionBinding>", RegexOptions.Singleline);
             Regex bRx = new Regex("<binding device=\"([^\"]+)\" input=\"([^\"]+)\" axisComponent=\"([+-])\"");
             Regex btnRx = new Regex("^BUTTON_(\\d+)$"), axRx = new Regex("^AXIS_(\\d+)([+-])$");
-            ReleaseAll();
-            Mappings.RemoveAll(delegate(Mapping x) { return x.Action.Length > 0; });
-            int made = 0, noKey = 0, noDev = 0;
-            List<string> missing = new List<string>();
+            List<Mapping> res = new List<Mapping>();
+            others = 0;
             foreach (Match am in actRx.Matches(xml))
             {
                 string action = am.Groups[1].Value;
@@ -316,29 +515,25 @@ namespace FS25RealFFB
                 }
                 foreach (string[] pb in pads)
                 {
-                    int vid, pid;
-                    if (!int.TryParse(pb[0].Substring(2, 4), System.Globalization.NumberStyles.HexNumber, null, out vid)) continue;
-                    if (!int.TryParse(pb[0].Substring(7, 4), System.Globalization.NumberStyles.HexNumber, null, out pid)) continue;
-                    Joy joy = null;
-                    foreach (Joy j in joys) if (j.Vid == vid && j.Pid == pid) { joy = j; break; }
-                    if (joy == null) { noDev++; continue; }   // comando que ja nao esta ligado (ex.: G29 antigo)
-                    int kind, index, sign = 1;
-                    Match mb = btnRx.Match(pb[1]), ma = axRx.Match(pb[1]);
-                    if (mb.Success) { kind = 0; index = int.Parse(mb.Groups[1].Value) - 1; }
-                    else if (ma.Success) { kind = 1; index = int.Parse(ma.Groups[1].Value) - 1; sign = ma.Groups[2].Value == "+" ? 1 : -1; }
-                    else continue;   // combinacoes (ex.: botao + eixo) nao suportadas
+                    int v, p;
+                    if (!int.TryParse(pb[0].Substring(2, 4), System.Globalization.NumberStyles.HexNumber, null, out v)) continue;
+                    if (!int.TryParse(pb[0].Substring(7, 4), System.Globalization.NumberStyles.HexNumber, null, out p)) continue;
+                    if (v != vid || p != pid) { others++; continue; }   // o jogo ve este comando: nao traduzir
+                    Match mb = btnRx.Match(pb[1]);
+                    if (!mb.Success) continue;   // eixos do volante (direcao, pedais) vao pela ponte do mod
+                    int index = int.Parse(mb.Groups[1].Value) - 1;   // FS25: BUTTON_1 = primeiro botao
                     int[] vks = null;
                     foreach (string[] k in kb) if (k[1] == pb[2]) { vks = Keys2Vks(k[0]); if (vks != null) break; }
-                    if (vks == null) { noKey++; missing.Add(action + " (" + joy.Name + " " + pb[1] + ")"); continue; }
+                    if (vks == null) { missing.Add(action + " (" + wheelName + " " + pb[1] + ")"); continue; }
+                    bool dup = false;
+                    foreach (Mapping x in res) if (x.Index == index && x.Action == action) dup = true;
+                    if (dup) continue;
                     Mapping m = new Mapping();
-                    m.DeviceId = joy.Id; m.DeviceName = joy.Name; m.Kind = kind; m.Index = index; m.Sign = sign; m.Vks = vks; m.Action = action;
-                    Mappings.Add(m);
-                    made++;
+                    m.DeviceId = WheelId; m.DeviceName = wheelName; m.Kind = 0; m.Index = index; m.Sign = 1; m.Vks = vks; m.Action = action;
+                    res.Add(m);
                 }
             }
-            Save();
-            log(string.Format("Import: {0} bindings created from FS25. Skipped: {1} from controllers not connected, {2} with no key in FS25.", made, noDev, noKey));
-            foreach (string s in missing) log("  no key in FS25 (bind a key to this action in the game and import again): " + s);
+            return res;
         }
 
         // ------------------------------------------------------------------ ficheiro

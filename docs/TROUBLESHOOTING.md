@@ -22,6 +22,14 @@ Logs are in `%APPDATA%\FS25 RealFFB\` (`RealFFB_log.txt`, `setup_log.txt`). Back
 | `game.xml: does not exist yet` | FS25 was never opened on this account | open the game once, close it, use *Configure devices* |
 | `Permissions (data folder): ERROR` | antivirus or a synced folder blocking `%APPDATA%` | allow the folder in your antivirus |
 
+## The wheel's buttons don't work in the game
+
+HidHide hides the wheel from FS25, so the game no longer sees its buttons. Since 0.17 the app takes care of this by itself: it reads your FS25 bindings for the wheel and presses the **keyboard key** of each action. If a button still does nothing:
+- the action needs a **keyboard key** in FS25 too (Settings → Controls). Actions without one are listed in the app log as "no keyboard key in FS25";
+- after changing bindings in FS25, the app picks them up within a few seconds; **Buttons → Import all from FS25** does it right away.
+
+Other controllers (button boxes, joysticks) are not hidden and work in the game directly.
+
 ## Other cases
 
 - **The app opens but there is no force in the game.** Check three things:

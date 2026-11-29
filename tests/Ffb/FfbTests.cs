@@ -51,6 +51,8 @@ namespace FS25RealFFB.Tests
             ConditionMapperParity();
             ReturnGovernorTest();
             SupportLinkTest();
+            SelfAdjustTest();
+            WheelButtonImportTest();
             ContractConditionAdapter();
             ContractTorqueAdapter();
             TorqueModelLimits();
@@ -141,33 +143,115 @@ namespace FS25RealFFB.Tests
         // mola a 1 kHz; a app atualiza a 60 Hz. NAO e um teste de hardware.
         private static double ReturnTime(double kmh, double springNm, out double overDeg, out double peakDegS)
         {
+            double endDeg;
+            return ReturnTime(kmh, springNm, 3.8, 0, out overDeg, out peakDegS, out endDeg);
+        }
+
+        // 0.17: base com Natural Damper e atrito de arranque variaveis; o amortecedor pedido pela app tambem e aplicado
+        // (escala suposta: coef 10000 = 7,5 Nm por eixo/s, como no modelo de calibracao).
+        private static double ReturnTime(double kmh, double springNm, double baseDamping, double stiction,
+            out double overDeg, out double peakDegS, out double endDeg)
+        {
             Settings s = Dd();
             DiConditionMapper m = new DiConditionMapper();
             VirtualWheel w = new VirtualWheel();
-            w.Damping = 3.8;
+            w.Damping = baseDamping; w.Stiction = stiction;
             w.Pos = 90.0 / 540.0;
             ForceRequest r = Req(springNm, 0.9, 0.05, 0.02, 0, 0, 0, 0);
             r.SpeedKmh = kmh; r.MassT = 8;
             double dt = 0.001, appDt = 1.0 / 60.0, nextApp = 0, t = 0, tIn = -1;
-            int coef = 0, sat = 0, off = 0;
+            int coef = 0, sat = 0, off = 0, dc = 0, ds = 0;
             overDeg = 0; peakDegS = 0;
             while (t < 6.0)
             {
                 if (t >= nextApp)
                 {
                     FfbOutput o = m.Map(r, w.Pos, appDt, s);
-                    coef = o.SpringCoef; sat = o.SpringSat; off = o.SpringOffset;
+                    coef = o.SpringCoef; sat = o.SpringSat; off = o.SpringOffset; dc = o.DamperCoef; ds = o.DamperSat;
                     nextApp += appDt;
                 }
                 double f = coef / 10000.0 * (off - w.Pos * 10000.0);
                 f = Math.Max(-sat, Math.Min(sat, f)) / 10000.0 * s.PeakNm;
+                double dmp = Math.Min(ds / 10000.0 * s.PeakNm, Math.Abs(dc / 10000.0 * 7.5 * w.Vel));
+                f -= Math.Sign(w.Vel) * dmp;
                 w.Step(f, dt);
                 t += dt;
                 peakDegS = Math.Max(peakDegS, Math.Abs(w.Vel) * 540.0);
                 if (tIn < 0 && Math.Abs(w.Pos) * 540.0 < 2.0) tIn = t;
                 if (tIn >= 0) overDeg = Math.Max(overDeg, -w.Pos * 540.0);
             }
+            endDeg = w.Pos * 540.0;
             return tIn;
+        }
+
+        // 0.17: autoajuste. Com qualquer Natural Damper (alto a quase zero) e atrito de arranque da base,
+        // o volante largado tem de chegar ao centro, sem ficar parado antes nem passar muito.
+        private static void SelfAdjustTest()
+        {
+            double[] damp = { 3.8, 2.0, 0.9, 0.4 };
+            double[] stic = { 0.0, 0.05, 0.1, 0.15 };
+            bool reach = true, near = true, over = true;
+            string worst = "";
+            foreach (double d in damp) foreach (double st in stic) foreach (double kmh in new double[] { 10, 30, 50 })
+            {
+                double ov, pk, end;
+                double sp = kmh == 10 ? 0.55 : kmh == 30 ? 1.0 : 1.03;
+                double ti = ReturnTime(kmh, sp, d, st, out ov, out pk, out end);
+                if (ti < 0) { reach = false; worst += string.Format(System.Globalization.CultureInfo.InvariantCulture, " [no centre: NDP {0} stiction {1} {2} km/h end {3:0.0}]", d, st, kmh, end); }
+                if (Math.Abs(end) > 2.0) near = false;
+                if (ov > 5.0) { over = false; worst += string.Format(System.Globalization.CultureInfo.InvariantCulture, " [over {0:0.0}: NDP {1} {2} km/h]", ov, d, kmh); }
+            }
+            Ok("self-adjust: released wheel reaches the centre with any base damper/friction" + worst, reach);
+            Ok("self-adjust: wheel ends within 2 degrees of the centre", near);
+            Ok("self-adjust: overshoot below 5 degrees even with almost no base damper", over);
+        }
+
+        // 0.16.3: botoes do volante escondido. So o volante e traduzido; os outros comandos ficam com o jogo.
+        private static void WheelButtonImportTest()
+        {
+            string w = "0_044F-B696-0000-0000-0000-504944564944", stick = "0_044F-0417-0000-0000-0000-504944564944";
+            string xml = "<inputBinding>"
+                + "<actionBinding action=\"TOGGLE_LIGHTS\"><binding device=\"KB_MOUSE_DEFAULT\" input=\"KEY_l\" axisComponent=\"+\" />"
+                + "<binding device=\"" + w + "\" input=\"BUTTON_1\" axisComponent=\"+\" /></actionBinding>"
+                + "<actionBinding action=\"ATTACH\"><binding device=\"KB_MOUSE_DEFAULT\" input=\"KEY_lctrl KEY_q\" axisComponent=\"+\" />"
+                + "<binding device=\"" + w + "\" input=\"BUTTON_12\" axisComponent=\"+\" /></actionBinding>"
+                + "<actionBinding action=\"DBL_RADIO_VOL_UP\"><binding device=\"" + w + "\" input=\"BUTTON_23\" axisComponent=\"+\" /></actionBinding>"
+                + "<actionBinding action=\"LOWER_IMPLEMENT\"><binding device=\"KB_MOUSE_DEFAULT\" input=\"KEY_v\" axisComponent=\"+\" />"
+                + "<binding device=\"" + stick + "\" input=\"BUTTON_16\" axisComponent=\"+\" /></actionBinding>"
+                + "<actionBinding action=\"AXIS_STEER\"><binding device=\"" + w + "\" input=\"AXIS_1\" axisComponent=\"+\" /></actionBinding>"
+                + "</inputBinding>";
+            List<string> missing = new List<string>();
+            int others;
+            List<ButtonMapper.Mapping> m = ButtonMapper.BuildFromBindings(xml, 0x044F, 0xB696, "Thrustmaster Advanced Mode Racer", missing, out others);
+            bool lights = false, attach = false, onlyWheel = true;
+            foreach (ButtonMapper.Mapping x in m)
+            {
+                if (x.DeviceId != ButtonMapper.WheelId) onlyWheel = false;
+                if (x.Action == "TOGGLE_LIGHTS" && x.Index == 0 && x.Vks.Length == 1 && x.Vks[0] == 0x4C) lights = true;
+                if (x.Action == "ATTACH" && x.Index == 11 && x.Vks.Length == 2 && x.Vks[0] == 0xA2 && x.Vks[1] == 0x51) attach = true;
+            }
+            Ok("wheel buttons: BUTTON_1 -> key of its action (L)", lights);
+            Ok("wheel buttons: key combinations work (Ctrl+Q on BUTTON_12)", attach);
+            Ok("wheel buttons: only the hidden wheel is translated, other controllers stay with the game", onlyWheel && m.Count == 2 && others == 1);
+            Ok("wheel buttons: actions with no keyboard key are reported", missing.Count == 1 && missing[0].StartsWith("DBL_RADIO_VOL_UP"));
+
+            // acoes sem tecla: recebem uma tecla livre, sem mexer em mais nada
+            string xml2 = xml.Replace("KEY_v", "KEY_KP_0");   // KP_0 ja usada: a livre tem de ser outra
+            List<string> added = new List<string>();
+            string fixedXml = ButtonMapper.AddFreeKeys(xml2, 0x044F, 0xB696, added);
+            bool valid = true;
+            try { new System.Xml.XmlDocument().LoadXml(fixedXml); } catch { valid = false; }
+            List<string> added2 = new List<string>();
+            string again = ButtonMapper.AddFreeKeys(fixedXml, 0x044F, 0xB696, added2);
+            List<string> miss2 = new List<string>();
+            int oth2;
+            List<ButtonMapper.Mapping> m2 = ButtonMapper.BuildFromBindings(fixedXml, 0x044F, 0xB696, "T", miss2, out oth2);
+            bool radio = false;
+            foreach (ButtonMapper.Mapping x in m2) if (x.Action == "DBL_RADIO_VOL_UP" && x.Index == 22 && x.Vks.Length == 1 && x.Vks[0] == 0x61) radio = true;
+            Ok("free keys: the action with no key gets a key nobody uses (numpad 1)", added.Count == 1 && radio && miss2.Count == 0);
+            Ok("free keys: the file stays valid XML and the rest is untouched",
+                valid && fixedXml.Replace("<binding device=\"KB_MOUSE_DEFAULT\" input=\"KEY_KP_1\" axisComponent=\"+\" />", "") == xml2);
+            Ok("free keys: running it again changes nothing", added2.Count == 0 && again == fixedXml);
         }
 
         // 0.16.2: cartao de apoio. Endereco fixo, imagem embutida, textos traduzidos.
