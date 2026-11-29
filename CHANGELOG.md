@@ -1,14 +1,14 @@
 # Changelog
 
 ## [0.17.1] - 2026-11-29 (beta)
-The wheel comes back to the centre smoothly, following the vehicle, with no more "comes back, stops, comes back". Also fixes the uninstaller.
+Improved self-centering: the wheel stutters much less on its way back to the centre ("comes back, stops, comes back"). It is not perfect yet: centering is still a work in progress and will keep getting tuned in the next versions (tractors included). Also fixes the uninstaller.
 
 ### Centering: why it stuttered, and what changed
 Since 0.16, while the wheel was coming back the app kept looking at **how fast the wheel was moving** and changed the force 60 times per second based on that. The 0.16 return governor first cut the centering force to zero, and later pulsed the damper, whenever the wheel came back faster than a target speed. A boost made the spring up to 1.8x stronger when the wheel came back slowly, and a push kicked in when it stopped. In truck traces this switched on and off about 3 times per second: that was the stutter you felt. The new **Measure my wheel** (below) proved it. Hands off and with the factory driver settings, a Fanatec CSL DD returns with **no stop at all** on a plain spring or on a constant force. The base was never the problem.
 - **The centering force now depends only on the wheel position**, never on the wheel speed. The governor, the boost and the push are gone. As before, the force still grows with vehicle speed and weight, and vehicles that do not center in real life (Realistic centering) are unchanged.
 - **Near the centre** the spring is shaped over ~8 degrees, so the wheel reaches the centre instead of stopping ~9 degrees short because of the base's own friction (~0.13 Nm measured on a CSL DD).
 - **Over the last ~30 degrees**, a damping that also depends only on the position grows towards the centre, so the wheel slows into the centre instead of arriving hard.
-- Tested on a Fanatec CSL DD with a 15 t truck and a tractor. On wheel bases with very little damping of their own, the wheel may still go slightly past the centre; please report it with a diagnostic report.
+- Tested on a Fanatec CSL DD with a 15 t truck and a tractor. Still not perfect, and I keep working on it. On wheel bases with very little damping of their own, the wheel may still go slightly past the centre; please report it with a diagnostic report.
 
 ### New: Measure my wheel (Hardware page)
 25 seconds, hands off, vehicle stopped. The app turns the wheel by itself with low forces (max 0.8 Nm) and releases it four times: with a constant force (0.4 and 0.8 Nm), with the base's spring, and with spring + damper. It shows how fast the wheel came back each time, any stalls, and the direction of the constant force. Nothing in the wheel's driver is changed. The result goes to the log; attach it to an issue if the centering feels wrong on your wheel.
