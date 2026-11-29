@@ -42,6 +42,8 @@ Other controllers (button boxes, joysticks) are not hidden and work in the game 
 - **Logitech wheel pulls to centre on its own.** Turn off the centering spring in Logitech G HUB.
 - **Wrong force strength on a different wheel.** Set *Wheel torque (peak)* to the manufacturer's value, or use **Hardware → Calibrate force**.
 - **The steering wheel does not return to centre on a tractor.** With *Realistic centering* on, this is intended: hydrostatic steering does not self-centre in real life. Switch it per vehicle (Auto · On · Off) or turn the option off.
+- **The wheel comes back to centre in steps, or feels braked or too light.** Update to 0.17.1 or later (versions 0.16 to 0.17.0 had a return governor that switched on and off). If it still happens, stop the vehicle and run **Hardware → Measure my wheel** with your hands off the wheel. Then send the diagnostic report: it contains the measurement.
+- **Uninstall fails with "Invalid buttons"** (versions 0.14.0 to 0.17.0, on PCs where the installer set up HidHide). Close the app, press Win + R and run `"%LOCALAPPDATA%\Programs\FS25 RealFFB\unins000.exe" /SILENT`. This uninstalls without questions, shows the wheel to games again and keeps HidHide; remove HidHide from Windows Settings → Apps if you want. Fixed in 0.17.1.
 - **The installer stopped half-way** (power cut, PC turned off). Run it again. Each step checks the current state first: it does not reinstall HidHide or duplicate entries.
 - **"Windows protected your PC" / Smart App Control.** See [INSTALL.md](INSTALL.md#2-windows-warnings-what-is-normal).
 

@@ -15,6 +15,13 @@ namespace FS25RealFFB
         public string PreferredInstance = "";   // 0.13: GUID de instancia do volante escolhido (duas bases iguais)
         public double VendorFfPercent = 100;    // 0.13: "FF %" no software/menu do fabricante (calibracao)
         public string TorqueSource = "";        // 0.13: de onde vem BaseNm: catalog | user | assumed
+        // 0.17.1: resultado da medicao automatica do volante (WheelProbe), so vale para ProbeDevice
+        public string ProbeDevice = "";
+        public int ProbeConstSign = 0;              // +1 / -1 / 0 desconhecido
+        public double ProbeFrictionNm = double.NaN, ProbeDampNmPerDegS = double.NaN;
+        public string ProbeSummary = "";
+        // sentido a aplicar a forca constante calculada (modo torque): so inverte com medicao feita neste volante
+        public int ConstSignFor(string device) { return ProbeConstSign < 0 && ProbeDevice.Length > 0 && ProbeDevice == device ? -1 : 1; }
         public string OutputMode = "auto";      // 0.13: auto | conditions | torque (torque = experimental)
         public string Language = "";        // en, pt, es, fr ("" = o escolhido no instalador, senao ingles)  // VID:PID escolhido ("" = automatico)    // VID:PID do volante a que BaseNm diz respeito
         public double MaxNm = 3.0;
@@ -149,6 +156,11 @@ namespace FS25RealFFB
             sb.AppendLine("UserModelDevice=" + UserModelDevice);
             sb.AppendLine("UserModelPeakNm=" + UserModelPeakNm.ToString(c));
             sb.AppendLine("OutputMode=" + OutputMode);
+            sb.AppendLine("ProbeDevice=" + ProbeDevice);
+            sb.AppendLine("ProbeConstSign=" + ProbeConstSign.ToString(c));
+            sb.AppendLine("ProbeFrictionNm=" + (double.IsNaN(ProbeFrictionNm) ? "" : ProbeFrictionNm.ToString(c)));
+            sb.AppendLine("ProbeDampNmPerDegS=" + (double.IsNaN(ProbeDampNmPerDegS) ? "" : ProbeDampNmPerDegS.ToString(c)));
+            sb.AppendLine("ProbeSummary=" + (ProbeSummary ?? "").Replace("\r", " ").Replace("\n", " "));
             sb.AppendLine("Language=" + Language);
             double[] tu = GlobalTuning ?? GetTuning();
             sb.AppendLine("MaxNm=" + tu[0].ToString(c));
@@ -214,6 +226,11 @@ namespace FS25RealFFB
                         case "PreferredInstance": s.PreferredInstance = v; break;
                         case "VendorFfPercent": if (isNum) s.VendorFfPercent = Math.Max(10, Math.Min(100, d)); break;
                         case "TorqueSource": s.TorqueSource = v; break;
+                        case "ProbeDevice": s.ProbeDevice = v; break;
+                        case "ProbeConstSign": if (isNum) s.ProbeConstSign = d > 0 ? 1 : d < 0 ? -1 : 0; break;
+                        case "ProbeFrictionNm": if (isNum) s.ProbeFrictionNm = d; break;
+                        case "ProbeDampNmPerDegS": if (isNum) s.ProbeDampNmPerDegS = d; break;
+                        case "ProbeSummary": s.ProbeSummary = v; break;
                         case "OutputMode": s.OutputMode = (v == "conditions" || v == "torque") ? v : "auto"; break;
                         case "Language": s.Language = v; break;
                         case "MaxNm": if (isNum) s.MaxNm = Math.Max(0.5, Math.Min(s.BaseNm, d)); break;

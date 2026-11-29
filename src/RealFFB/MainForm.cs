@@ -433,9 +433,8 @@ namespace FS25RealFFB
                 delegate(int v) { settings.Friction = v / 100.0; }, Pct));
             flow.Controls.Add(Slider("Reference speed", 5, 80, (int)settings.RefSpeedKmh,
                 delegate(int v) { settings.RefSpeedKmh = v; }, delegate(int v) { return v + " km/h"; }));
-            // 0.16: velocidade do regresso ao centro (global, nao por veiculo)
-            flow.Controls.Add(Slider("Return speed", 50, 200, (int)Math.Round(settings.ReturnSpeed * 100),
-                delegate(int v) { settings.ReturnSpeed = v / 100.0; try { settings.Save(); } catch { } }, Pct));
+            // 0.17.1: o slider "Return speed" (0.16) saiu: ja nao ha velocidade-alvo de regresso. O regresso resulta
+            // da forca da centragem (Centering) e do amortecimento; o valor gravado e ignorado.
 
             flow.Controls.Add(Theme.Section(L.T("Terrain and engine"), W));
             flow.Controls.Add(Slider("Suspension bumps", 0, 100, (int)(settings.Bumps * 100),

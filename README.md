@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <a href="../../releases/tag/v0.17.0"><b>⬇ Download v0.17.0 (beta)</b></a> ·
+  <a href="../../releases/tag/v0.17.1"><b>⬇ Download v0.17.1 (beta)</b></a> ·
   <a href="https://optimuszuka.itch.io/fs25-realffb">🎮 Also on itch.io</a> ·
   <a href="docs/INSTALL.md">Installation guide</a> ·
   <a href="docs/dev/COMPATIBILITY-MATRIX.md">Supported wheels</a> ·
@@ -102,11 +102,11 @@ Full details, notes per model and how levels are decided: **[Compatibility matri
 
 > **Installer:** HidHide is set up automatically for any wheel that Windows reports with force feedback, of any brand. See [how the wheel is set up](docs/INSTALL.md#how-the-wheel-is-set-up-in-hidhide).
 
-Own a wheel that is not confirmed yet? Open the app → **Hardware** → **Test my wheel**, drive a few minutes, then **Export compatibility report** and attach it to an [issue](../../issues). That is how a wheel becomes confirmed.
+Own a wheel that is not confirmed yet? Open the app → **Hardware** → **Measure my wheel** (25 s, hands off: the app measures how your base returns the wheel) and **Test my wheel**, drive a few minutes, then **Export compatibility report** and attach it to an [issue](../../issues). That is how a wheel becomes confirmed.
 
 ## Install
 
-1. Open the **[latest release (v0.17.0)](../../releases/tag/v0.17.0)** and download `FS25_RealFFB_Setup_0.17.0.exe`.
+1. Open the **[latest release (v0.17.1)](../../releases/tag/v0.17.1)** and download `FS25_RealFFB_Setup_0.17.1.exe`.
    You can also download the same installer from [itch.io](https://optimuszuka.itch.io/fs25-realffb).
 2. Run it and follow the steps. The installer finds the game, installs HidHide and sets up your wheel by itself. Then unplug and replug the wheel's USB cable once.
 3. Open the **FS25 RealFFB** shortcut. It starts the app and the game.
