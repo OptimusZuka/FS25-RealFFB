@@ -22,13 +22,19 @@ namespace FS25RealFFB
     {
         public const double TunedBaseNm = 8.0;
         private const double CenterShapeU = 800.0;
-        private double prevPos = double.NaN, turnFac = 1.0, lastVel, velF, lastDt = 0.016, velAcc;
+        private double prevPos = double.NaN, turnFac = 1.0, lastVel, velF, lastDt = 0.016, velAcc, floorNm, extraDamp;
+        private bool returning;
         // Regulador de regresso (0.16). Medido em simulacao com uma base calibrada pelo trace de 2026-11-08
         // (0.9.4: ~0,8 s de 100 graus a 27 km/h): 90 graus -> centro em ~2,0 s a 10 km/h, ~1,35 s a 30 km/h,
         // ~1,1 s a 50 km/h, sem passar do centro, estavel a 45-100 Hz. Nao e um teste de hardware.
         private const double WheelDeg = 540.0;          // graus por unidade de eixo (base a 1080 graus)
         private const double GovKv = 25000.0;           // unidades de forca por (eixo/s) acima do alvo (0.16.1: era 50000)
         private const double GovBrakeNm = 0.0;          // 0.16.1: sem travao invertido (era 0.6 Nm; fazia o volante parar e arrancar)
+        // 0.17 (autoajuste, a confirmar no volante): nao depender do atrito nem do Natural Damper da base.
+        private const double FloorMaxNm = 0.4;          // empurrao maximo perto do centro quando o volante fica preso
+        private const double FloorUpNmS = 0.6, FloorDownNmS = 1.5;
+        private const double DampMaxNm = 0.6;           // amortecedor da app quando o volante vem depressa demais
+        private const int DampCoef = 4000;              // escala do DirectInput depende da base: calibrar
         private const double VelTau = 0.04;             // filtro da velocidade (s)
         private const double VelStale = 0.06;           // sem mudanca de posicao durante isto = volante parado
         private const double GovSlowDeg = 30.0;         // abaixo disto o alvo desce em proporcao ao angulo
@@ -38,7 +44,7 @@ namespace FS25RealFFB
         private static double Clamp(double v, double lo, double hi) { return v < lo ? lo : (v > hi ? hi : v); }
         private static bool Ok(double v) { return !double.IsNaN(v) && !double.IsInfinity(v); }
 
-        public void Reset() { prevPos = double.NaN; turnFac = 1.0; lastVel = 0; velF = 0; velAcc = 0; }
+        public void Reset() { prevPos = double.NaN; turnFac = 1.0; lastVel = 0; velF = 0; velAcc = 0; floorNm = 0; extraDamp = 0; returning = false; }
 
         // Velocidade alvo de regresso ao centro, em eixo/s, para o angulo atual (|x| em eixo).
         public static double ReturnTarget(double kmh, double massT, double scale, double ax)
@@ -74,15 +80,20 @@ namespace FS25RealFFB
             {
                 int sat = o.SpringSat;
                 o.SpringOffset = ShapeCentering(o.SpringCoef, ref sat, wheelPos, s.ToMag(s.ForceCapNm),
-                    ReturnTarget(r.SpeedKmh, r.MassT, s.ReturnSpeed, Math.Abs(Ok(wheelPos) ? wheelPos : 0)), s.ToMag(GovBrakeNm));
+                    ReturnTarget(r.SpeedKmh, r.MassT, s.ReturnSpeed, Math.Abs(Ok(wheelPos) ? wheelPos : 0)), s.ToMag(GovBrakeNm), s.ToMag(1.0));
                 o.SpringSat = sat;
+                if (extraDamp > 0)
+                {
+                    o.DamperCoef = Math.Max(o.DamperCoef, (int)(DampCoef * extraDamp));
+                    o.DamperSat = Math.Max(o.DamperSat, s.ToMag(DampMaxNm * extraDamp));
+                }
             }
             return o;
         }
 
-        private int ShapeCentering(int coef, ref int satU, double wheelPos, int capU, double target, int brakeU)
+        private int ShapeCentering(int coef, ref int satU, double wheelPos, int capU, double target, int brakeU, int unitsPerNm)
         {
-            if (coef < 200 || satU <= 0 || !Ok(wheelPos)) { prevPos = double.NaN; turnFac = 1.0; velF = 0; velAcc = 0; return 0; }
+            if (coef < 200 || satU <= 0 || !Ok(wheelPos)) { prevPos = double.NaN; turnFac = 1.0; velF = 0; velAcc = 0; floorNm = 0; extraDamp = 0; returning = false; return 0; }
             double x = Clamp(wheelPos, -1, 1) * 10000.0;
             double ax = Math.Abs(x);
             // 0.16.1: velocidade medida so quando a posicao muda. Uma leitura repetida (o driver ainda nao
@@ -110,6 +121,16 @@ namespace FS25RealFFB
             // (nunca inverte desde a 0.16.1; o Natural Damper da base faz o resto). So atua a caminho do centro.
             double excess = toward - target - GovDeadDegS / WheelDeg;
             if (excess > 0 && ax * WheelDeg / 10000.0 > 2.0) want -= GovKv * excess;
+            // 0.17: autoajuste. (1) volante largado que fica parado fora do centro (atrito da base): o empurrao
+            // cresce devagar ate ele andar; so depois de ter vindo para o centro, para nao mudar as curvas em que
+            // o condutor segura o volante. (2) a vir depressa demais: amortecedor da app (aplicado pela base a
+            // ~1 kHz; vai a zero quando o volante abranda, por isso nao faz "volta, trava").
+            double deg = ax * WheelDeg / 10000.0, spdDeg = toward * WheelDeg, fdt = Clamp(lastDt, 0.001, 0.1);
+            if (spdDeg > 5) returning = true; else if (spdDeg < -3) returning = false;
+            if (returning && deg > 1.0 && Math.Abs(spdDeg) < 3) floorNm = Math.Min(FloorMaxNm, floorNm + FloorUpNmS * fdt);
+            else if (Math.Abs(spdDeg) > 6 || deg < 0.7 || !returning) floorNm = Math.Max(0, floorNm - FloorDownNmS * fdt);
+            if (excess <= 0 && floorNm > 0) want = Math.Max(want, floorNm * unitsPerNm * Clamp((deg - 0.5) / 1.5, 0, 1));
+            extraDamp = Clamp(excess * WheelDeg / 40.0, 0, 1);
             if (want < -brakeU) want = -brakeU;
             satU = (int)Math.Max(capSat, Math.Abs(want));
             if (ax < 1) return 0;

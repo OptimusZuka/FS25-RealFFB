@@ -102,12 +102,14 @@ namespace FS25RealFFB
         public double Damping = 0.3;        // amortecimento mecanico proprio (Nm por eixo/s)
         public double Coulomb = 0.02;       // atrito seco proprio (Nm)
         public double MaxTorque = 8.0;
+        public double Stiction = 0;         // 0.17: atrito de arranque (Nm); parado, so anda acima disto
         public double Pos, Vel;
 
         public void Step(double torqueNm, double dt)
         {
             double t = Math.Max(-MaxTorque, Math.Min(MaxTorque, torqueNm));
-            double fr = Math.Abs(Vel) > 1e-4 ? Math.Sign(Vel) * Coulomb : 0;
+            if (Stiction > 0 && Math.Abs(Vel) < 1e-3 && Math.Abs(t) < Stiction) { Vel = 0; return; }
+            double fr = Math.Abs(Vel) > 1e-4 ? Math.Sign(Vel) * Math.Max(Coulomb, 0.7 * Stiction) : 0;
             double acc = (t - Damping * Vel - fr) / Inertia;
             Vel += acc * dt;
             Pos += Vel * dt;

@@ -484,10 +484,10 @@ namespace FS25RealFFB
             flow = pages[3];
             flow.Controls.Add(Theme.Section(L.T("Buttons -> keys (optional)"), W));
             Label hint = new Label();
-            hint.Text = L.T("Only needed without HidHide. Add -> press the controller button -> press the FS25 key.");
+            hint.Text = L.T("The wheel's buttons work by themselves: the app reads your FS25 bindings and presses the keyboard key of each action. Use this only for extra keys.");
             hint.Width = W; hint.Height = 36; hint.ForeColor = Theme.Muted;
             flow.Controls.Add(hint);
-            CheckBox keysBox = Theme.Check(L.T("Enable button-to-key translation"), settings.KeysOn, W);
+            CheckBox keysBox = Theme.Check(L.T("Also translate other controllers (set up by hand)"), settings.KeysOn, W);
             keysBox.CheckedChanged += delegate { settings.KeysOn = keysBox.Checked; if (mapper != null && !keysBox.Checked) mapper.ReleaseAll(); try { settings.Save(); } catch { } };
             flow.Controls.Add(keysBox);
             FlowLayoutPanel brow = new FlowLayoutPanel();
@@ -505,6 +505,11 @@ namespace FS25RealFFB
             Button impB = Theme.Btn(L.T("Import all from FS25 (inputBinding.xml)"), W, 30, false);
             impB.Click += delegate { if (mapper != null) { mapper.ImportFromGame(); RefreshMappings(); } };
             flow.Controls.Add(impB);
+            // 0.17: quem nunca atribuiu os botoes do volante no FS25 (o jogo nunca o viu, esta escondido):
+            // mostra o volante ao jogo uns minutos, a pessoa atribui no menu do FS25, e a app esconde e importa.
+            Button setupB = Theme.Btn(L.T("Set up the wheel buttons in FS25"), W, 30, false);
+            setupB.Click += delegate { ToggleWheelSetup(setupB); };
+            flow.Controls.Add(setupB);
             mapList = new ListBox(); mapList.Width = W; mapList.Height = 120;
             mapList.BackColor = Theme.Card; mapList.ForeColor = Theme.Text; mapList.BorderStyle = BorderStyle.None;
             flow.Controls.Add(mapList);
@@ -941,7 +946,8 @@ namespace FS25RealFFB
             ApplyTuning(t);
             settings.ForceScale = 1.0;
             loadingProfile = true;
-            try { SetSlider("Force multiplier", 100); } finally { loadingProfile = false; }
+            settings.ReturnSpeed = 1.0;   // 0.17: o slider da 0.16 nao era reposto
+            try { SetSlider("Force multiplier", 100); SetSlider("Return speed", 100); } finally { loadingProfile = false; }
             UpdateMaxSlider();
             try { settings.Save(); } catch { }
             UpdateProfileLabel();
@@ -968,6 +974,16 @@ namespace FS25RealFFB
             {
                 centerKind = CenteringRules.Classify(f.VehicleType, f.Category, f.Articulated, f.Crawler);
                 Log("Centering: " + veh + " [" + f.VehicleType + "/" + f.Category + (f.Articulated ? "/articulated" : "") + (f.Crawler ? "/tracks" : "") + "] -> " + centerKind);
+                // 0.17 (em preparacao): o ritmo de regresso do proprio jogo, so registado por agora.
+                Log(double.IsNaN(f.GameReturn) ? "Game return: not sent by the mod for this vehicle."
+                    : string.Format(CultureInfo.InvariantCulture, "Game return: {0:0.####} (speed dependent: {1}) rot {2:0.##} / {3:0.##}",
+                        f.GameReturn, f.GameReturnSpeedDep < 0 ? "?" : f.GameReturnSpeedDep == 1 ? "yes" : "no", f.RotMin, f.RotMax));
+                // 0.17 (diagnostico): onde o mod diz que estao as rodas, para corrigir o desenho dos veiculos com muitas rodas
+                StringBuilder wl = new StringBuilder("Wheel layout (" + f.Wheels + "):");
+                for (int wi = 0; wi < f.Wheels; wi++)
+                    wl.Append(string.Format(CultureInfo.InvariantCulture, " {0}[{1:0.00},{2:0.00}]", wi + 1,
+                        wi < f.WheelX.Length ? f.WheelX[wi] : double.NaN, wi < f.WheelZ.Length ? f.WheelZ[wi] : double.NaN));
+                Log(wl.ToString());
             }
             if (inVeh || centerVeh == null) centerVeh = veh;   // ao sair do veiculo mantem-se o ultimo (pausa, menus)
             int mode = CenteringOverrides.Get(centerVeh);
@@ -1085,6 +1101,39 @@ namespace FS25RealFFB
                 }
                 catch { }
             }
+        }
+
+        private bool wheelSetup;
+        private void ToggleWheelSetup(Button b)
+        {
+            if (!HidHideControl.Available || !settings.AutoHide)
+            {
+                MessageBox.Show(this, L.T("The wheel is not hidden from FS25, so you can set up its buttons in the game as usual."), "FS25 RealFFB");
+                return;
+            }
+            if (!wheelSetup)
+            {
+                wheelSetup = true;
+                enableBox.Checked = false;   // sem forcas enquanto o jogo ve o volante
+                Log("Wheel buttons setup: wheel shown to FS25 -> " + HidHideControl.Off());
+                b.Text = L.T("Done: hide the wheel again");
+                MessageBox.Show(this, L.T("The wheel is now visible to FS25 (force feedback is off meanwhile).\n\n1. In FS25 open Settings -> Controls and bind the wheel buttons as you like. If the wheel does not show up there, restart FS25.\n2. Come back here and click \"Done: hide the wheel again\".\n\nYour bindings are kept: the app reads them and the buttons keep working with the wheel hidden."), "FS25 RealFFB");
+            }
+            else
+            {
+                wheelSetup = false;
+                Log("Wheel buttons setup done: wheel hidden from FS25 again -> " + HidHideControl.On());
+                b.Text = L.T("Set up the wheel buttons in FS25");
+                if (mapper != null) mapper.ForceImport();
+            }
+        }
+
+        // "Thrustmaster Advanced Mode Racer (044F:B696)" -> "Thrustmaster Advanced Mode Racer"
+        private static string WheelLabel(string deviceName)
+        {
+            if (string.IsNullOrEmpty(deviceName) || deviceName == "-") return "Wheel";
+            int i = deviceName.LastIndexOf(" (");
+            return i > 0 ? deviceName.Substring(0, i) : deviceName;
         }
 
         // ------------------------------------------------------------------ ciclo
@@ -1303,7 +1352,13 @@ namespace FS25RealFFB
             UpdateInputs(now);
             if (mapper != null)
             {
-                if (settings.KeysOn) mapper.Poll(wheel != null && wheel.IsOpen ? wheel.Buttons : null);
+                // 0.16.3: com o volante escondido do FS25, os botoes dele passam a teclas sozinhos (o jogo ja nao
+                // os ve). A opcao "traducao" so liga os outros comandos, atribuidos a mao.
+                bool wheelOpen = wheel != null && wheel.IsOpen;
+                bool hidden = wheelOpen && !hidHideMissing && settings.AutoHide && !hidHideReleased && !wheelSetup;
+                mapper.SetHiddenWheel(hidden ? wheel.OpenVid : -1, hidden ? wheel.OpenPid : -1, hidden ? WheelLabel(wheel.DeviceName) : null);
+                if (hidden) mapper.AutoImport(now);
+                if (hidden || settings.KeysOn) mapper.Poll(wheelOpen ? wheel.Buttons : null, settings.KeysOn);
                 if (mapper.Mappings.Count != mapCount) RefreshMappings();
             }
 

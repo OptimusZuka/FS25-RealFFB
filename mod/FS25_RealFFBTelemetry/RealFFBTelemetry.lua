@@ -82,7 +82,28 @@ local function steerInfo(vehicle)
     local crawl = (type(cr) == "table" and type(cr.crawlers) == "table" and #cr.crawlers > 0) and "1" or "0"
     steerInfoCache.vehicle = vehicle
     steerInfoCache.text = "cat=" .. clean(cat) .. "|art=" .. art .. "|crawl=" .. crawl
+    -- 0.17: ritmo a que o proprio jogo devolve a direcao ao centro (o que se sente ao largar a tecla).
+    -- Os nomes dos campos ainda nao estao confirmados no FS25: procura-se por nome e regista-se o que existir.
+    local rb, rbs, found = nil, nil, {}
+    local function scan(tbl, where)
+        if type(tbl) ~= "table" then return end
+        for k, v in pairs(tbl) do
+            local n = string.lower(tostring(k))
+            if string.find(n, "rotateback", 1, true) or string.find(n, "rotback", 1, true) then
+                table.insert(found, where .. "." .. tostring(k) .. "=" .. tostring(v))
+                if type(v) == "number" and rb == nil then rb = v end
+                if type(v) == "boolean" and rbs == nil then rbs = v end
+            end
+        end
+    end
+    try(function() scan(vehicle.spec_drivable, "drivable") end)
+    try(function() scan(vehicle, "vehicle") end)
+    if rb ~= nil then steerInfoCache.text = steerInfoCache.text .. "|rb=" .. fmt(rb) end
+    if rbs ~= nil then steerInfoCache.text = steerInfoCache.text .. "|rbs=" .. (rbs and "1" or "0") end
+    if isNum(vehicle.maxRotTime) then steerInfoCache.text = steerInfoCache.text .. "|rmax=" .. fmt(vehicle.maxRotTime) end
+    if isNum(vehicle.minRotTime) then steerInfoCache.text = steerInfoCache.text .. "|rmin=" .. fmt(vehicle.minRotTime) end
     print("[RealFFB] direcao: " .. steerInfoCache.text .. " tipo=" .. tostring(vehicle.typeName))
+    print("[RealFFB] regresso do jogo: " .. (#found > 0 and table.concat(found, " ") or "nenhum campo encontrado"))
     return steerInfoCache.text
 end
 
