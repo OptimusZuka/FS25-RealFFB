@@ -235,7 +235,7 @@ end
 -- A app RealFFB tem a base Fanatec em exclusivo (para o FFB). Por isso o jogo recebe
 -- direcao e pedais daqui: a cada frame le-se uma linha de \\.\pipe\FS25RealFFB_In.
 local PIPE_IN = "\\\\.\\pipe\\FS25RealFFB_In"
-local inp = { active = false, steer = 0, thr = 0, brk = 0, clu = 0, seq = -1, lastSeq = -1, lastChange = 0, probed = nil, mode = "", follow = false, takeover = false, lastStop = -100000 }
+local inp = { active = false, steer = 0, thr = 0, brk = 0, clu = 0, cluSeen = false, seq = -1, lastSeq = -1, lastChange = 0, probed = nil, mode = "", follow = false, takeover = false, lastStop = -100000 }
 
 local diag = { ok = 0, fail = 0, bad = 0, nextPrint = 5000, prints = 0, lastLine = "", sent = 0, frames = 0, t0 = 0 }
 
@@ -367,6 +367,17 @@ local function probeInput(vehicle)
         .. " setBrakePedalInput=" .. type(vehicle.setBrakePedalInput)
         .. " spec_drivable=" .. tostring(spec ~= nil))
     print("[RealFFB] ponte: lastInputValues: " .. table.concat(keys, " "))
+    -- 0.17.2: o que o jogo tem para a embraiagem (diagnostico)
+    local ck = {}
+    local mot = vehicle.spec_motorized
+    if mot ~= nil then
+        for k, v in pairs(mot) do
+            if string.find(string.lower(tostring(k)), "clutch") then table.insert(ck, tostring(k) .. ":" .. type(v)) end
+        end
+    end
+    table.sort(ck)
+    print("[RealFFB] embraiagem: Motorized.actionEventClutch=" .. type(Motorized ~= nil and Motorized.actionEventClutch or nil)
+        .. " setClutchPedalInput=" .. type(vehicle.setClutchPedalInput) .. " spec_motorized: " .. table.concat(ck, " "))
 end
 
 local function applyInput(vehicle)
@@ -404,6 +415,18 @@ local function applyInput(vehicle)
         pcall(vehicle.setBrakePedalInput, vehicle, inp.brk)
     elseif type(liv) == "table" then
         liv.axisBrake = inp.brk
+    end
+    -- 0.17.2: embraiagem. A app ja a enviava, mas o mod nunca a passava ao jogo (relato no GitHub: Moza R5,
+    -- "a app le o pedal mas o jogo nao"). Usa o proprio tratamento do FS25 para a acao da embraiagem
+    -- (o mesmo que corre quando o jogo le o pedal). So depois de o pedal se mexer pela primeira vez, para nao
+    -- prender a embraiagem do teclado/comando de quem nao tem pedal de embraiagem.
+    if inp.clu > 0.02 then inp.cluSeen = true end
+    if inp.cluSeen and vehicle.spec_motorized ~= nil then
+        if type(Motorized) == "table" and type(Motorized.actionEventClutch) == "function" then
+            pcall(Motorized.actionEventClutch, vehicle, "AXIS_CLUTCH_VEHICLE", inp.clu, nil, true)
+        elseif type(vehicle.setClutchPedalInput) == "function" then
+            pcall(vehicle.setClutchPedalInput, vehicle, inp.clu)
+        end
     end
 end
 

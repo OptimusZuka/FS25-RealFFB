@@ -1,6 +1,9 @@
 # Changelog
 
 ## [Unreleased]
+### Clutch pedal (report from a Moza R5 user)
+- **The clutch pedal now reaches the game.** The app read it (and showed it correctly), but the mod never passed it on to FS25, so with the wheel hidden the game had no clutch. The mod now hands it to the game's own clutch handling, the same one used when FS25 reads a pedal itself. It only starts once the pedal has moved, so people without a clutch pedal keep their keyboard/gamepad clutch.
+
 ### Wheel buttons (report from a Logitech G920 user)
 - **Wheels that FS25 knows (Logitech G920, G29, Thrustmaster...) now get the right buttons.** For known controllers FS25 has its own file (Documents\My Games\FarmingSimulator2025\inputDevices) that renumbers the buttons. The app used to assume Windows' numbering, so on the G920 some buttons worked and others pressed the wrong action (e.g. "enter vehicle" on the gear paddle). The app now reads FS25's file for your wheel (your own file in inputDevicesManual first) and uses the same numbering as the game.
 - **D-pad on the wheel works** (e.g. switch vehicle). The app now reads the wheel's D-pad.
