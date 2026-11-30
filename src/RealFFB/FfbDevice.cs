@@ -65,7 +65,7 @@ namespace FS25RealFFB
             return p;
         }
 
-        public const int AxisCount = 8, ButtonCount = 128, StateSize = AxisCount * 4 + ButtonCount;
+        public const int AxisCount = 8, ButtonCount = 128, PovOffset = AxisCount * 4 + ButtonCount, StateSize = PovOffset + 4;   // 0.17.2: + 1 POV (D-pad)
         public static readonly string[] AxisNames = { "X", "Y", "Z", "Rx", "Ry", "Rz", "S0", "S1" };
 
         // Formato de dados: 8 eixos (X,Y,Z,Rx,Ry,Rz,2 sliders) + 32 botoes, todos opcionais.
@@ -77,7 +77,7 @@ namespace FS25RealFFB
                 new Guid("A36D02E2-C9F3-11CF-BFC7-444553540000"), new Guid("A36D02F4-C9F3-11CF-BFC7-444553540000"),
                 new Guid("A36D02F5-C9F3-11CF-BFC7-444553540000"), new Guid("A36D02E3-C9F3-11CF-BFC7-444553540000"),
                 new Guid("A36D02E4-C9F3-11CF-BFC7-444553540000"), new Guid("A36D02E4-C9F3-11CF-BFC7-444553540000") };
-            int objs = AxisCount + ButtonCount;
+            int objs = AxisCount + ButtonCount + 1;
             IntPtr odf = Alloc(24 * objs);
             for (int i = 0; i < AxisCount; i++)
             {
@@ -93,6 +93,15 @@ namespace FS25RealFFB
                 Marshal.WriteIntPtr(odf, k * 24, IntPtr.Zero);
                 Marshal.WriteInt32(odf, k * 24 + 8, AxisCount * 4 + j);
                 Marshal.WriteInt32(odf, k * 24 + 12, unchecked((int)0x80FFFF0C)); // botao, qualquer instancia, opcional
+            }
+            // 0.17.2: D-pad (POV hat), opcional. O FS25 trata o D-pad do G920 como botoes; a app precisa de o ler.
+            {
+                int k = AxisCount + ButtonCount;
+                IntPtr g = Alloc(16);
+                Marshal.StructureToPtr(new Guid("A36D02F2-C9F3-11CF-BFC7-444553540000"), g, false);   // GUID_POV
+                Marshal.WriteIntPtr(odf, k * 24, g);
+                Marshal.WriteInt32(odf, k * 24 + 8, PovOffset);
+                Marshal.WriteInt32(odf, k * 24 + 12, unchecked((int)0x80FFFF10)); // POV, qualquer instancia, opcional
             }
             dataFormat = Alloc(32);
             Marshal.WriteInt32(dataFormat, 0, 32);
@@ -402,6 +411,7 @@ namespace FS25RealFFB
                 int hr = dev.GetCapabilities(caps);
                 if (hr < 0) { log("[ffb] GetCapabilities failed " + DI.Hr(hr)); return; }
                 int flags = Marshal.ReadInt32(caps, 4);
+                povCount = Marshal.ReadInt32(caps, 20);
                 log(string.Format("[ffb] device {0:X4}:{1:X4} '{2}' | axes {3} buttons {4} | force feedback: {5} | FF sample period {6} us | FF driver 0x{7:X}",
                     Vid(inst), Pid(inst), inst.tszProductName, Marshal.ReadInt32(caps, 12), Marshal.ReadInt32(caps, 16),
                     (flags & 0x100) != 0 ? "YES" : "NO", Marshal.ReadInt32(caps, 24), Marshal.ReadInt32(caps, 40)));
@@ -636,6 +646,21 @@ namespace FS25RealFFB
         private readonly bool[] buttons = new bool[ButtonCount];
         public int[] Axes { get { return axes; } }
         public bool[] Buttons { get { return buttons; } }
+        // 0.17.2: D-pad em 4 direcoes (cima, direita, baixo, esquerda); diagonais acendem as duas
+        public bool[] PovDirs { get { return povDirs; } }
+        private readonly bool[] povDirs = new bool[4];
+        private int povCount;
+
+        // Puro (testado): valor do POV do DirectInput (centesimos de grau, 0 = cima; -1/0xFFFF = centrado) -> direcoes.
+        internal static void PovToDirs(int pov, bool[] dirs)
+        {
+            for (int d = 0; d < 4; d++) dirs[d] = false;
+            if (pov < 0 || (pov & 0xFFFF) == 0xFFFF || pov >= 36000) return;
+            dirs[0] = pov >= 31500 || pov <= 4500;
+            dirs[1] = pov >= 4500 && pov <= 13500;
+            dirs[2] = pov >= 13500 && pov <= 22500;
+            dirs[3] = pov >= 22500 && pov <= 31500;
+        }
 
         // Le volante, pedais e botoes (a app tem a base em exclusivo).
         public bool ReadState()
@@ -648,9 +673,11 @@ namespace FS25RealFFB
         {
             if (dev == null) return false;
             dev.Poll();
+            Marshal.WriteInt32(stateBuf, PovOffset, -1);   // sem D-pad: fica "centrado" (nao "cima")
             if (dev.GetDeviceState(StateSize, stateBuf) < 0) { dev.Acquire(); return false; }
             for (int i = 0; i < AxisCount; i++) axes[i] = Marshal.ReadInt32(stateBuf, i * 4);
             for (int j = 0; j < ButtonCount; j++) buttons[j] = (Marshal.ReadByte(stateBuf, AxisCount * 4 + j) & 0x80) != 0;
+            PovToDirs(povCount > 0 ? Marshal.ReadInt32(stateBuf, PovOffset) : -1, povDirs);
             return true;
         }
 

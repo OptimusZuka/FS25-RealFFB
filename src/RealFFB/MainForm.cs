@@ -1376,7 +1376,7 @@ namespace FS25RealFFB
                     if (!ButtonMapper.GameRunning()) { gameHoldsWheel = false; Log("Wheel buttons: FS25 was closed; the hidden wheel's buttons are translated again."); }
                 }
                 bool wheelBtns = wheelOpen && !(hidden && gameHoldsWheel);
-                if (hidden || settings.KeysOn) mapper.Poll(wheelBtns ? wheel.Buttons : null, settings.KeysOn);
+                if (hidden || settings.KeysOn) mapper.Poll(wheelBtns ? wheel.Buttons : null, wheelBtns ? wheel.PovDirs : null, wheelBtns ? wheel.Axes : null, settings.KeysOn);
                 if (mapper.Mappings.Count != mapCount) RefreshMappings();
             }
 

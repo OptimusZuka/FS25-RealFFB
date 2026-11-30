@@ -312,6 +312,51 @@ namespace FS25RealFFB.Tests
             ButtonMapper.AddFreeKeys(xmlP, 0x044F, 0xB696, addP);
             Ok("wheel buttons: works whatever number FS25 puts before the wheel id (1_, 2_...)", mP.Count == 2 && missP.Count == 1 && addP.Count == 1);
 
+            // 0.17.2: comandos conhecidos do FS25 (ex.: Logitech G920) tem um ficheiro em inputDevices que renumera os
+            // botoes (physical -> logical) e poe o D-pad como botoes "DP-...". Caso real relatado no GitHub: ENTER no
+            // BUTTON_1 disparava com a patilha, o D-pad e a embraiagem (HALF_AXIS_3) nao faziam nada.
+            string dev = "<inputDevice><deviceId vendorId=\"046D\" productId=\"C262\" /><category>wheel</category><buttonMappings>"
+                + "<buttonMapping physical=\"2\" logical=\"0\" label=\"X\" />"
+                + "<buttonMapping physical=\"4\" logical=\"4\" label=\"RB\" />"
+                + "<buttonMapping physical=\"30\" logical=\"17\" label=\"DP-Right\" />"
+                + "<buttonMapping physical=\"31\" logical=\"19\" label=\"DP-Left\" />"
+                + "</buttonMappings><axisMappings>"
+                + "<axisMapping physical=\"X\" logical=\"0\" scale=\"1\" offset=\"0\" label=\"STR\" />"
+                + "<axisMapping physical=\"SLIDER1\" logical=\"2\" scale=\"-1\" offset=\"1\" label=\"CLT\" />"
+                + "</axisMappings></inputDevice>";
+            Fs25DeviceMap dm = Fs25DeviceMap.Parse(dev);
+            Ok("FS25 device file: recognised by vendor/product id, not by others", Fs25DeviceMap.Matches(dev, 0x046D, 0xC262) && !Fs25DeviceMap.Matches(dev, 0x0EB7, 0x0020));
+            string g = "0_046D-C262-9604-XFw/XEhJRA==";
+            string gx = "<inputBinding>"
+                + "<actionBinding action=\"ENTER\"><binding device=\"KB_MOUSE_DEFAULT\" input=\"KEY_e\" axisComponent=\"+\" neutralInput=\"0\" index=\"1\"/>"
+                + "<binding device=\"0_XINPUT_GAMEPAD\" input=\"BUTTON_1\" axisComponent=\"+\" neutralInput=\"0\" index=\"1\"/>"
+                + "<binding device=\"" + g + "\" input=\"BUTTON_1\" axisComponent=\"+\" neutralInput=\"0\" index=\"2\"/></actionBinding>"
+                + "<actionBinding action=\"SWITCH_VEHICLE\"><binding device=\"KB_MOUSE_DEFAULT\" input=\"KEY_tab\" axisComponent=\"+\" neutralInput=\"0\" index=\"1\"/>"
+                + "<binding device=\"" + g + "\" input=\"BUTTON_18\" axisComponent=\"+\" neutralInput=\"0\" index=\"2\"/></actionBinding>"
+                + "<actionBinding action=\"DIRECTION_CHANGE\"><binding device=\"KB_MOUSE_DEFAULT\" input=\"KEY_space\" axisComponent=\"+\" neutralInput=\"0\" index=\"1\"/>"
+                + "<binding device=\"0_XINPUT_GAMEPAD\" input=\"HALF_AXIS_1 BUTTON_11\" axisComponent=\"+\" neutralInput=\"0\" index=\"1\"/>"
+                + "<binding device=\"" + g + "\" input=\"HALF_AXIS_3\" axisComponent=\"+\" neutralInput=\"0\" index=\"1\"/></actionBinding>"
+                + "</inputBinding>";
+            List<string> gm = new List<string>();
+            int go;
+            List<ButtonMapper.Mapping> gl = ButtonMapper.BuildFromBindings(gx, 0x046D, 0xC262, "Logitech G920", gm, out go, dm);
+            bool enter = false, dpad = false, clutch = false;
+            foreach (ButtonMapper.Mapping x in gl)
+            {
+                if (x.Action == "ENTER" && x.Kind == 0 && x.Index == 2) enter = true;                           // logico 0 -> botao real 2
+                if (x.Action == "SWITCH_VEHICLE" && x.Kind == 0 && x.Index == ButtonMapper.PovBase + 1) dpad = true;   // DP-Right
+                if (x.Action == "DIRECTION_CHANGE" && x.Kind == 1 && x.Index == 6 && x.Sign == 0) clutch = true;  // embraiagem = slider
+            }
+            Ok("G920: BUTTON_1 goes to the real button FS25 uses for it (not the paddle)", enter);
+            Ok("G920: the D-pad works (BUTTON_18 = D-pad right)", dpad);
+            Ok("G920: a pedal bound as a button works (clutch HALF_AXIS_3 -> change direction)", clutch);
+            Ok("G920: the Xbox gamepad's bindings are left to the game", gl.Count == 3);
+            bool[] dirs = new bool[4];
+            FfbDevice.PovToDirs(9000, dirs); bool right = dirs[1] && !dirs[0] && !dirs[2] && !dirs[3];
+            FfbDevice.PovToDirs(-1, dirs); bool centred = !dirs[0] && !dirs[1] && !dirs[2] && !dirs[3];
+            FfbDevice.PovToDirs(4500, dirs); bool diag = dirs[0] && dirs[1];
+            Ok("D-pad: right / centred / diagonal read correctly", right && centred && diag);
+
             // acoes sem tecla: recebem uma tecla livre, sem mexer em mais nada
             string xml2 = xml.Replace("KEY_v", "KEY_KP_0");   // KP_0 ja usada: a livre tem de ser outra
             List<string> added = new List<string>();

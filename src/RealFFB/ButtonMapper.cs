@@ -43,7 +43,9 @@ namespace FS25RealFFB
             {
                 StringBuilder k = new StringBuilder();
                 foreach (int v in Vks) { if (k.Length > 0) k.Append("+"); k.Append(((Keys)v).ToString()); }
-                string src = Kind == 0 ? "botao " + (Index + 1) : "eixo " + (Index + 1) + (Sign > 0 ? "+" : "-");
+                string[] dp = { "D-pad up", "D-pad right", "D-pad down", "D-pad left" };
+                string src = Kind == 0 ? (Index >= PovBase && Index < PovBase + 4 ? dp[Index - PovBase] : "botao " + (Index + 1))
+                    : "eixo " + (Index < FfbDevice.AxisNames.Length ? FfbDevice.AxisNames[Index] : (Index + 1).ToString()) + (Sign > 0 ? "+" : Sign < 0 ? "-" : "");
                 return DeviceName + " " + src + " -> " + k + (Action.Length > 0 ? "  (" + Action + ")" : "");
             }
         }
@@ -72,6 +74,9 @@ namespace FS25RealFFB
         private readonly Dictionary<int, int> keyRefs = new Dictionary<int, int>();
 
         public readonly List<Mapping> Mappings = new List<Mapping>();
+        public const int PovBase = 124;   // 0.17.2: botoes virtuais do D-pad do volante (cima, direita, baixo, esquerda)
+        private readonly int[] wheelAxis = new int[Axes], wheelBase = new int[Axes];
+        private bool wheelHasBase;
 
         public int LearnState;   // 1 = a espera de botao, 2 = a espera de tecla
         private string learnDev, learnName;
@@ -90,6 +95,7 @@ namespace FS25RealFFB
         {
             if (vid == hiddenVid && pid == hiddenPid) return;
             hiddenVid = vid; hiddenPid = pid;
+            wheelHasBase = false;   // repouso dos pedais volta a ser lido
             if (vid >= 0)
             {
                 hiddenName = string.IsNullOrEmpty(name) ? "Wheel" : name;
@@ -187,7 +193,7 @@ namespace FS25RealFFB
         {
             Regex actRx = new Regex("<actionBinding action=\"([^\"]+)\">(.*?)</actionBinding>", RegexOptions.Singleline);
             Regex kbRx = new Regex("<binding device=\"KB_MOUSE_DEFAULT\" input=\"([^\"]*)\"[^>]*>");
-            Regex padRx = new Regex("<binding device=\"(\\d{1,3}_[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}[^\"]*)\" input=\"BUTTON_\\d+\" axisComponent=\"([+-])\"");
+            Regex padRx = new Regex("<binding device=\"(\\d{1,3}_[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}[^\"]*)\" input=\"(?:BUTTON|HALF_AXIS)_\\d+\" axisComponent=\"([+-])\"");
             // teclas ja usadas em todo o ficheiro
             HashSet<string> usedCombo = new HashSet<string>(), usedKey = new HashSet<string>();
             string template = null;
@@ -343,12 +349,24 @@ namespace FS25RealFFB
         }
 
         // ------------------------------------------------------------------ leitura
-        public void Poll(bool[] wheelButtons, bool others)
+        public void Poll(bool[] wheelButtons, bool others) { Poll(wheelButtons, null, null, others); }
+
+        // 0.17.2: D-pad (POV) nos botoes virtuais PovBase..PovBase+3 e eixos do volante (pedais/patilhas analogicas
+        // ligados a acoes no FS25 como HALF_AXIS_n).
+        public void Poll(bool[] wheelButtons, bool[] wheelPov, int[] wheelAxes, bool others)
         {
             if (wheelButtons != null)
             {
                 for (int i = 0; i < Buttons; i++) wheelNow[i] = i < wheelButtons.Length && wheelButtons[i];
-                Apply(WheelId, hiddenName, wheelNow, null, null);
+                if (wheelPov != null) for (int d = 0; d < 4 && d < wheelPov.Length; d++) wheelNow[PovBase + d] = wheelPov[d];
+                int[] ax = null;
+                if (wheelAxes != null)
+                {
+                    for (int i = 0; i < Axes && i < wheelAxes.Length; i++) wheelAxis[i] = wheelAxes[i];
+                    if (!wheelHasBase) { Array.Copy(wheelAxis, wheelBase, Axes); wheelHasBase = true; }
+                    ax = wheelAxis;
+                }
+                Apply(WheelId, hiddenName, wheelNow, ax, wheelBase);
             }
             if (!others) return;
             foreach (Joy j in joys)
@@ -387,7 +405,7 @@ namespace FS25RealFFB
                 else
                 {
                     if (axis == null || m.Index >= Axes) continue;
-                    int dv = (axis[m.Index] - bas[m.Index]) * m.Sign;
+                    int dv = m.Sign == 0 ? Math.Abs(axis[m.Index] - bas[m.Index]) : (axis[m.Index] - bas[m.Index]) * m.Sign;   // 0 = pedal: qualquer sentido a partir do repouso
                     want = m.Down ? dv > 3500 : dv > 5000;   // histerese
                 }
                 if (want != m.Down) { Press(m.Vks, want); m.Down = want; }
@@ -490,7 +508,10 @@ namespace FS25RealFFB
             try { xml = File.ReadAllText(file); } catch (Exception ex) { log("Import: could not read " + file + " - " + ex.Message); return; }
             List<string> missing = new List<string>();
             int others;
-            List<Mapping> made = BuildFromBindings(xml, hiddenVid, hiddenPid, hiddenName, missing, out others);
+            Fs25DeviceMap map = null;
+            try { map = Fs25DeviceMap.Find(GameEdition.ProfileDir(), hiddenVid, hiddenPid, log); } catch { }
+            if (map == null) log("Wheel buttons: FS25 has no device file for this wheel; its buttons are numbered as Windows reports them.");
+            List<Mapping> made = BuildFromBindings(xml, hiddenVid, hiddenPid, hiddenName, missing, out others, map);
             // 0.17.2: se o ficheiro deixou de ter QUALQUER atribuicao deste volante (ex.: o FS25 regravou-o com o
             // volante escondido) mas ja havia botoes importados, mantem-se o que havia em vez de apagar tudo.
             bool hadImported = Mappings.Exists(delegate(Mapping x) { return x.Action.Length > 0; });
@@ -523,9 +544,16 @@ namespace FS25RealFFB
         // Puro (testado no FfbTests): atribuicoes do volante escondido a partir do inputBinding.xml.
         internal static List<Mapping> BuildFromBindings(string xml, int vid, int pid, string wheelName, List<string> missing, out int others)
         {
+            return BuildFromBindings(xml, vid, pid, wheelName, missing, out others, null);
+        }
+
+        // 0.17.2: com o mapa do FS25 para este comando (Fs25DeviceMap), BUTTON_n e HALF_AXIS_n sao traduzidos para o
+        // botao/eixo real; sem mapa, BUTTON_n = botao real n-1 (como antes).
+        internal static List<Mapping> BuildFromBindings(string xml, int vid, int pid, string wheelName, List<string> missing, out int others, Fs25DeviceMap map)
+        {
             Regex actRx = new Regex("<actionBinding action=\"([^\"]+)\">(.*?)</actionBinding>", RegexOptions.Singleline);
             Regex bRx = new Regex("<binding device=\"([^\"]+)\" input=\"([^\"]+)\" axisComponent=\"([+-])\"");
-            Regex btnRx = new Regex("^BUTTON_(\\d+)$"), axRx = new Regex("^AXIS_(\\d+)([+-])$");
+            Regex btnRx = new Regex("^BUTTON_(\\d+)$"), halfRx = new Regex("^HALF_AXIS_(\\d+)$");
             List<Mapping> res = new List<Mapping>();
             others = 0;
             foreach (Match am in actRx.Matches(xml))
@@ -543,17 +571,36 @@ namespace FS25RealFFB
                     int v, p;
                     if (!ParsePadDevice(pb[0], out v, out p)) continue;
                     if (v != vid || p != pid) { others++; continue; }   // o jogo ve este comando: nao traduzir
-                    Match mb = btnRx.Match(pb[1]);
-                    if (!mb.Success) continue;   // eixos do volante (direcao, pedais) vao pela ponte do mod
-                    int index = int.Parse(mb.Groups[1].Value) - 1;   // FS25: BUTTON_1 = primeiro botao
+                    Match mb = btnRx.Match(pb[1]), mh = halfRx.Match(pb[1]);
+                    int kind = 0, index, sign = 1;
+                    if (mb.Success)
+                    {
+                        int logical = int.Parse(mb.Groups[1].Value) - 1;   // FS25: BUTTON_1 = logico 0
+                        int phys, pov;
+                        if (map == null) index = logical;
+                        else if (map.ButtonPov.TryGetValue(logical, out pov)) index = PovBase + pov;
+                        else if (map.ButtonPhysical.TryGetValue(logical, out phys)) index = phys;
+                        else { missing.Add(action + " (" + wheelName + " " + pb[1] + ": not in FS25's file for this wheel)"); continue; }
+                    }
+                    else if (mh.Success)
+                    {
+                        // pedal/patilha analogica usada como botao (ex.: embraiagem -> mudar de sentido)
+                        int logical = int.Parse(mh.Groups[1].Value) - 1, ax;
+                        if (map != null && map.AxisPhysical.TryGetValue(logical, out ax)) index = ax;
+                        else if (map == null) index = logical;
+                        else { missing.Add(action + " (" + wheelName + " " + pb[1] + ": not in FS25's file for this wheel)"); continue; }
+                        if (index < 0 || index >= Axes) continue;
+                        kind = 1; sign = 0;
+                    }
+                    else continue;   // direcao e pedais normais vao pela ponte do mod
                     int[] vks = null;
                     foreach (string[] k in kb) if (k[1] == pb[2]) { vks = Keys2Vks(k[0]); if (vks != null) break; }
                     if (vks == null) { missing.Add(action + " (" + wheelName + " " + pb[1] + ")"); continue; }
                     bool dup = false;
-                    foreach (Mapping x in res) if (x.Index == index && x.Action == action) dup = true;
+                    foreach (Mapping x in res) if (x.Kind == kind && x.Index == index && x.Action == action) dup = true;
                     if (dup) continue;
                     Mapping m = new Mapping();
-                    m.DeviceId = WheelId; m.DeviceName = wheelName; m.Kind = 0; m.Index = index; m.Sign = 1; m.Vks = vks; m.Action = action;
+                    m.DeviceId = WheelId; m.DeviceName = wheelName; m.Kind = kind; m.Index = index; m.Sign = sign; m.Vks = vks; m.Action = action;
                     res.Add(m);
                 }
             }

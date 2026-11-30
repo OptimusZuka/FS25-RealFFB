@@ -2,7 +2,10 @@
 
 ## [Unreleased]
 ### Wheel buttons (report from a Logitech G920 user)
-- **Wheel buttons are now imported whatever number FS25 puts in front of the wheel's id.** FS25 names each controller `<n>_VVVV-PPPP-...`. Until now only `0_` was accepted (the only one seen during testing). With several controllers connected the wheel can get another number, and then none of its buttons were imported.
+- **Wheels that FS25 knows (Logitech G920, G29, Thrustmaster...) now get the right buttons.** For known controllers FS25 has its own file (Documents\My Games\FarmingSimulator2025\inputDevices) that renumbers the buttons. The app used to assume Windows' numbering, so on the G920 some buttons worked and others pressed the wrong action (e.g. "enter vehicle" on the gear paddle). The app now reads FS25's file for your wheel (your own file in inputDevicesManual first) and uses the same numbering as the game.
+- **D-pad on the wheel works** (e.g. switch vehicle). The app now reads the wheel's D-pad.
+- **Pedals or paddles bound to an action work** (e.g. clutch -> change direction, saved by FS25 as HALF_AXIS).
+- Wheel buttons are imported whatever number FS25 puts in front of the wheel's id (`<n>_VVVV-PPPP-...`; only `0_` was accepted before).
 - **No more double button presses after the setup mode.** If FS25 was open while the wheel was visible, the game keeps reading the wheel until it is closed, even after the wheel is hidden again. The app now waits until FS25 is closed before translating the wheel's buttons, instead of pressing every action twice (a toggle like the lights then switched on and straight off again). It also tells you to restart FS25.
 - **Clearer setup steps:** restart FS25 after showing the wheel (FS25 only looks for wheels when it starts), bind the buttons, close FS25, then hide the wheel again.
 - **Imported bindings are kept** if inputBinding.xml suddenly has no bindings at all for the hidden wheel, instead of being wiped.
