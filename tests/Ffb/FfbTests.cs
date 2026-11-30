@@ -312,6 +312,19 @@ namespace FS25RealFFB.Tests
             ButtonMapper.AddFreeKeys(xmlP, 0x044F, 0xB696, addP);
             Ok("wheel buttons: works whatever number FS25 puts before the wheel id (1_, 2_...)", mP.Count == 2 && missP.Count == 1 && addP.Count == 1);
 
+            // 0.17.2: lista de comandos no ficheiro do FS25 e PID alternativo do mesmo fabricante (T248: volante e
+            // FarmSticks sao todos 044F). As FarmSticks estao ligadas como outros comandos, por isso nunca contam.
+            Dictionary<string, int> devs = ButtonMapper.BindingDevices(xml);
+            Ok("wheel buttons: controllers in FS25's file are counted", devs.Count == 2 && devs["044F:B696"] == 4 && devs["044F:0417"] == 1);
+            string xmlAlt = xml.Replace(w, "0_044F-B66E-0000-0000-0000-504944564944");
+            Dictionary<string, int> devA = ButtonMapper.BindingDevices(xmlAlt);
+            int alt = ButtonMapper.FallbackPid(devA, 0x044F, 0xB696, new List<string> { "044F:0417", "044F:0416" });
+            int none = ButtonMapper.FallbackPid(devA, 0x044F, 0xB696, new List<string> { "044F:0417", "044F:B66E" });
+            int amb = ButtonMapper.FallbackPid(ButtonMapper.BindingDevices(xmlAlt.Replace(stick, "0_044F-B65D-0000")), 0x044F, 0xB696, new List<string>());
+            Ok("wheel buttons: same maker, other product id, not another connected controller -> used", alt == 0xB66E);
+            Ok("wheel buttons: a connected controller is never taken for the wheel", none == -1);
+            Ok("wheel buttons: two candidates -> no guessing", amb == -1);
+
             // 0.17.2: comandos conhecidos do FS25 (ex.: Logitech G920) tem um ficheiro em inputDevices que renumera os
             // botoes (physical -> logical) e poe o D-pad como botoes "DP-...". Caso real relatado no GitHub: ENTER no
             // BUTTON_1 disparava com a patilha, o D-pad e a embraiagem (HALF_AXIS_3) nao faziam nada.

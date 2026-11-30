@@ -100,11 +100,65 @@ namespace FS25RealFFB
             {
                 hiddenName = string.IsNullOrEmpty(name) ? "Wheel" : name;
                 foreach (Mapping m in Mappings) if (m.DeviceId == WheelId) m.DeviceName = hiddenName;
+                AdoptWheelMappings();
                 importedStamp = DateTime.MinValue;   // volante (novo): importar outra vez
             }
         }
 
         public bool HasHiddenWheel { get { return hiddenVid >= 0; } }
+
+        // 0.17.2: atribuicoes feitas a mao no volante quando ele estava visivel (ou com "outros comandos") ficavam
+        // gravadas com o ID do DirectInput dele. Com o volante escondido esse caminho e ignorado (para nao ler
+        // duas vezes), e os botoes so funcionavam com "traduzir outros comandos" ligado (relato de um T248).
+        // Passam a pertencer ao volante escondido.
+        private void AdoptWheelMappings()
+        {
+            int moved = 0;
+            foreach (Joy j in joys)
+            {
+                if (j.Vid != hiddenVid || j.Pid != hiddenPid) continue;
+                foreach (Mapping m in Mappings)
+                {
+                    if (m.DeviceId != j.Id) continue;
+                    bool taken = Mappings.Exists(delegate(Mapping x) { return x.DeviceId == WheelId && x.Kind == m.Kind && x.Index == m.Index && x.Sign == m.Sign; });
+                    if (taken) continue;
+                    m.DeviceId = WheelId; m.DeviceName = hiddenName; moved++;
+                }
+                Mappings.RemoveAll(delegate(Mapping x) { return x.DeviceId == j.Id; });   // duplicados de botoes ja atribuidos
+            }
+            if (moved > 0) { Save(); log("Wheel buttons: " + moved + " bindings set up by hand on " + hiddenName + " now work with the wheel hidden."); }
+        }
+
+        // Puro (testado): comandos com atribuicoes no inputBinding.xml do FS25, "VVVV:PPPP" -> numero de atribuicoes.
+        // Os que nao seguem o formato "<n>_VVVV-PPPP" ficam como "?<inicio do id>".
+        internal static Dictionary<string, int> BindingDevices(string xml)
+        {
+            Dictionary<string, int> res = new Dictionary<string, int>();
+            foreach (Match bm in new Regex("<binding device=\"([^\"]+)\"").Matches(xml ?? ""))
+            {
+                string dev = bm.Groups[1].Value;
+                if (dev == "KB_MOUSE_DEFAULT") continue;
+                int v, p;
+                string key = ParsePadDevice(dev, out v, out p) ? v.ToString("X4") + ":" + p.ToString("X4") : "?" + (dev.Length > 24 ? dev.Substring(0, 24) : dev);
+                int n; res.TryGetValue(key, out n); res[key] = n + 1;
+            }
+            return res;
+        }
+
+        // Puro (testado): se o FS25 gravou o volante com outro ID de produto (o mesmo volante pode mudar de PID com o
+        // modo PC/consola ou o firmware), aceita-se um comando do mesmo fabricante que nao esteja ligado como outro
+        // comando. So se houver exatamente um; senao nao se adivinha. Devolve o PID ou -1.
+        internal static int FallbackPid(Dictionary<string, int> devices, int vid, int pid, ICollection<string> connectedOthers)
+        {
+            int found = -1, count = 0;
+            string pre = vid.ToString("X4") + ":";
+            foreach (string k in devices.Keys)
+            {
+                if (!k.StartsWith(pre) || k == pre + pid.ToString("X4") || connectedOthers.Contains(k)) continue;
+                found = int.Parse(k.Substring(5), System.Globalization.NumberStyles.HexNumber); count++;
+            }
+            return count == 1 ? found : -1;
+        }
 
         // Importa sozinho quando o volante aparece e quando o jogador muda as atribuicoes no FS25.
         public void AutoImport(double nowMs)
@@ -333,6 +387,7 @@ namespace FS25RealFFB
                 log(string.Format("Controllers: connected {0} (VID {1:X4} PID {2:X4})", j.Name, vid, pid));
             }
             Load();
+            if (hiddenVid >= 0) AdoptWheelMappings();
         }
 
         private static void SetRange(IDirectInputDevice8W dev)
@@ -512,6 +567,24 @@ namespace FS25RealFFB
             try { map = Fs25DeviceMap.Find(GameEdition.ProfileDir(), hiddenVid, hiddenPid, log); } catch { }
             if (map == null) log("Wheel buttons: FS25 has no device file for this wheel; its buttons are numbered as Windows reports them.");
             List<Mapping> made = BuildFromBindings(xml, hiddenVid, hiddenPid, hiddenName, missing, out others, map);
+            Dictionary<string, int> devs = BindingDevices(xml);
+            StringBuilder dl = new StringBuilder();
+            foreach (KeyValuePair<string, int> kv in devs) dl.Append(dl.Length > 0 ? ", " : "").Append(kv.Key).Append(" (").Append(kv.Value).Append(")");
+            log("Wheel buttons: FS25's controls file has bindings for " + (dl.Length > 0 ? dl.ToString() : "no controllers") +
+                "; the hidden wheel is " + hiddenVid.ToString("X4") + ":" + hiddenPid.ToString("X4") + ".");
+            if (made.Count == 0 && missing.Count == 0)
+            {
+                List<string> conn = new List<string>();
+                foreach (Joy j in joys) if (j.Vid != hiddenVid || j.Pid != hiddenPid) conn.Add(j.Vid.ToString("X4") + ":" + j.Pid.ToString("X4"));
+                int alt = FallbackPid(devs, hiddenVid, hiddenPid, conn);
+                if (alt >= 0)
+                {
+                    log("Wheel buttons: no bindings under the wheel's own ID; using the ones FS25 saved for " + hiddenVid.ToString("X4") + ":" + alt.ToString("X4") + " (same maker, not connected as another controller).");
+                    Fs25DeviceMap map2 = null;
+                    try { map2 = Fs25DeviceMap.Find(GameEdition.ProfileDir(), hiddenVid, alt, log); } catch { }
+                    made = BuildFromBindings(xml, hiddenVid, alt, hiddenName, missing, out others, map2 ?? map);
+                }
+            }
             // 0.17.2: se o ficheiro deixou de ter QUALQUER atribuicao deste volante (ex.: o FS25 regravou-o com o
             // volante escondido) mas ja havia botoes importados, mantem-se o que havia em vez de apagar tudo.
             bool hadImported = Mappings.Exists(delegate(Mapping x) { return x.Action.Length > 0; });

@@ -240,12 +240,62 @@ namespace RealFFBSetup
                 sb.AppendLine(k + "=" + (st.Get(k) ?? ""));
 
             sb.AppendLine();
+            sb.AppendLine("== Wheel buttons ==");
+            WheelButtons(sb);
+
+            sb.AppendLine();
             sb.AppendLine("== Last lines of the app log ==");
             Tail(sb, Path.Combine(State.Dir, "RealFFB_log.txt"), 40, null);
             sb.AppendLine();
             sb.AppendLine("== RealFFB lines from the FS25 log ==");
             Tail(sb, Path.Combine(GameLocator.ProfileDir(), "log.txt"), 30, "RealFFB");
             return Anon(sb.ToString());
+        }
+
+        // 0.17.2: o que e preciso para perceber botoes do volante que nao funcionam, sem pedir ficheiros ao jogador:
+        // que comandos tem atribuicoes no FS25 (so fabricante:produto e quantas), as atribuicoes da app por comando
+        // (o volante escondido aparece como "hidden wheel"; os outros sem ID) e as linhas do log sobre botoes.
+        private static void WheelButtons(StringBuilder sb)
+        {
+            try
+            {
+                string ib = Path.Combine(GameLocator.ProfileDir(), "inputBinding.xml");
+                if (!File.Exists(ib)) sb.AppendLine("FS25 controls file: (does not exist)");
+                else
+                {
+                    Dictionary<string, int> devs = new Dictionary<string, int>();
+                    System.Text.RegularExpressions.Regex rx = new System.Text.RegularExpressions.Regex("<binding device=\"([^\"]+)\"");
+                    System.Text.RegularExpressions.Regex id = new System.Text.RegularExpressions.Regex("^\\d{1,3}_([0-9A-Fa-f]{4})-([0-9A-Fa-f]{4})");
+                    foreach (System.Text.RegularExpressions.Match m in rx.Matches(File.ReadAllText(ib)))
+                    {
+                        string d = m.Groups[1].Value;
+                        if (d == "KB_MOUSE_DEFAULT") continue;
+                        System.Text.RegularExpressions.Match im = id.Match(d);
+                        string k = im.Success ? (im.Groups[1].Value + ":" + im.Groups[2].Value).ToUpperInvariant() : "other id format (" + (d.Length > 12 ? d.Substring(0, 12) : d) + "...)";
+                        int n; devs.TryGetValue(k, out n); devs[k] = n + 1;
+                    }
+                    sb.AppendLine("FS25 controls file (" + File.GetLastWriteTime(ib).ToString("yyyy-MM-dd HH:mm") + "), bindings per controller:");
+                    if (devs.Count == 0) sb.AppendLine("  (none: only keyboard/mouse)");
+                    foreach (KeyValuePair<string, int> kv in devs) sb.AppendLine("  " + kv.Key + "  " + kv.Value);
+                }
+                string cm = Path.Combine(State.Dir, "RealFFB_comandos.txt");
+                if (!File.Exists(cm)) sb.AppendLine("App button bindings: (none yet)");
+                else
+                {
+                    int wheelImp = 0, wheelHand = 0, other = 0;
+                    foreach (string l in File.ReadAllLines(cm))
+                    {
+                        string[] p = l.Split('|');
+                        if (p.Length < 7) continue;
+                        if (p[0] == "FANATEC") { if (p[6].Length > 0) wheelImp++; else wheelHand++; }
+                        else other++;
+                    }
+                    sb.AppendLine("App button bindings: hidden wheel " + wheelImp + " from FS25 + " + wheelHand + " by hand | other controllers " + other);
+                }
+                sb.AppendLine("-- app log, button lines --");
+                Tail(sb, Path.Combine(State.Dir, "RealFFB_log.txt"), 25, "Wheel buttons|Import:|Controllers:|FS25 device file|Button ");
+            }
+            catch (Exception ex) { sb.AppendLine("(unavailable: " + ex.Message + ")"); }
         }
 
         private static void Tail(StringBuilder sb, string file, int n, string filter)
@@ -260,7 +310,7 @@ namespace RealFFBSetup
                     string l;
                     while ((l = rd.ReadLine()) != null)
                     {
-                        if (filter != null && l.IndexOf(filter, StringComparison.OrdinalIgnoreCase) < 0) continue;
+                        if (filter != null && !Has(l, filter)) continue;
                         lines.Add(l);
                         if (lines.Count > n) lines.RemoveAt(0);
                     }
@@ -268,6 +318,12 @@ namespace RealFFBSetup
                 foreach (string l in lines) sb.AppendLine(l);
             }
             catch (Exception ex) { sb.AppendLine("(read error: " + ex.Message + ")"); }
+        }
+
+        private static bool Has(string line, string filter)
+        {
+            foreach (string f in filter.Split('|')) if (line.IndexOf(f, StringComparison.OrdinalIgnoreCase) >= 0) return true;
+            return false;
         }
 
         // Environment.OSVersion devolve 6.2 no Windows 10/11 sem manifesto: ler do registo.
