@@ -1,6 +1,6 @@
 # Input Router (experimental, 0.18): wheel buttons through FS25's own controls
 
-Status: **experimental, off by default, not validated inside FS25 yet.** Branch `experimental/input-router`.
+Status: **experimental, off by default.** First in-game validation on 30 Nov 2026 (Fanatec CSL DD), see below. Branch `experimental/input-router`.
 The keyboard path (SendInput) is unchanged and stays the default.
 
 ## Why
@@ -95,6 +95,30 @@ For FS25 these are **hypotheses**, because the field names match what the mods a
 6. Multiplayer: the router calls the same callbacks the game calls on the client, so server events are sent the same
    way. It never runs on a dedicated server. The mod already declares `multiplayer supported="true"`.
 7. The D-pad names FS25 uses on wheels without a device file (Fanatec, T248). The learning described below finds them.
+
+## In-game findings (30 Nov 2026, Fanatec CSL DD, Windows)
+
+- The structures exist as in FS22: `currentContextName`, `contexts`, `actionEvents`, `actions[*].bindings`,
+  `deviceIdToInternal`, `Binding.clone`, `InputEvent.notifyInput`, the same event fields, and threshold 0.1. The
+  hidden wheel's bindings stay in the action list with its deviceId.
+- **FS25's Binding uses other field names**: `isDownFlank`/`isUpFlank` (not `isDown`/`isUp`), plus its own
+  per-context guard (`recievedDownFlankInCurrentContext`, `enteredNewContextThisFrame`). `Binding:updateInput` on a
+  copy gave no press edge, so the router sets these fields itself. If `notifyInput` still ignores an input, the
+  router calls the event callback directly, once per edge, with the same arguments. That happened for ENTER and
+  SWITCH_VEHICLE.
+- Results:
+  - **Through the game, no keys:** SWITCH_IMPLEMENT, LOWER_IMPLEMENT, ENTER (exit with the button held: no jump),
+    SWITCH_VEHICLE, AXIS_LOOK_* on the D-pad, HONK (held).
+  - On the D-pad left, three bindings shared one button (look, pick colour, switch vehicle). Only the one active in
+    the current context ran.
+  - INTERACT in the cab: no active event, so correctly nothing happened.
+- The mod keeps running in menus (contexts MENU, MENU_MAP_OVERVIEW were seen).
+- **The wheel is two FS25 devices** (two HID collections, Col01/Col02, same VID:PID). Learning reads all of them.
+- **FS25 always reports BUTTON_121 pressed** on this wheel. The learner ignores names that are pressed while no
+  physical button is.
+- **The device file can be wrong.** The player's `inputDevicesManual\FanatecCslDD.xml` says physical 26 = BUTTON_27,
+  but the game reports BUTTON_31 for that button (the horn). Learning gives the truth. Known pairs ship with the app
+  (`ButtonLearner.KnownPairs`).
 
 ## Device numbering (G920, T248 and any other wheel)
 

@@ -149,9 +149,27 @@ namespace FS25RealFFB
             return AppInfo.DataFile(string.Format("RealFFB_buttonmap_{0:X4}_{1:X4}.txt", vid, pid));
         }
 
-        public void Load(string file)
+        // Pairs already learned from the game on real wheels, shared with every owner of the same model (a pair the
+        // player's own wheel teaches wins). Add new ones from the "Input router (setup)" lines of user diagnostics.
+        //   0EB7:0020 Fanatec CSL DD: horn button (physical 26) is BUTTON_31 in FS25 on Windows (seen 30 Nov 2026).
+        internal static Dictionary<string, string> KnownPairs(int vid, int pid)
+        {
+            Dictionary<string, string> d = new Dictionary<string, string>();
+            if (vid == 0x0EB7 && pid == 0x0020) d["B26"] = "BUTTON_31";
+            return d;
+        }
+
+        public void Load(string file, int vid, int pid)
         {
             Learned.Clear();
+            foreach (KeyValuePair<string, string> kv in KnownPairs(vid, pid)) Learned[kv.Key] = kv.Value;
+            Load(file, false);
+        }
+
+        public void Load(string file) { Learned.Clear(); Load(file, false); }
+
+        private void Load(string file, bool unused)
+        {
             try
             {
                 if (!File.Exists(file)) return;

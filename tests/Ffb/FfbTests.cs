@@ -321,6 +321,7 @@ namespace FS25RealFFB.Tests
             lr.Observe(new List<string> { "B26", "A5" }, new List<string> { "BUTTON_31", "BUTTON_121" });
             bool got = lr.Observe(new List<string> { "B26", "A5" }, new List<string> { "BUTTON_31", "BUTTON_121" });
             Ok("router learning: an input FS25 always shows as pressed does not block learning (CSL DD horn B26 = BUTTON_31)", got && lr.Learned["B26"] == "BUTTON_31");
+            Ok("router learning: pairs known from real wheels ship with the app (CSL DD horn)", ButtonLearner.KnownPairs(0x0EB7, 0x0020)["B26"] == "BUTTON_31" && ButtonLearner.KnownPairs(0x046D, 0xC262).Count == 0);
             string x = ButtonBridge.Format(42, true, "044F", "B696", new string[] { "BUTTON_1", "BUTTON_5" }, new List<string> { "7+BUTTON_5", "8+BUTTON_1" }, 1, 3);
             Ok("router bridge: fixed size line with state, transitions and wheel id",
                 x.Length == 1024 && x.Contains("q=\"000042\"") && x.Contains("e=\"1\"") && x.Contains("v=\"044F\" p=\"B696\"") && x.Contains("n=\"BUTTON_1 BUTTON_5\"") && x.Contains("t=\"7+BUTTON_5,8+BUTTON_1\""));

@@ -1158,7 +1158,7 @@ namespace FS25RealFFB
                 {
                     routerVid = wheel.OpenVid; routerPid = wheel.OpenPid; routerRest = null; routerRestTicks = 0;
                     try { routerMap = Fs25DeviceMap.Find(GameEdition.ProfileDir(), routerVid, routerPid, null); } catch { routerMap = null; }
-                    learner.Load(ButtonLearner.FileFor(routerVid, routerPid));
+                    learner.Load(ButtonLearner.FileFor(routerVid, routerPid), routerVid, routerPid);
                     Log(string.Format("Input router: wheel {0:X4}:{1:X4}, FS25 device file {2}, {3} buttons learned from the game.",
                         routerVid, routerPid, routerMap != null ? routerMap.File : "none (real numbering)", learner.Learned.Count));
                 }
