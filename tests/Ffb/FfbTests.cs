@@ -302,6 +302,16 @@ namespace FS25RealFFB.Tests
             Ok("wheel buttons: only the hidden wheel is translated, other controllers stay with the game", onlyWheel && m.Count == 2 && others == 1);
             Ok("wheel buttons: actions with no keyboard key are reported", missing.Count == 1 && missing[0].StartsWith("DBL_RADIO_VOL_UP"));
 
+            // 0.17.2: o FS25 pode numerar o volante com outro prefixo ("1_", "2_"...) quando ha varios comandos
+            // (relato de um G920): antes so "0_" era aceite e nada era importado
+            string xmlP = xml.Replace("\"" + w + "\"", "\"1_" + w.Substring(2) + "\"");
+            List<string> missP = new List<string>();
+            int othP;
+            List<ButtonMapper.Mapping> mP = ButtonMapper.BuildFromBindings(xmlP, 0x044F, 0xB696, "T", missP, out othP);
+            List<string> addP = new List<string>();
+            ButtonMapper.AddFreeKeys(xmlP, 0x044F, 0xB696, addP);
+            Ok("wheel buttons: works whatever number FS25 puts before the wheel id (1_, 2_...)", mP.Count == 2 && missP.Count == 1 && addP.Count == 1);
+
             // acoes sem tecla: recebem uma tecla livre, sem mexer em mais nada
             string xml2 = xml.Replace("KEY_v", "KEY_KP_0");   // KP_0 ja usada: a livre tem de ser outra
             List<string> added = new List<string>();

@@ -167,14 +167,27 @@ namespace FS25RealFFB
             "KEY_insert", "KEY_home", "KEY_end", "KEY_pageup", "KEY_pagedown" };   // so nomes confirmados no FS25
         private static readonly string[] FreeMods = { "", "KEY_lctrl ", "KEY_lalt ", "KEY_lshift " };
 
+        // 0.17.2: identificador de comando do FS25 = "<n>_VVVV-PPPP...". Ate a 0.17.1 so se aceitava "0_" (o unico
+        // visto na CSL DD do autor); com varios comandos ligados o numero pode ser outro, e entao nenhum botao
+        // do volante era importado (relato de um G920 no GitHub). Aceita qualquer numero.
+        private static readonly Regex PadIdRx = new Regex("^(\\d{1,3})_([0-9A-Fa-f]{4})-([0-9A-Fa-f]{4})");
+        internal static bool ParsePadDevice(string dev, out int vid, out int pid)
+        {
+            vid = pid = -1;
+            Match m = PadIdRx.Match(dev ?? "");
+            if (!m.Success) return false;
+            vid = int.Parse(m.Groups[2].Value, System.Globalization.NumberStyles.HexNumber);
+            pid = int.Parse(m.Groups[3].Value, System.Globalization.NumberStyles.HexNumber);
+            return true;
+        }
+
         // Puro (testado): acrescenta uma tecla livre as acoes ligadas a um botao do volante escondido que nao
         // tem nenhuma tecla. Nao mexe em mais nada do ficheiro.
         internal static string AddFreeKeys(string xml, int vid, int pid, List<string> added)
         {
             Regex actRx = new Regex("<actionBinding action=\"([^\"]+)\">(.*?)</actionBinding>", RegexOptions.Singleline);
             Regex kbRx = new Regex("<binding device=\"KB_MOUSE_DEFAULT\" input=\"([^\"]*)\"[^>]*>");
-            Regex padRx = new Regex("<binding device=\"(0_[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}[^\"]*)\" input=\"BUTTON_\\d+\" axisComponent=\"([+-])\"");
-            string want = "0_" + vid.ToString("X4") + "-" + pid.ToString("X4");
+            Regex padRx = new Regex("<binding device=\"(\\d{1,3}_[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}[^\"]*)\" input=\"BUTTON_\\d+\" axisComponent=\"([+-])\"");
             // teclas ja usadas em todo o ficheiro
             HashSet<string> usedCombo = new HashSet<string>(), usedKey = new HashSet<string>();
             string template = null;
@@ -193,7 +206,10 @@ namespace FS25RealFFB
             {
                 string inner = am.Groups[2].Value, comp = null;
                 foreach (Match pm in padRx.Matches(inner))
-                    if (pm.Groups[1].Value.StartsWith(want, StringComparison.OrdinalIgnoreCase)) { comp = pm.Groups[2].Value; break; }
+                {
+                    int pv, pp;
+                    if (ParsePadDevice(pm.Groups[1].Value, out pv, out pp) && pv == vid && pp == pid) { comp = pm.Groups[2].Value; break; }
+                }
                 if (comp == null) continue;
                 bool hasKey = false;
                 foreach (Match k in kbRx.Matches(inner)) if (k.Groups[1].Value.Trim().StartsWith("KEY_")) hasKey = true;
@@ -475,6 +491,15 @@ namespace FS25RealFFB
             List<string> missing = new List<string>();
             int others;
             List<Mapping> made = BuildFromBindings(xml, hiddenVid, hiddenPid, hiddenName, missing, out others);
+            // 0.17.2: se o ficheiro deixou de ter QUALQUER atribuicao deste volante (ex.: o FS25 regravou-o com o
+            // volante escondido) mas ja havia botoes importados, mantem-se o que havia em vez de apagar tudo.
+            bool hadImported = Mappings.Exists(delegate(Mapping x) { return x.Action.Length > 0; });
+            if (made.Count == 0 && missing.Count == 0 && hadImported)
+            {
+                log("Wheel buttons: inputBinding.xml has no bindings for " + hiddenName + " any more; keeping the " +
+                    Mappings.FindAll(delegate(Mapping x) { return x.Action.Length > 0; }).Count + " imported before.");
+                return;
+            }
             ReleaseAll();
             Mappings.RemoveAll(delegate(Mapping x) { return x.Action.Length > 0; });   // as manuais ficam
             // um botao do volante que o jogador ja atribuiu a mao fica como ele quis (nao carregar duas teclas)
@@ -511,13 +536,12 @@ namespace FS25RealFFB
                 {
                     string dev = bm.Groups[1].Value, inp = bm.Groups[2].Value, comp = bm.Groups[3].Value;
                     if (dev == "KB_MOUSE_DEFAULT") { if (inp.StartsWith("KEY_")) kb.Add(new string[] { inp, comp }); }
-                    else if (dev.StartsWith("0_") && dev.Length > 15 && dev[6] == '-') pads.Add(new string[] { dev, inp, comp });
+                    else { int dv, dp; if (ParsePadDevice(dev, out dv, out dp)) pads.Add(new string[] { dev, inp, comp }); }
                 }
                 foreach (string[] pb in pads)
                 {
                     int v, p;
-                    if (!int.TryParse(pb[0].Substring(2, 4), System.Globalization.NumberStyles.HexNumber, null, out v)) continue;
-                    if (!int.TryParse(pb[0].Substring(7, 4), System.Globalization.NumberStyles.HexNumber, null, out p)) continue;
+                    if (!ParsePadDevice(pb[0], out v, out p)) continue;
                     if (v != vid || p != pid) { others++; continue; }   // o jogo ve este comando: nao traduzir
                     Match mb = btnRx.Match(pb[1]);
                     if (!mb.Success) continue;   // eixos do volante (direcao, pedais) vao pela ponte do mod

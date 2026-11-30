@@ -509,7 +509,8 @@ namespace FS25RealFFB
             Button setupB = Theme.Btn(L.T("Set up the wheel buttons in FS25"), W, 30, false);
             setupB.Click += delegate { ToggleWheelSetup(setupB); };
             flow.Controls.Add(setupB);
-            mapList = new ListBox(); mapList.Width = W; mapList.Height = 120;
+            mapList = new ListBox(); mapList.Width = W; mapList.Height = 170;
+            mapList.HorizontalScrollbar = true;   // 0.17.2: nomes longos (ex. "Logitech G920 Driving Force Racing Wheel") ficavam cortados
             mapList.BackColor = Theme.Card; mapList.ForeColor = Theme.Text; mapList.BorderStyle = BorderStyle.None;
             flow.Controls.Add(mapList);
 
@@ -1103,6 +1104,9 @@ namespace FS25RealFFB
         }
 
         private bool wheelSetup;
+        private bool gameHoldsWheel;
+        private double gameHoldsCheckMs;
+
         private void ToggleWheelSetup(Button b)
         {
             if (!HidHideControl.Available || !settings.AutoHide)
@@ -1116,7 +1120,7 @@ namespace FS25RealFFB
                 enableBox.Checked = false;   // sem forcas enquanto o jogo ve o volante
                 Log("Wheel buttons setup: wheel shown to FS25 -> " + HidHideControl.Off());
                 b.Text = L.T("Done: hide the wheel again");
-                MessageBox.Show(this, L.T("The wheel is now visible to FS25 (force feedback is off meanwhile).\n\n1. In FS25 open Settings -> Controls and bind the wheel buttons as you like. If the wheel does not show up there, restart FS25.\n2. Come back here and click \"Done: hide the wheel again\".\n\nYour bindings are kept: the app reads them and the buttons keep working with the wheel hidden."), "FS25 RealFFB");
+                MessageBox.Show(this, L.T("The wheel is now visible to FS25 (force feedback is off meanwhile).\n\n1. Close FS25 if it is open, and start it again: FS25 only looks for wheels when it starts.\n2. In FS25 open Settings -> Controls and bind the wheel buttons as you like.\n3. Close FS25.\n4. Come back here and click \"Done: hide the wheel again\". Then start FS25 normally.\n\nYour bindings are kept: the app reads them and the buttons keep working with the wheel hidden."), "FS25 RealFFB");
             }
             else
             {
@@ -1124,6 +1128,12 @@ namespace FS25RealFFB
                 Log("Wheel buttons setup done: wheel hidden from FS25 again -> " + HidHideControl.On());
                 b.Text = L.T("Set up the wheel buttons in FS25");
                 if (mapper != null) mapper.ForceImport();
+                if (ButtonMapper.GameRunning())
+                {
+                    gameHoldsWheel = true; gameHoldsCheckMs = 0;
+                    Log("Wheel buttons: FS25 is still running and keeps reading the wheel until it is closed; the app waits for it to close before translating the buttons.");
+                    MessageBox.Show(this, L.T("FS25 is still open and keeps using the wheel until you close it, even though it is hidden again.\n\nClose FS25 and start it again: from then on the wheel stays hidden from the game and its buttons work through the app."), "FS25 RealFFB");
+                }
             }
         }
 
@@ -1357,7 +1367,16 @@ namespace FS25RealFFB
                 bool hidden = wheelOpen && !hidHideMissing && settings.AutoHide && !hidHideReleased && !wheelSetup;
                 mapper.SetHiddenWheel(hidden ? wheel.OpenVid : -1, hidden ? wheel.OpenPid : -1, hidden ? WheelLabel(wheel.DeviceName) : null);
                 if (hidden) mapper.AutoImport(now);
-                if (hidden || settings.KeysOn) mapper.Poll(wheelOpen ? wheel.Buttons : null, settings.KeysOn);
+                // 0.17.2: se o FS25 abriu o volante enquanto estava visivel (modo de configuracao), continua a le-lo
+                // ate fechar - o HidHide so bloqueia aberturas novas. Nesse caso o jogo ja recebe os botoes: traduzi-los
+                // tambem daria cada acao duas vezes (ligar/desligar luzes anulava-se). Espera-se que o FS25 feche.
+                if (gameHoldsWheel && now >= gameHoldsCheckMs)
+                {
+                    gameHoldsCheckMs = now + 2000;
+                    if (!ButtonMapper.GameRunning()) { gameHoldsWheel = false; Log("Wheel buttons: FS25 was closed; the hidden wheel's buttons are translated again."); }
+                }
+                bool wheelBtns = wheelOpen && !(hidden && gameHoldsWheel);
+                if (hidden || settings.KeysOn) mapper.Poll(wheelBtns ? wheel.Buttons : null, settings.KeysOn);
                 if (mapper.Mappings.Count != mapCount) RefreshMappings();
             }
 
@@ -1476,7 +1495,13 @@ namespace FS25RealFFB
             if (mapper == null || mapList == null) return;
             mapCount = mapper.Mappings.Count;
             mapList.Items.Clear();
-            foreach (ButtonMapper.Mapping m in mapper.Mappings) mapList.Items.Add(m);
+            int wMax = 0;
+            foreach (ButtonMapper.Mapping m in mapper.Mappings)
+            {
+                mapList.Items.Add(m);
+                try { wMax = Math.Max(wMax, TextRenderer.MeasureText(m.ToString(), mapList.Font).Width); } catch { }
+            }
+            mapList.HorizontalExtent = wMax + 12;
         }
 
         // ------------------------------------------------------------------ ponte de comandos

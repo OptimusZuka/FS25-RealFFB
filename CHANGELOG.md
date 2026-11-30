@@ -1,5 +1,13 @@
 # Changelog
 
+## [Unreleased]
+### Wheel buttons (report from a Logitech G920 user)
+- **Wheel buttons are now imported whatever number FS25 puts in front of the wheel's id.** FS25 names each controller `<n>_VVVV-PPPP-...`. Until now only `0_` was accepted (the only one seen during testing). With several controllers connected the wheel can get another number, and then none of its buttons were imported.
+- **No more double button presses after the setup mode.** If FS25 was open while the wheel was visible, the game keeps reading the wheel until it is closed, even after the wheel is hidden again. The app now waits until FS25 is closed before translating the wheel's buttons, instead of pressing every action twice (a toggle like the lights then switched on and straight off again). It also tells you to restart FS25.
+- **Clearer setup steps:** restart FS25 after showing the wheel (FS25 only looks for wheels when it starts), bind the buttons, close FS25, then hide the wheel again.
+- **Imported bindings are kept** if inputBinding.xml suddenly has no bindings at all for the hidden wheel, instead of being wiped.
+- **The button list can be scrolled sideways**, so long wheel names (like the G920's) are no longer cut off.
+
 ## [0.17.1] - 2026-11-29 (beta)
 Improved self-centering: the wheel stutters much less on its way back to the centre ("comes back, stops, comes back"). It is not perfect yet: centering is still a work in progress and will keep getting tuned in the next versions (tractors included). Also fixes the uninstaller.
 
