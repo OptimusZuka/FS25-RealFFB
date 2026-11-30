@@ -1120,6 +1120,7 @@ namespace FS25RealFFB
         private Fs25DeviceMap routerMap;
         private readonly ButtonLearner learner = new ButtonLearner();
         private int[] routerRest;
+        private int routerRestTicks;
         private long lastLearnSeq = -1;
         private string lastSeenPair = "";
         private bool routerWasOn;
@@ -1155,13 +1156,15 @@ namespace FS25RealFFB
             {
                 if (routerVid != wheel.OpenVid || routerPid != wheel.OpenPid)
                 {
-                    routerVid = wheel.OpenVid; routerPid = wheel.OpenPid; routerRest = null;
+                    routerVid = wheel.OpenVid; routerPid = wheel.OpenPid; routerRest = null; routerRestTicks = 0;
                     try { routerMap = Fs25DeviceMap.Find(GameEdition.ProfileDir(), routerVid, routerPid, null); } catch { routerMap = null; }
                     learner.Load(ButtonLearner.FileFor(routerVid, routerPid));
                     Log(string.Format("Input router: wheel {0:X4}:{1:X4}, FS25 device file {2}, {3} buttons learned from the game.",
                         routerVid, routerPid, routerMap != null ? routerMap.File : "none (real numbering)", learner.Learned.Count));
                 }
-                if (routerRest == null && wheel.Axes != null) routerRest = (int[])wheel.Axes.Clone();
+                // rest position of the pedals/axes: read about 1 s after the wheel opens (the first reads can be 0 before
+                // DirectInput has real values; the first in-game test showed 3 pedals "pressed" all the time)
+                if (routerRest == null && wheel.Axes != null && ++routerRestTicks >= 60) routerRest = (int[])wheel.Axes.Clone();
                 List<string> keys = ButtonNames.PhysicalKeys(wheel.Buttons, wheel.PovDirs, wheel.Axes, routerRest);
                 if (hidden && !gameHoldsWheel) names = ButtonNames.Names(keys, routerMap, learner.Learned, mapper.ManualWheelKeys());
                 // setup mode: FS25 itself reads the wheel; the mod reports what the game sees, the app learns the pairs

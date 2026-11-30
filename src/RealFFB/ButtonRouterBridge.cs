@@ -111,12 +111,25 @@ namespace FS25RealFFB
         public string LastKey, LastName;
 
         // Puro (testado). true = a new pair was learned (or changed).
+        // FS25 names the game reports while NO physical button is pressed (first real test, CSL DD: BUTTON_121 is always
+        // "pressed" - a pedal or switch FS25 shows as a button). They are ignored when pairing.
+        private readonly HashSet<string> idle = new HashSet<string>();
+
         public bool Observe(List<string> keys, IList<string> fs25Names)
         {
             List<string> btn = new List<string>();
             foreach (string k in keys) if (k[0] == 'B' || k[0] == 'P') btn.Add(k);
-            if (btn.Count != 1 || fs25Names == null || fs25Names.Count != 1) { candKey = null; candCount = 0; return false; }
-            string key = btn[0], name = fs25Names[0];
+            if (fs25Names == null) fs25Names = new List<string>();
+            if (btn.Count == 0)
+            {
+                idle.Clear();
+                foreach (string n in fs25Names) idle.Add(n);
+                candKey = null; candCount = 0; return false;
+            }
+            List<string> names = new List<string>();
+            foreach (string n in fs25Names) if (!idle.Contains(n)) names.Add(n);
+            if (btn.Count != 1 || names.Count != 1) { candKey = null; candCount = 0; return false; }
+            string key = btn[0], name = names[0];
             if (key == candKey && name == candName) candCount++;
             else { candKey = key; candName = name; candCount = 1; }
             if (candCount < 2) return false;
