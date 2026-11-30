@@ -137,6 +137,24 @@ namespace FS25RealFFB
             return aumid;
         }
 
+        // 0.17.2: pasta do jogo escolhida/encontrada pelo instalador (install-state.ini), ou null
+        public static string InstalledGameDir()
+        {
+            try
+            {
+                string f = Path.Combine(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "FS25 RealFFB"), "install-state.ini");
+                if (!File.Exists(f)) return null;
+                foreach (string line in File.ReadAllLines(f))
+                    if (line.StartsWith("GameDir=", StringComparison.OrdinalIgnoreCase))
+                    {
+                        string d = line.Substring(8).Trim();
+                        return d.Length > 0 && Directory.Exists(d) ? d : null;
+                    }
+            }
+            catch { }
+            return null;
+        }
+
         // Abre o FS25 na edicao em uso. Devolve uma frase para o registo.
         public static string Launch()
         {
@@ -150,6 +168,20 @@ namespace FS25RealFFB
                     return "Opening FS25 (Microsoft Store / Xbox app)...";
                 }
                 return "Could not find the FS25 Microsoft Store / Xbox app entry. Open the game from the Xbox app.";
+            }
+            // 0.17.2: versao da GIANTS (eShop) / Epic / pasta propria: abre o executavel da pasta escolhida na instalacao
+            // (antes abria sempre pela Steam, que nem existe nesses PCs).
+            string gd = InstalledGameDir();
+            if (gd != null && gd.IndexOf(@"\steamapps\", StringComparison.OrdinalIgnoreCase) < 0)
+            {
+                string exe = Path.Combine(gd, "FarmingSimulator2025.exe");
+                if (File.Exists(exe))
+                {
+                    ProcessStartInfo si = new ProcessStartInfo(exe);
+                    si.WorkingDirectory = gd; si.UseShellExecute = true;
+                    Process.Start(si);
+                    return "Opening FS25 (" + gd + ")...";
+                }
             }
             Process.Start("steam://rungameid/2300320");
             return "Opening FS25 through Steam...";

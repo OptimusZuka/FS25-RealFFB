@@ -1,4 +1,4 @@
-// FS25 RealFFB - idiomas da interface. Ingles por omissao; portugues (Brasil), espanhol e frances.
+﻿// FS25 RealFFB - idiomas da interface. Ingles por omissao; portugues (Brasil), espanhol e frances.
 // Chave = texto em ingles. Texto sem traducao aparece em ingles.
 using System;
 using System.Collections.Generic;
@@ -76,6 +76,12 @@ namespace RealFFBSetup
             "Close Farming Simulator 25 and RealFFB before continuing.", "Feche o Farming Simulator 25 e o RealFFB antes de continuar.", "Cierra Farming Simulator 25 y RealFFB antes de continuar.", "Fermez Farming Simulator 25 et RealFFB avant de continuer.",
             "Requires 64-bit Windows 10 or 11.", "Precisa do Windows 10 ou 11 de 64 bits.", "Requiere Windows 10 u 11 de 64 bits.", "Nécessite Windows 10 ou 11 64 bits.",
             "FS25 is open. Close it and click Install again.", "O FS25 está aberto. Feche-o e clique em Instalar de novo.", "FS25 está abierto. Ciérralo y pulsa Instalar de nuevo.", "FS25 est ouvert. Fermez-le et cliquez à nouveau sur Installer.",
+            "Game folder...", "Pasta do jogo...", "Carpeta del juego...", "Dossier du jeu...",
+            "Mods folder...", "Pasta dos mods...", "Carpeta de mods...", "Dossier des mods...",
+            "Game folder:", "Pasta do jogo:", "Carpeta del juego:", "Dossier du jeu :",
+            "Mods folder:", "Pasta dos mods:", "Carpeta de mods:", "Dossier des mods :",
+            "That folder does not have FarmingSimulator2025.exe.", "Essa pasta não tem o FarmingSimulator2025.exe.", "Esa carpeta no tiene FarmingSimulator2025.exe.", "Ce dossier ne contient pas FarmingSimulator2025.exe.",
+            "Folder where FS25 loads your mods", "Pasta de onde o FS25 carrega os seus mods", "Carpeta desde la que FS25 carga tus mods", "Dossier où FS25 charge vos mods",
             "FS25 not found automatically ({0}). Choose the folder.", "FS25 não encontrado automaticamente ({0}). Indique a pasta.", "FS25 no se encontró automáticamente ({0}). Indica la carpeta.", "FS25 introuvable automatiquement ({0}). Indiquez le dossier.",
             "Farming Simulator 25 folder (the one with FarmingSimulator2025.exe)", "Pasta do Farming Simulator 25 (a que tem FarmingSimulator2025.exe)", "Carpeta de Farming Simulator 25 (la que tiene FarmingSimulator2025.exe)", "Dossier de Farming Simulator 25 (celui avec FarmingSimulator2025.exe)",
             "Cannot continue without the FS25 folder.", "Sem a pasta do FS25 não é possível continuar.", "No se puede continuar sin la carpeta de FS25.", "Impossible de continuer sans le dossier de FS25.",

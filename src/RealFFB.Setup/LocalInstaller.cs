@@ -1,4 +1,4 @@
-// Instalacao local sem Inno Setup: "RealFFB.Setup.exe install" a partir da pasta dist\app gerada pelo
+﻿// Instalacao local sem Inno Setup: "RealFFB.Setup.exe install" a partir da pasta dist\app gerada pelo
 // build.bat. Faz as mesmas 7 etapas e regista a desinstalacao em Definicoes > Aplicacoes (HKCU).
 using System;
 using System.Collections.Generic;
@@ -58,6 +58,34 @@ namespace RealFFBSetup
             Button close = new Button(); close.Text = L.T("Close"); close.SetBounds(504, 492, 116, 34);
             close.FlatStyle = FlatStyle.Flat; close.BackColor = Color.FromArgb(45, 45, 45); close.ForeColor = Ui.Fg; close.FlatAppearance.BorderColor = Ui.Accent;
             close.Click += delegate { f.Close(); };
+            // 0.17.2: escolher a pasta do jogo e a pasta dos mods a mao (versao da GIANTS, Epic, discos/pastas proprias)
+            Button gameBtn = new Button(); gameBtn.Text = L.T("Game folder..."); gameBtn.SetBounds(20, 492, 130, 34);
+            Button modsBtn = new Button(); modsBtn.Text = L.T("Mods folder..."); modsBtn.SetBounds(158, 492, 130, 34);
+            foreach (Button b in new Button[] { gameBtn, modsBtn })
+            {
+                b.FlatStyle = FlatStyle.Flat; b.BackColor = Color.FromArgb(45, 45, 45); b.ForeColor = Ui.Fg; b.FlatAppearance.BorderColor = Color.Gray;
+                f.Controls.Add(b);
+            }
+            gameBtn.Click += delegate
+            {
+                using (FolderBrowserDialog d = new FolderBrowserDialog())
+                {
+                    d.Description = L.T("Farming Simulator 25 folder (the one with FarmingSimulator2025.exe)");
+                    if (d.ShowDialog(f) != DialogResult.OK) return;
+                    if (GameLocator.IsValidGameDir(d.SelectedPath)) { customGame = d.SelectedPath; Out(L.T("Game folder:") + " " + customGame); }
+                    else Out(L.T("That folder does not have FarmingSimulator2025.exe."));
+                }
+            };
+            modsBtn.Click += delegate
+            {
+                using (FolderBrowserDialog d = new FolderBrowserDialog())
+                {
+                    d.Description = L.T("Folder where FS25 loads your mods");
+                    if (d.ShowDialog(f) != DialogResult.OK) return;
+                    customMods = d.SelectedPath; Out(L.T("Mods folder:") + " " + customMods);
+                }
+            };
+            go.Click += delegate { gameBtn.Enabled = false; modsBtn.Enabled = false; };
             int result = 2;
             go.Click += delegate
             {
@@ -90,6 +118,8 @@ namespace RealFFBSetup
 
         private static void Out(string s) { logBox.AppendText(s + "\r\n"); Program.Log(s); Application.DoEvents(); }
 
+        private static string customGame, customMods;   // 0.17.2
+
         private static string[] stepNames;
 
         private static void Mark(int i, string status, Color c)
@@ -121,7 +151,8 @@ namespace RealFFBSetup
             State st = State.Load();
             string src;
             string game = st.Get("GameDir");
-            if (!GameLocator.IsValidGameDir(game)) game = GameLocator.Find(out src); else src = "previous installation";
+            if (customGame != null) { game = customGame; src = "chosen by you"; }
+            else if (!GameLocator.IsValidGameDir(game)) game = GameLocator.Find(out src); else src = "previous installation";
             if (game == null)
             {
                 Out(L.F("FS25 not found automatically ({0}). Choose the folder.", src));
@@ -133,7 +164,9 @@ namespace RealFFBSetup
             }
             if (game == null) { Fail(1); Out(L.T("Cannot continue without the FS25 folder.")); return 1; }
             string profile = GameLocator.ProfileDir();
-            string mods = Program.ModsDir(profile);
+            // 0.17.2: pasta dos mods escolhida a mao > a da instalacao anterior > a do game.xml / perfil
+            string prevMods = st.Get("ModsDir");
+            string mods = customMods ?? (!string.IsNullOrEmpty(prevMods) && Directory.Exists(prevMods) ? prevMods : Program.ModsDir(profile));
             Out("FS25: " + game + " (" + src + ")");
             Out("Mods: " + mods);
             Ok(1);

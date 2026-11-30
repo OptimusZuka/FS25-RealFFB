@@ -1,6 +1,10 @@
 # Changelog
 
 ## [Unreleased]
+### GIANTS eShop / Epic version (question from a user)
+- **Choose the game folder and the mods folder yourself in the installer** (new buttons **Game folder...** and **Mods folder...**, before Install). Useful when the game isn't in a usual folder or you keep your mods somewhere else. The chosen mods folder is remembered for updates and for uninstalling.
+- **"Open FS25" works on non-Steam installs:** the app now starts the game from the folder found or chosen at install time, instead of always going through Steam.
+
 ### Clutch pedal (report from a Moza R5 user)
 - **The clutch pedal now reaches the game.** The app read it (and showed it correctly), but the mod never passed it on to FS25, so with the wheel hidden the game had no clutch. The mod now hands it to the game's own clutch handling, the same one used when FS25 reads a pedal itself. It only starts once the pedal has moved, so people without a clutch pedal keep their keyboard/gamepad clutch.
 
