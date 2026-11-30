@@ -140,7 +140,7 @@ Nothing to compile, no Python, no Visual Studio. The installer:
 
 **Is it free?** Yes, FS25 RealFFB is free to download and use for personal, non-commercial use.
 
-**Does it work with the GIANTS eShop (or Epic) version, not Steam?** Yes. The installer looks in the usual folders (e.g. `C:\Program Files\Farming Simulator 2025`). If your game is somewhere else, click **Game folder...** in the installer before **Install**. Your mods folder is taken from the game's own setting (including a custom mods folder set in FS25); to use a different one, click **Mods folder...**. From 0.17.2 the app also opens that version of the game directly instead of going through Steam.
+**Does it work with the GIANTS eShop (or Epic) version, not Steam?** Yes. From 0.17.2 the installer asks which version you play (Steam, GIANTS eShop, Epic Games or Microsoft Store) and shows the game folder and the mods folder it found, so you can confirm them or pick others (handy if your game or your mods are on another drive). The app then opens that version of the game directly instead of going through Steam.
 
 **Does it work with the Microsoft Store / Xbox app / Game Pass edition?** From 0.15.2 the installer and the app find that edition too (its profile and mods are in a different folder from Steam's). Open FS25 once before installing. Not yet confirmed by a player on that edition.
 

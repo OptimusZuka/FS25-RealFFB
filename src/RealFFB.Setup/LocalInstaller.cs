@@ -58,34 +58,6 @@ namespace RealFFBSetup
             Button close = new Button(); close.Text = L.T("Close"); close.SetBounds(504, 492, 116, 34);
             close.FlatStyle = FlatStyle.Flat; close.BackColor = Color.FromArgb(45, 45, 45); close.ForeColor = Ui.Fg; close.FlatAppearance.BorderColor = Ui.Accent;
             close.Click += delegate { f.Close(); };
-            // 0.17.2: escolher a pasta do jogo e a pasta dos mods a mao (versao da GIANTS, Epic, discos/pastas proprias)
-            Button gameBtn = new Button(); gameBtn.Text = L.T("Game folder..."); gameBtn.SetBounds(20, 492, 130, 34);
-            Button modsBtn = new Button(); modsBtn.Text = L.T("Mods folder..."); modsBtn.SetBounds(158, 492, 130, 34);
-            foreach (Button b in new Button[] { gameBtn, modsBtn })
-            {
-                b.FlatStyle = FlatStyle.Flat; b.BackColor = Color.FromArgb(45, 45, 45); b.ForeColor = Ui.Fg; b.FlatAppearance.BorderColor = Color.Gray;
-                f.Controls.Add(b);
-            }
-            gameBtn.Click += delegate
-            {
-                using (FolderBrowserDialog d = new FolderBrowserDialog())
-                {
-                    d.Description = L.T("Farming Simulator 25 folder (the one with FarmingSimulator2025.exe)");
-                    if (d.ShowDialog(f) != DialogResult.OK) return;
-                    if (GameLocator.IsValidGameDir(d.SelectedPath)) { customGame = d.SelectedPath; Out(L.T("Game folder:") + " " + customGame); }
-                    else Out(L.T("That folder does not have FarmingSimulator2025.exe."));
-                }
-            };
-            modsBtn.Click += delegate
-            {
-                using (FolderBrowserDialog d = new FolderBrowserDialog())
-                {
-                    d.Description = L.T("Folder where FS25 loads your mods");
-                    if (d.ShowDialog(f) != DialogResult.OK) return;
-                    customMods = d.SelectedPath; Out(L.T("Mods folder:") + " " + customMods);
-                }
-            };
-            go.Click += delegate { gameBtn.Enabled = false; modsBtn.Enabled = false; };
             int result = 2;
             go.Click += delegate
             {
@@ -118,7 +90,6 @@ namespace RealFFBSetup
 
         private static void Out(string s) { logBox.AppendText(s + "\r\n"); Program.Log(s); Application.DoEvents(); }
 
-        private static string customGame, customMods;   // 0.17.2
 
         private static string[] stepNames;
 
@@ -135,6 +106,117 @@ namespace RealFFBSetup
         private static void Busy(int i) { Mark(i, "[..]", Ui.Fg); }
 
         // ------------------------------------------------------------------ etapas
+        // 0.17.2 ---------------------------------------------------------- versao do jogo e pastas
+        internal static readonly string[] Editions = { "steam", "giants", "epic", "store" };
+
+        internal static string GuessEdition(string game)
+        {
+            if (string.IsNullOrEmpty(game)) return "steam";
+            if (game.IndexOf(@"\steamapps\", StringComparison.OrdinalIgnoreCase) >= 0) return "steam";
+            string sd = GameEdition.StoreGameDir();
+            if (sd != null && string.Equals(game.TrimEnd('\\'), sd.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase)) return "store";
+            if (game.IndexOf("Epic Games", StringComparison.OrdinalIgnoreCase) >= 0) return "epic";
+            return "giants";
+        }
+
+        // pasta habitual de cada versao (null se nao existir neste PC)
+        private static string DefaultGameDir(string edition)
+        {
+            string src;
+            string pf = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
+            string pfx = Environment.GetEnvironmentVariable("ProgramFiles(x86)") ?? pf;
+            string[] c;
+            switch (edition)
+            {
+                case "steam": { string f = GameLocator.Find(out src); return f != null && GuessEdition(f) == "steam" ? f : null; }
+                case "store": return GameEdition.StoreGameDir();
+                case "epic": c = new string[] { Path.Combine(pf, @"Epic Games\FarmingSimulator25"), Path.Combine(pf, @"Epic Games\FarmingSimulator2025") }; break;
+                default: c = new string[] { Path.Combine(pf, "Farming Simulator 2025"), Path.Combine(pfx, "Farming Simulator 2025") }; break;
+            }
+            foreach (string d in c) if (GameLocator.IsValidGameDir(d)) return d;
+            return null;
+        }
+
+        private static bool AskGame(Form owner, ref string edition, ref string game, ref string mods)
+        {
+            using (Form d = new Form())
+            {
+                d.Text = "FS25 RealFFB"; d.FormBorderStyle = FormBorderStyle.FixedDialog; d.MaximizeBox = false; d.MinimizeBox = false;
+                d.StartPosition = FormStartPosition.CenterParent; d.ClientSize = new Size(560, 330);
+                d.BackColor = Color.FromArgb(20, 20, 20); d.ForeColor = Ui.Fg; d.Font = new Font("Segoe UI", 9.5f);
+                Label q = new Label(); q.Text = L.T("Which version of Farming Simulator 25 do you play?"); q.SetBounds(20, 14, 520, 22);
+                q.Font = new Font("Segoe UI Semibold", 10.5f); q.ForeColor = Ui.Accent; d.Controls.Add(q);
+                string[] names = { "Steam", L.T("GIANTS eShop (downloaded from GIANTS, or the boxed version)"), "Epic Games", L.T("Microsoft Store / Xbox app / Game Pass") };
+                RadioButton[] rb = new RadioButton[names.Length];
+                for (int i = 0; i < names.Length; i++)
+                {
+                    rb[i] = new RadioButton(); rb[i].Text = names[i]; rb[i].SetBounds(30, 44 + i * 26, 500, 24);
+                    rb[i].Checked = Editions[i] == edition; d.Controls.Add(rb[i]);
+                }
+                Label lg = new Label(); lg.Text = L.T("Game folder (the one with FarmingSimulator2025.exe)"); lg.SetBounds(20, 156, 520, 20); d.Controls.Add(lg);
+                TextBox tg = new TextBox(); tg.SetBounds(20, 178, 420, 24); tg.Text = game ?? ""; d.Controls.Add(tg);
+                Button bg = new Button(); bg.Text = L.T("Browse..."); bg.SetBounds(448, 176, 92, 28); d.Controls.Add(bg);
+                Label lm = new Label(); lm.Text = L.T("Mods folder (where FS25 loads your mods)"); lm.SetBounds(20, 212, 520, 20); d.Controls.Add(lm);
+                TextBox tm = new TextBox(); tm.SetBounds(20, 234, 420, 24); tm.Text = mods ?? ""; d.Controls.Add(tm);
+                Button bm = new Button(); bm.Text = L.T("Browse..."); bm.SetBounds(448, 232, 92, 28); d.Controls.Add(bm);
+                Label err = new Label(); err.SetBounds(20, 266, 520, 20); err.ForeColor = Color.Tomato; d.Controls.Add(err);
+                Button ok = new Button(); ok.Text = L.T("Continue"); ok.SetBounds(336, 290, 100, 30);
+                Button cancel = new Button(); cancel.Text = L.T("Cancel"); cancel.SetBounds(440, 290, 100, 30);
+                foreach (Button b in new Button[] { bg, bm, ok, cancel })
+                {
+                    b.FlatStyle = FlatStyle.Flat; b.BackColor = Color.FromArgb(45, 45, 45); b.ForeColor = Ui.Fg; b.FlatAppearance.BorderColor = Color.Gray;
+                    d.Controls.Add(b);
+                }
+                ok.BackColor = Ui.Accent; ok.ForeColor = Color.Black;
+                for (int i = 0; i < rb.Length; i++)
+                {
+                    int k = i;
+                    rb[i].CheckedChanged += delegate
+                    {
+                        if (!rb[k].Checked) return;
+                        string g = DefaultGameDir(Editions[k]);
+                        if (g != null) tg.Text = g;
+                        if (Editions[k] == "store") { string sp = GameEdition.StoreProfile(); if (sp != null) tm.Text = Program.ModsDir(sp); }
+                        else if (GameEdition.IsStoreProfile(tm.Text)) tm.Text = Program.ModsDir(GameEdition.DocsProfile());
+                        err.Text = "";
+                    };
+                }
+                bg.Click += delegate
+                {
+                    using (FolderBrowserDialog f = new FolderBrowserDialog())
+                    {
+                        f.Description = L.T("Farming Simulator 25 folder (the one with FarmingSimulator2025.exe)");
+                        if (Directory.Exists(tg.Text)) f.SelectedPath = tg.Text;
+                        if (f.ShowDialog(d) == DialogResult.OK) tg.Text = f.SelectedPath;
+                    }
+                };
+                bm.Click += delegate
+                {
+                    using (FolderBrowserDialog f = new FolderBrowserDialog())
+                    {
+                        f.Description = L.T("Folder where FS25 loads your mods");
+                        if (Directory.Exists(tm.Text)) f.SelectedPath = tm.Text;
+                        if (f.ShowDialog(d) == DialogResult.OK) tm.Text = f.SelectedPath;
+                    }
+                };
+                bool accepted = false;
+                ok.Click += delegate
+                {
+                    string g = tg.Text.Trim(), m = tm.Text.Trim();
+                    if (!GameLocator.IsValidGameDir(g)) { err.Text = L.T("That folder does not have FarmingSimulator2025.exe."); return; }
+                    if (m.Length == 0) { err.Text = L.T("Choose the mods folder."); return; }
+                    accepted = true; d.Close();
+                };
+                cancel.Click += delegate { d.Close(); };
+                d.AcceptButton = ok; d.CancelButton = cancel;
+                d.ShowDialog(owner);
+                if (!accepted) return false;
+                for (int i = 0; i < rb.Length; i++) if (rb[i].Checked) edition = Editions[i];
+                game = tg.Text.Trim(); mods = tm.Text.Trim();
+                return true;
+            }
+        }
+
         private static int Run(Form owner)
         {
             // 1. sistema
@@ -151,22 +233,16 @@ namespace RealFFBSetup
             State st = State.Load();
             string src;
             string game = st.Get("GameDir");
-            if (customGame != null) { game = customGame; src = "chosen by you"; }
-            else if (!GameLocator.IsValidGameDir(game)) game = GameLocator.Find(out src); else src = "previous installation";
-            if (game == null)
-            {
-                Out(L.F("FS25 not found automatically ({0}). Choose the folder.", src));
-                using (FolderBrowserDialog d = new FolderBrowserDialog())
-                {
-                    d.Description = L.T("Farming Simulator 25 folder (the one with FarmingSimulator2025.exe)");
-                    if (d.ShowDialog(owner) == DialogResult.OK && GameLocator.IsValidGameDir(d.SelectedPath)) game = d.SelectedPath;
-                }
-            }
-            if (game == null) { Fail(1); Out(L.T("Cannot continue without the FS25 folder.")); return 1; }
+            if (!GameLocator.IsValidGameDir(game)) game = GameLocator.Find(out src); else src = "previous installation";
             string profile = GameLocator.ProfileDir();
-            // 0.17.2: pasta dos mods escolhida a mao > a da instalacao anterior > a do game.xml / perfil
             string prevMods = st.Get("ModsDir");
-            string mods = customMods ?? (!string.IsNullOrEmpty(prevMods) && Directory.Exists(prevMods) ? prevMods : Program.ModsDir(profile));
+            string mods = !string.IsNullOrEmpty(prevMods) && Directory.Exists(prevMods) ? prevMods : Program.ModsDir(profile);
+            string edition = st.Get("Edition");
+            if (string.IsNullOrEmpty(edition)) edition = GuessEdition(game);
+            // 0.17.2: o instalador pergunta que versao do jogo a pessoa tem e deixa confirmar/escolher as pastas
+            // (versao da GIANTS, Epic, Microsoft Store, jogo ou mods noutras pastas). Vem preenchido com o que encontrou.
+            if (!AskGame(owner, ref edition, ref game, ref mods)) { Fail(1); Out(L.T("Installation cancelled.")); return 1; }
+            src = edition;
             Out("FS25: " + game + " (" + src + ")");
             Out("Mods: " + mods);
             Ok(1);
@@ -238,7 +314,7 @@ namespace RealFFBSetup
             if (MessageBox.Show(owner, L.T("Create a desktop shortcut?\n(Opens RealFFB and FS25)"), "FS25 RealFFB Installer", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
                 Shortcut(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "FS25 RealFFB.lnk"), exe, "--jogar", File.Exists(fsIcon) ? fsIcon : exe);
             RegisterUninstall(dest, helper, exe);
-            Program.Opt["game"] = game; Program.Opt["mods"] = mods;
+            Program.Opt["game"] = game; Program.Opt["mods"] = mods; Program.Opt["edition"] = edition;
             Program.Remember(new Result());
             Out(L.F("Installed in {0}", dest));
             Ok(5);

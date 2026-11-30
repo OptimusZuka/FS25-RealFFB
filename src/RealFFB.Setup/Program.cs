@@ -579,6 +579,8 @@ namespace RealFFBSetup
             if (!string.IsNullOrEmpty(lg) && lg != "1") st.SetLang(lg);
             string m = Get("mods");
             if (!string.IsNullOrEmpty(m) && m != "1") st.Set("ModsDir", m);
+            string ed = Get("edition");
+            if (!string.IsNullOrEmpty(ed) && ed != "1") st.Set("Edition", ed);   // 0.17.2
             st.Set("Version", typeof(Program).Assembly.GetName().Version.ToString(3));
             st.Save();
             res.Add("status", "ok");

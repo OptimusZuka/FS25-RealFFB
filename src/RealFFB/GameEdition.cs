@@ -137,28 +137,36 @@ namespace FS25RealFFB
             return aumid;
         }
 
-        // 0.17.2: pasta do jogo escolhida/encontrada pelo instalador (install-state.ini), ou null
-        public static string InstalledGameDir()
+        // 0.17.2: valor guardado pelo instalador em install-state.ini (GameDir, Edition...), ou null
+        public static string InstallState(string key)
         {
             try
             {
                 string f = Path.Combine(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "FS25 RealFFB"), "install-state.ini");
                 if (!File.Exists(f)) return null;
                 foreach (string line in File.ReadAllLines(f))
-                    if (line.StartsWith("GameDir=", StringComparison.OrdinalIgnoreCase))
+                    if (line.StartsWith(key + "=", StringComparison.OrdinalIgnoreCase))
                     {
-                        string d = line.Substring(8).Trim();
-                        return d.Length > 0 && Directory.Exists(d) ? d : null;
+                        string v = line.Substring(key.Length + 1).Trim();
+                        return v.Length > 0 ? v : null;
                     }
             }
             catch { }
             return null;
         }
 
+        public static string InstalledGameDir()
+        {
+            string d = InstallState("GameDir");
+            return d != null && Directory.Exists(d) ? d : null;
+        }
+
         // Abre o FS25 na edicao em uso. Devolve uma frase para o registo.
         public static string Launch()
         {
-            bool store = IsStoreProfile(ProfileDir()) || (StorePackageDir() != null && !Directory.Exists(DocsProfile()));
+            // 0.17.2: a versao indicada no instalador manda; sem ela, deteta como antes
+            string ed = InstallState("Edition");
+            bool store = ed != null ? ed == "store" : IsStoreProfile(ProfileDir()) || (StorePackageDir() != null && !Directory.Exists(DocsProfile()));
             if (store)
             {
                 string id = StoreAumid();
@@ -172,7 +180,8 @@ namespace FS25RealFFB
             // 0.17.2: versao da GIANTS (eShop) / Epic / pasta propria: abre o executavel da pasta escolhida na instalacao
             // (antes abria sempre pela Steam, que nem existe nesses PCs).
             string gd = InstalledGameDir();
-            if (gd != null && gd.IndexOf(@"\steamapps\", StringComparison.OrdinalIgnoreCase) < 0)
+            bool notSteam = ed != null ? ed != "steam" : gd != null && gd.IndexOf(@"\steamapps\", StringComparison.OrdinalIgnoreCase) < 0;
+            if (gd != null && notSteam)
             {
                 string exe = Path.Combine(gd, "FarmingSimulator2025.exe");
                 if (File.Exists(exe))
