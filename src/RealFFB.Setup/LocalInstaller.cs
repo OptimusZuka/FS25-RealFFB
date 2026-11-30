@@ -113,7 +113,7 @@ namespace RealFFBSetup
         {
             if (string.IsNullOrEmpty(game)) return "steam";
             if (game.IndexOf(@"\steamapps\", StringComparison.OrdinalIgnoreCase) >= 0) return "steam";
-            string sd = GameEdition.StoreGameDir();
+            string sd = FS25RealFFB.GameEdition.StoreGameDir();
             if (sd != null && string.Equals(game.TrimEnd('\\'), sd.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase)) return "store";
             if (game.IndexOf("Epic Games", StringComparison.OrdinalIgnoreCase) >= 0) return "epic";
             return "giants";
@@ -129,7 +129,7 @@ namespace RealFFBSetup
             switch (edition)
             {
                 case "steam": { string f = GameLocator.Find(out src); return f != null && GuessEdition(f) == "steam" ? f : null; }
-                case "store": return GameEdition.StoreGameDir();
+                case "store": return FS25RealFFB.GameEdition.StoreGameDir();
                 case "epic": c = new string[] { Path.Combine(pf, @"Epic Games\FarmingSimulator25"), Path.Combine(pf, @"Epic Games\FarmingSimulator2025") }; break;
                 default: c = new string[] { Path.Combine(pf, "Farming Simulator 2025"), Path.Combine(pfx, "Farming Simulator 2025") }; break;
             }
@@ -176,8 +176,8 @@ namespace RealFFBSetup
                         if (!rb[k].Checked) return;
                         string g = DefaultGameDir(Editions[k]);
                         if (g != null) tg.Text = g;
-                        if (Editions[k] == "store") { string sp = GameEdition.StoreProfile(); if (sp != null) tm.Text = Program.ModsDir(sp); }
-                        else if (GameEdition.IsStoreProfile(tm.Text)) tm.Text = Program.ModsDir(GameEdition.DocsProfile());
+                        if (Editions[k] == "store") { string sp = FS25RealFFB.GameEdition.StoreProfile(); if (sp != null) tm.Text = Program.ModsDir(sp); }
+                        else if (FS25RealFFB.GameEdition.IsStoreProfile(tm.Text)) tm.Text = Program.ModsDir(FS25RealFFB.GameEdition.DocsProfile());
                         err.Text = "";
                     };
                 }
