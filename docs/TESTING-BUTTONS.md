@@ -19,6 +19,10 @@ that key when you pressed the wheel button. That breaks in three ways:
 3. **Wrong button numbers.** FS25 numbers the buttons of many wheels differently from Windows. On the G920, X is
    button 3 in Windows but BUTTON_1 in FS25. Some buttons triggered the wrong action or nothing.
 
+**Why this took so long to spot:** on my own setup I don't use the wheel's buttons in the game at all, I use a button
+box that FS25 reads directly. So I never ran into these problems myself, and only saw them through your reports.
+Thanks for reporting them.
+
 ## How it works now (with the option ticked)
 
 The app no longer turns buttons into keys. It tells the mod which wheel buttons are pressed, and the mod hands them
