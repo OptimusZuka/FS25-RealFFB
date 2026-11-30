@@ -236,13 +236,17 @@ local function signature(ib, vid, pid)
 end
 
 -- is the wheel visible to FS25 (setup mode)? then the game reads it itself and the router stays out
+-- A wheel can be several devices for FS25 (the CSL DD is two HID collections, Col01 and Col02, same VID/PID): all of
+-- them are returned, so the buttons are read from whichever collection has them.
 function R.wheelVisible(ib, vid, pid)
     local map = type(ib) == "table" and ib.deviceIdToInternal or nil
     if type(map) ~= "table" then return false, nil end
+    local list = {}
     for id, internal in pairs(map) do
-        if R.deviceMatches(id, vid, pid) then return true, internal end
+        if R.deviceMatches(id, vid, pid) then list[#list + 1] = internal end
     end
-    return false, nil
+    if #list == 0 then return false, nil end
+    return true, list
 end
 
 local function targetAlive(event)
@@ -441,18 +445,32 @@ end
 -- FS25 names of the wheel's buttons pressed right now, while the game itself can see it (setup mode). The app
 -- compares them with the physical buttons to learn the numbering of any wheel. Read-only.
 function R.visiblePressed(ib, vid, pid)
-    local vis, internal = R.wheelVisible(ib, vid, pid)
-    if not vis or internal == nil or type(getInputButton) ~= "function" or Input == nil or type(Input.buttonIdNameToId) ~= "table" then return nil end
-    local out = {}
-    for i = 1, 64 do
-        local name = "BUTTON_" .. i
-        local id = Input.buttonIdNameToId[name]
-        if id ~= nil then
-            local ok, v = pcall(getInputButton, id, internal)
-            if ok and type(v) == "number" and v > 0.5 then out[#out + 1] = name end
+    local vis, internals = R.wheelVisible(ib, vid, pid)
+    if not vis then return nil end
+    local api = type(getInputButton) == "function" and Input ~= nil and type(Input.buttonIdNameToId) == "table"
+    if not S.visLogged then
+        S.visLogged = true
+        log("setup mode: wheel visible to FS25 as %d device(s); getInputButton=%s Input.buttonIdNameToId=%s",
+            #internals, type(getInputButton), type(Input ~= nil and Input.buttonIdNameToId or nil))
+    end
+    if not api then return nil end
+    local out, seen = {}, {}
+    for _, internal in ipairs(internals) do
+        for i = 1, 128 do
+            local name = "BUTTON_" .. i
+            local id = Input.buttonIdNameToId[name]
+            if id ~= nil and not seen[name] then
+                local ok, v = pcall(getInputButton, id, internal)
+                if ok and ((type(v) == "number" and v > 0.5) or v == true) then out[#out + 1] = name; seen[name] = true end
+            end
         end
     end
-    return table.concat(out, ",")
+    local s = table.concat(out, ",")
+    if s ~= S.lastVis then
+        S.lastVis = s
+        if s ~= "" then log("setup mode: FS25 sees %s pressed on the wheel", s) end
+    end
+    return s
 end
 
 -- ------------------------------------------------------------------ game side

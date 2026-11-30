@@ -1121,6 +1121,7 @@ namespace FS25RealFFB
         private readonly ButtonLearner learner = new ButtonLearner();
         private int[] routerRest;
         private long lastLearnSeq = -1;
+        private string lastSeenPair = "";
         private bool routerWasOn;
 
         private static string RouterText(int st)
@@ -1169,6 +1170,12 @@ namespace FS25RealFFB
                     lastLearnSeq = tf.Seq;
                     List<string> seen = new List<string>();
                     if (tf.WheelSeen != "-") foreach (string x in tf.WheelSeen.Split(',')) if (x.Length > 0) seen.Add(x);
+                    string pair = tf.WheelSeen + " / " + string.Join(",", keys.ToArray());
+                    if (pair != lastSeenPair && (tf.WheelSeen != "-" || keys.Count > 0))
+                    {
+                        lastSeenPair = pair;
+                        Log("Input router (setup): FS25 sees " + tf.WheelSeen + ", the app sees " + (keys.Count > 0 ? string.Join(",", keys.ToArray()) : "-"));
+                    }
                     if (learner.Observe(keys, seen))
                     {
                         learner.Save(ButtonLearner.FileFor(routerVid, routerPid));
