@@ -10,6 +10,7 @@
     <iconFilename>icon_RealFFB.dds</iconFilename>
     <multiplayer supported="true"/>
     <extraSourceFiles>
+        <sourceFile filename="RealFFBInputRouter.lua"/>
         <sourceFile filename="RealFFBTelemetry.lua"/>
     </extraSourceFiles>
 </modDesc>

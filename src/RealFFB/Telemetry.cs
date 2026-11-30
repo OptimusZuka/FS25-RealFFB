@@ -16,6 +16,12 @@ namespace FS25RealFFB
     {
         public long Seq;
         public double GameTimeMs;
+        // 0.18 (experimental) Input Router: irt status (>0 bindings routed, 0 none, -1 off, -2 wheel visible to FS25,
+        // -3 game API missing, -4 no data from the app; int.MinValue = mod without the router), irc calls, irx rejected,
+        // wbt = FS25 buttons the game itself sees pressed on the wheel (setup mode only; "-" none)
+        public int RouterStatus = int.MinValue;
+        public long RouterCalls, RouterRejected;
+        public string WheelSeen;
         public bool Active;
         public string Vehicle = "";
         public double SpeedKmh = double.NaN, MassT = double.NaN, Steer = double.NaN, MovingDir = double.NaN;
@@ -182,6 +188,10 @@ namespace FS25RealFFB
                     case "eng": f.EngineOn = v == "1"; f.HasEngine = true; break;
                     case "mst": { double m = Num(v); f.MotorState = double.IsNaN(m) ? -1 : (int)m; } break;
                     case "auto": { double a = Num(v); f.Auto = double.IsNaN(a) ? 0 : (int)a; } break;
+                    case "irt": { double a = Num(v); f.RouterStatus = double.IsNaN(a) ? int.MinValue : (int)a; } break;
+                    case "irc": { double a = Num(v); f.RouterCalls = double.IsNaN(a) ? 0 : (long)a; } break;
+                    case "irx": { double a = Num(v); f.RouterRejected = double.IsNaN(a) ? 0 : (long)a; } break;
+                    case "wbt": f.WheelSeen = v.Trim(); break;
                 }
             }
             if (wheels != null) ParseWheels(f, wheels);

@@ -254,6 +254,16 @@ local function getInputPath()
     return inputPath
 end
 
+-- 0.18: estado dos botoes do volante escondido (router experimental), ao lado do ficheiro de comandos
+local buttonsPath = nil
+local function getButtonsPath()
+    if buttonsPath ~= nil then return buttonsPath end
+    local p = getInputPath()
+    if p == nil then return nil end
+    buttonsPath = string.gsub(p, "FS25_RealFFB_input%.xml$", "FS25_RealFFB_buttons.xml")
+    return buttonsPath
+end
+
 -- Le os comandos que a app escreve (direcao, pedais) com a API XML do jogo.
 local function readInput(nowMs)
     if nowMs >= diag.nextPrint and diag.prints < 12 then
@@ -433,6 +443,10 @@ end
 function RealFFBTelemetry:buildLine()
     st.seq = st.seq + 1
     local parts = { "RFFB", "1", "seq=" .. st.seq, "t=" .. fmt(st.t) }
+    if RealFFBInputRouter ~= nil then
+        local ok, r = pcall(RealFFBInputRouter.telemetry)
+        if ok and type(r) == "string" then table.insert(parts, r) end
+    end
     local vehicle = currentVehicle()
     if vehicle == nil or isPaused() then
         table.insert(parts, "act=0")
@@ -536,6 +550,11 @@ function RealFFBTelemetry:update(dt)
     st.t = st.t + dt
     st.acc = st.acc + dt
     diag.frames = diag.frames + 1
+    -- 0.18 (experimental): wheel buttons through the game's own input objects (RealFFBInputRouter.lua)
+    if RealFFBInputRouter ~= nil then
+        local ok, err = pcall(RealFFBInputRouter.update, st.t, getButtonsPath())
+        if not ok and not st.routerErr then st.routerErr = true; print("[RealFFB] router: " .. tostring(err)) end
+    end
     pcall(function()
         readInput(st.t)
         local v = currentVehicle()
@@ -559,6 +578,7 @@ end
 
 function RealFFBTelemetry:deleteMap()
     self:close()
+    if RealFFBInputRouter ~= nil then pcall(RealFFBInputRouter.reset) end
 end
 
 -- Diagnostico: procura no motor do jogo funcoes de force feedback acessiveis a mods.

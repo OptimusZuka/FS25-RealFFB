@@ -1,0 +1,259 @@
+-- FS25 RealFFB - tests of RealFFBInputRouter.lua outside the game (run by tests/lua/run.py).
+-- The game objects are small stand-ins written for these tests, with the documented behaviour of FS25/FS22
+-- (Binding:updateInput, InputEvent:notifyInput, contexts). They prove the router's own logic, NOT that FS25 matches.
+
+local unpack = unpack or table.unpack
+local fails, passes = 0, 0
+local function ok(name, cond)
+    if cond then passes = passes + 1; print("ok     " .. name) else fails = fails + 1; print("FAIL   " .. name) end
+end
+
+-- ---------------------------------------------------------------- stand-ins
+Binding = { PRESSED_MAGNITUDE_THRESHOLD = 0.1 }
+Binding.__index = Binding
+function Binding.new(deviceId, axisNames, dir)
+    local b = setmetatable({ deviceId = deviceId, axisNames = axisNames, axisDirection = dir or 1, isActive = false,
+        inputValue = 0, isDown = false, isUp = false, isPressed = false, wasUp = true, wasDown = false, hasFrameTriggered = false }, Binding)
+    return b
+end
+function Binding:clone()
+    local c = Binding.new(self.deviceId, { unpack(self.axisNames) }, self.axisDirection)
+    c.isActive = self.isActive
+    return c
+end
+function Binding:updateInput(v, active)
+    local p
+    if self.axisDirection >= 0 then self.inputValue = math.max(v, 0); p = v >= 0.1 else self.inputValue = math.min(v, 0); p = v <= -0.1 end
+    self.isShadowed = false; self.hasFrameTriggered = false
+    local d = p and not self.isPressed and self.wasUp
+    local u = not p and self.isPressed
+    self.isDown = d; self.isUp = u; self.isPressed = p
+    self.wasDown = (self.wasDown or d) and not u; self.wasUp = (self.wasUp or u) and not d
+end
+function Binding:setFrameTriggered(v) self.hasFrameTriggered = v end
+
+InputEvent = {}
+InputEvent.__index = InputEvent
+function InputEvent.new(actionName, target, cb, up, down, always, active)
+    return setmetatable({ actionName = actionName, targetObject = target, callback = cb, triggerUp = up, triggerDown = down,
+        triggerAlways = always, isActive = active, hasFrameTriggered = false, orderValue = 1 }, InputEvent)
+end
+function InputEvent:notifyInput(b)
+    local up = self.triggerUp and b.isUp
+    local down = self.triggerDown and b.isDown and not self.triggerAlways
+    local pressed = self.triggerDown and self.triggerAlways and b.isPressed
+    local cont = not self.triggerDown and self.triggerAlways
+    if not self.hasFrameTriggered and (up or down or pressed or cont) then
+        self.hasFrameTriggered = true
+        b:setFrameTriggered(not cont)
+        self.callback(self.targetObject, self.actionName, b.inputValue, nil, false, false, 0, b)
+    end
+end
+
+local WHEEL = "0_044F-B696-0000-0000-0000-504944564944"
+local STICK = "0_044F-0417-0000-0000-0000-504944564944"
+
+local function newGame()
+    local A = {}
+    local function action(name) A[name] = { name = name, bindings = {} }; return A[name] end
+    local ib = { contexts = {}, actions = {}, currentContextName = "VEHICLE" }
+    for _, n in ipairs({ "ENTER", "JUMP", "TOGGLE_LIGHTS", "HORN", "AXIS_ACCELERATE_VEHICLE", "AXIS_MOVE_SIDE_VEHICLE", "ATTACH", "SWITCH_VEHICLE", "LOWER" }) do
+        ib.actions[#ib.actions + 1] = action(n)
+    end
+    local function bind(a, dev, names) local b = Binding.new(dev, names); table.insert(A[a].bindings, b); return b end
+    bind("ENTER", WHEEL, { "BUTTON_1" })
+    bind("JUMP", WHEEL, { "BUTTON_1" })
+    bind("TOGGLE_LIGHTS", WHEEL, { "BUTTON_5" })
+    bind("HORN", WHEEL, { "BUTTON_6" })
+    bind("AXIS_ACCELERATE_VEHICLE", WHEEL, { "HALF_AXIS_2" })
+    bind("AXIS_MOVE_SIDE_VEHICLE", WHEEL, { "AXIS_1+" })
+    bind("ATTACH", WHEEL, { "BUTTON_7", "BUTTON_5" })
+    bind("SWITCH_VEHICLE", STICK, { "BUTTON_18" })
+    bind("LOWER", WHEEL, { "HALF_AXIS_3" })
+    ib.contexts.VEHICLE = { actionEvents = {} }
+    ib.contexts.PLAYER = { actionEvents = {} }
+    ib.actionEvents = ib.contexts.VEHICLE.actionEvents
+    local log = {}
+    local function ev(ctx, a, up, down, always, active, cb)
+        local list = ib.contexts[ctx].actionEvents[A[a]] or {}
+        ib.contexts[ctx].actionEvents[A[a]] = list
+        local e = InputEvent.new(a, {}, cb or function(_, name, v) log[#log + 1] = ctx .. ":" .. name end, up, down, always, active)
+        list[#list + 1] = e
+        return e
+    end
+    local function setContext(n) ib.currentContextName = n; ib.actionEvents = ib.contexts[n].actionEvents end
+    return ib, A, log, ev, setContext
+end
+
+local function count(log, s) local n = 0; for _, x in ipairs(log) do if x == s then n = n + 1 end end; return n end
+
+local R = RealFFBInputRouter
+local t = 0
+local q = 0
+local function frame(ib, pressed, trans)
+    q = q + 1; t = t + 16
+    R.ingest({ q = q, e = 1, v = "044F", p = "B696", n = pressed or "", t = trans or "", d = 0 }, t)
+    local saved = g_inputBinding; g_inputBinding = ib
+    R.update(t, nil)
+    g_inputBinding = saved
+    -- the game resets hasFrameTriggered of every active event at the end of each frame (InputBinding:updateInput)
+    for _, c in pairs(ib.contexts) do
+        for _, list in pairs(c.actionEvents) do for _, e in ipairs(list) do e.hasFrameTriggered = false end end
+    end
+end
+local function start(ib)
+    R.reset(); R.S.nextRebuild = 0; R.S.inspected = true
+    frame(ib, "")   -- first contact
+end
+
+-- 1. which bindings are routed
+do
+    local ib, A = newGame()
+    start(ib)
+    local names = {}
+    for _, vb in ipairs(R.S.vbs) do names[vb.actionName] = true end
+    ok("router: wheel button bindings are found (ENTER, JUMP, LIGHTS, HORN, ATTACH, LOWER)", names.ENTER and names.JUMP and names.TOGGLE_LIGHTS and names.HORN and names.ATTACH and names.LOWER)
+    ok("router: driving controls stay on the bridge (accelerator, steering)", not names.AXIS_ACCELERATE_VEHICLE and not names.AXIS_MOVE_SIDE_VEHICLE)
+    ok("router: other controllers are never routed (FarmStick)", not names.SWITCH_VEHICLE)
+    ok("router: status = number of routed bindings", R.status == 6)
+    ok("router: the game's own bindings are not changed", A.ENTER.bindings[1].isActive == false and #A.ENTER.bindings == 1)
+end
+
+-- 2. press, hold, release
+do
+    local ib, A, log, ev = newGame()
+    ev("VEHICLE", "TOGGLE_LIGHTS", false, true, false, true)
+    ev("VEHICLE", "HORN", false, true, true, true)          -- held action (called every frame while pressed)
+    ev("VEHICLE", "HORN", true, false, false, true, function() log[#log + 1] = "HORN_UP" end)
+    start(ib)
+    frame(ib, "BUTTON_5"); frame(ib, "BUTTON_5"); frame(ib, "")
+    ok("router: a press fires a down event exactly once", count(log, "VEHICLE:TOGGLE_LIGHTS") == 1)
+    frame(ib, "BUTTON_6"); frame(ib, "BUTTON_6"); frame(ib, "BUTTON_6"); frame(ib, "")
+    ok("router: holding fires a held event every frame", count(log, "VEHICLE:HORN") == 3)
+    ok("router: releasing fires the up event", count(log, "HORN_UP") == 1)
+end
+
+-- 3. exit the vehicle with BUTTON_1, keep it pressed: no jump
+do
+    local ib, A, log, ev, setContext = newGame()
+    ev("VEHICLE", "ENTER", false, true, false, true, function() log[#log + 1] = "VEHICLE:ENTER"; setContext("PLAYER") end)
+    ev("PLAYER", "JUMP", false, true, false, true)
+    ev("PLAYER", "JUMP", false, true, true, true, function() log[#log + 1] = "JUMP_HELD" end)
+    start(ib)
+    frame(ib, "BUTTON_1"); frame(ib, "BUTTON_1"); frame(ib, "BUTTON_1"); frame(ib, "")
+    ok("router: exit vehicle runs once", count(log, "VEHICLE:ENTER") == 1)
+    ok("router: the same button held after the context change does not jump", count(log, "PLAYER:JUMP") == 0 and count(log, "JUMP_HELD") == 0)
+    frame(ib, "BUTTON_1"); frame(ib, "")
+    ok("router: a new press in the new context does jump", count(log, "PLAYER:JUMP") == 1)
+end
+
+-- 4. inactive events are never run (and never activated)
+do
+    local ib, A, log, ev = newGame()
+    local e = ev("VEHICLE", "TOGGLE_LIGHTS", false, true, false, false)
+    start(ib)
+    frame(ib, "BUTTON_5"); frame(ib, "")
+    ok("router: an inactive event is not run", count(log, "VEHICLE:TOGGLE_LIGHTS") == 0 and e.isActive == false)
+end
+
+-- 5. an event removed by an earlier callback in the same frame is not run
+do
+    local ib, A, log, ev = newGame()
+    local second
+    ev("VEHICLE", "TOGGLE_LIGHTS", false, true, false, true, function()
+        log[#log + 1] = "first"
+        local list = ib.actionEvents[A.TOGGLE_LIGHTS]
+        for i = #list, 1, -1 do if list[i] == second then table.remove(list, i) end end
+    end)
+    second = ev("VEHICLE", "TOGGLE_LIGHTS", false, true, false, true, function() log[#log + 1] = "second" end)
+    start(ib)
+    frame(ib, "BUTTON_5"); frame(ib, "")
+    ok("router: an event removed during the frame is not run", count(log, "first") == 1 and count(log, "second") == 0)
+end
+
+-- 6. quick tap between two reads, duplicates and out-of-order transitions
+do
+    local ib, A, log, ev = newGame()
+    ev("VEHICLE", "TOGGLE_LIGHTS", false, true, false, true)
+    start(ib)
+    frame(ib, "", "1+BUTTON_5,2-BUTTON_5")             -- pressed and released before the mod read the file
+    frame(ib, "", "1+BUTTON_5,2-BUTTON_5")             -- same message again
+    frame(ib, "", "")
+    ok("router: a quick tap is not lost", count(log, "VEHICLE:TOGGLE_LIGHTS") == 1)
+    frame(ib, "", "1+BUTTON_5,2-BUTTON_5")             -- old transitions arriving late
+    frame(ib, "")
+    ok("router: duplicated or old transitions are ignored", count(log, "VEHICLE:TOGGLE_LIGHTS") == 1)
+end
+
+-- 7. lost connection: held buttons are released; reconnect does not replay history
+do
+    local ib, A, log, ev = newGame()
+    ev("VEHICLE", "HORN", true, false, false, true, function() log[#log + 1] = "HORN_UP" end)
+    ev("VEHICLE", "TOGGLE_LIGHTS", false, true, false, true)
+    start(ib)
+    frame(ib, "BUTTON_6", "5+BUTTON_6"); frame(ib, "BUTTON_6")
+    t = t + 1000                                         -- the app stops writing
+    local saved = g_inputBinding; g_inputBinding = ib; R.update(t, nil); g_inputBinding = saved
+    ok("router: lost connection releases a held button", count(log, "HORN_UP") == 1 and R.status == -4)
+    frame(ib, "", "5+BUTTON_6,6-BUTTON_6,7+BUTTON_5")    -- back: these are history
+    frame(ib, "")
+    ok("router: after reconnecting, old presses are not replayed", count(log, "VEHICLE:TOGGLE_LIGHTS") == 0)
+end
+
+-- 8. combination shadows the single button; diagonals of the D-pad are two buttons
+do
+    local ib, A, log, ev = newGame()
+    ev("VEHICLE", "ATTACH", false, true, false, true)
+    ev("VEHICLE", "TOGGLE_LIGHTS", false, true, false, true)
+    start(ib)
+    frame(ib, "BUTTON_7"); frame(ib, "BUTTON_7 BUTTON_5"); frame(ib, "")
+    ok("router: a combination runs its action", count(log, "VEHICLE:ATTACH") == 1)
+    ok("router: the single button inside the combination does not also run", count(log, "VEHICLE:TOGGLE_LIGHTS") == 0)
+end
+
+-- 9. wheel visible to FS25 (setup mode): the game reads it, the router does nothing
+do
+    local ib, A, log, ev = newGame()
+    ev("VEHICLE", "TOGGLE_LIGHTS", false, true, false, true)
+    ib.deviceIdToInternal = { [WHEEL] = 3 }
+    start(ib)
+    frame(ib, "BUTTON_5"); frame(ib, "")
+    ok("router: wheel visible to the game -> nothing is routed (no double action)", count(log, "VEHICLE:TOGGLE_LIGHTS") == 0 and R.status == -2)
+end
+
+-- 10. off by default / app says off
+do
+    local ib, A, log, ev = newGame()
+    ev("VEHICLE", "TOGGLE_LIGHTS", false, true, false, true)
+    R.reset()
+    q = q + 1; t = t + 16
+    R.ingest({ q = q, e = 0, v = "044F", p = "B696", n = "BUTTON_5", t = "" }, t)
+    local saved = g_inputBinding; g_inputBinding = ib; R.update(t, nil); g_inputBinding = saved
+    ok("router: disabled -> nothing runs", count(log, "VEHICLE:TOGGLE_LIGHTS") == 0 and R.status == -1)
+end
+
+-- 11. no game structures -> router off, app keeps the keyboard
+do
+    R.reset()
+    q = q + 1; t = t + 16
+    R.ingest({ q = q, e = 1, v = "044F", p = "B696", n = "", t = "" }, t)
+    local saved = g_inputBinding; g_inputBinding = {}; R.update(t, nil); g_inputBinding = saved
+    ok("router: missing game structures -> status -3 (app keeps SendInput)", R.status == -3)
+end
+
+-- 12. without Binding:clone the router uses its own copy with the same rules
+do
+    local ib, A, log, ev = newGame()
+    local clone = Binding.clone; Binding.clone = nil
+    ev("VEHICLE", "TOGGLE_LIGHTS", false, true, false, true)
+    start(ib)
+    frame(ib, "BUTTON_5"); frame(ib, "BUTTON_5"); frame(ib, "")
+    Binding.clone = clone
+    ok("router: works without Binding:clone", count(log, "VEHICLE:TOGGLE_LIGHTS") == 1 and R.S.vbs[1].how == "fake")
+end
+
+ok("helpers: device id with any prefix", R.deviceMatches("1_044f-b696-x", "044F", "B696") and not R.deviceMatches(STICK, "044F", "B696"))
+ok("helpers: button inputs only", R.isButtonInput({ "BUTTON_7", "BUTTON_1" }) and R.isButtonInput({ "HALF_AXIS_3" }) and not R.isButtonInput({ "AXIS_1+" }))
+
+print(string.format("%d lua tests, %d failures", passes + fails, fails))
+return fails

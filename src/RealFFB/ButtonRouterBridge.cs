@@ -1,0 +1,268 @@
+// FS25 RealFFB - Copyright (c) 2026 OptimusZuka. All rights reserved. See LICENSE.
+// FS25 RealFFB 0.18 (EXPERIMENTAL, off by default) - wheel buttons for the mod's Input Router.
+//
+// With the router on, the app no longer decides which keyboard key a wheel button means. It tells the mod which
+// FS25 inputs of the hidden wheel are pressed ("BUTTON_3", "HALF_AXIS_2"...), and the mod feeds them to the game's own
+// bindings and action events (mod/FS25_RealFFBTelemetry/RealFFBInputRouter.lua). Nothing changes in inputBinding.xml.
+//
+//  ButtonNames   physical buttons / D-pad / pedals -> FS25 names (learned map, FS25's device file, or real numbering)
+//  ButtonLearner learns that numbering by itself while the wheel is visible to FS25 (setup mode): the mod reports the
+//                FS25 names it sees pressed, the app knows the physical button; one button at a time -> one pair
+//  ButtonBridge  writes the state to modSettings\FS25_RealFFB_buttons.xml (same channel as steering/pedals), with a
+//                sequence number and the last transitions, so quick taps between two reads are not lost
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Text;
+using System.Threading;
+
+namespace FS25RealFFB
+{
+    // Physical key of a wheel input: "B2" = button index 2 (0-based, as DirectInput), "P1" = D-pad right
+    // (0 up, 1 right, 2 down, 3 left), "A3" = axis 3 pushed away from rest (pedal/paddle used as a button).
+    internal static class ButtonNames
+    {
+        public const int AxisDeflection = 5000;   // same threshold as the keyboard path (ButtonMapper)
+
+        public static List<string> PhysicalKeys(bool[] buttons, bool[] pov, int[] axes, int[] axesRest)
+        {
+            List<string> k = new List<string>();
+            if (buttons != null) for (int i = 0; i < buttons.Length && i < 124; i++) if (buttons[i]) k.Add("B" + i);
+            if (pov != null) for (int d = 0; d < 4 && d < pov.Length; d++) if (pov[d]) k.Add("P" + d);
+            if (axes != null && axesRest != null)
+                for (int a = 1; a < axes.Length && a < axesRest.Length && a < 8; a++)   // axis 0 = steering, never a button
+                    if (Math.Abs(axes[a] - axesRest[a]) > AxisDeflection) k.Add("A" + a);
+            return k;
+        }
+
+        // Puro (testado). FS25 names for the physical keys pressed. Priority: what was learned from the game itself,
+        // then FS25's own device file for this wheel, then the real numbering (FS25 does that for wheels without a file).
+        public static SortedSet<string> Names(List<string> keys, Fs25DeviceMap map, Dictionary<string, string> learned)
+        {
+            SortedSet<string> res = new SortedSet<string>(StringComparer.Ordinal);
+            Dictionary<string, string> fromMap = MapNames(map);
+            foreach (string k in keys)
+            {
+                string n;
+                if (learned != null && learned.TryGetValue(k, out n)) { res.Add(n); continue; }
+                if (fromMap.TryGetValue(k, out n)) { res.Add(n); continue; }
+                n = Default(k, map);
+                if (n != null) res.Add(n);
+            }
+            return res;
+        }
+
+        // physical key -> FS25 name from FS25's device file (logical 0 = BUTTON_1)
+        internal static Dictionary<string, string> MapNames(Fs25DeviceMap map)
+        {
+            Dictionary<string, string> d = new Dictionary<string, string>();
+            if (map == null) return d;
+            foreach (KeyValuePair<int, int> kv in map.ButtonPhysical) { string k = "B" + kv.Value; if (!d.ContainsKey(k)) d[k] = "BUTTON_" + (kv.Key + 1); }
+            foreach (KeyValuePair<int, int> kv in map.ButtonPov) { string k = "P" + kv.Value; if (!d.ContainsKey(k)) d[k] = "BUTTON_" + (kv.Key + 1); }
+            foreach (KeyValuePair<int, int> kv in map.AxisPhysical) { string k = "A" + kv.Value; if (!d.ContainsKey(k)) d[k] = "HALF_AXIS_" + (kv.Key + 1); }
+            return d;
+        }
+
+        // Not in the learned map nor in the device file. Real numbering, unless the device file already uses that
+        // number for another physical button (then it would press the wrong action: nothing is sent, the learner or
+        // the diagnostic resolves it). The D-pad has no known name without a file or a learned pair.
+        internal static string Default(string key, Fs25DeviceMap map)
+        {
+            int i;
+            if (key.Length < 2 || !int.TryParse(key.Substring(1), out i)) return null;
+            if (key[0] == 'B')
+            {
+                if (map != null && (map.ButtonPhysical.ContainsKey(i) || map.ButtonPov.ContainsKey(i))) return null;
+                return "BUTTON_" + (i + 1);
+            }
+            if (key[0] == 'A')
+            {
+                if (map != null && map.AxisPhysical.ContainsKey(i)) return null;
+                return "HALF_AXIS_" + (i + 1);
+            }
+            return null;
+        }
+    }
+
+    // Learns physical key -> FS25 name while FS25 itself reads the wheel (setup mode). Only when exactly one physical
+    // button and exactly one FS25 button are pressed, and the pair is seen twice in a row: no guessing.
+    internal sealed class ButtonLearner
+    {
+        public readonly Dictionary<string, string> Learned = new Dictionary<string, string>();
+        private string candKey, candName;
+        private int candCount;
+        public string LastKey, LastName;
+
+        // Puro (testado). true = a new pair was learned (or changed).
+        public bool Observe(List<string> keys, IList<string> fs25Names)
+        {
+            List<string> btn = new List<string>();
+            foreach (string k in keys) if (k[0] == 'B' || k[0] == 'P') btn.Add(k);
+            if (btn.Count != 1 || fs25Names == null || fs25Names.Count != 1) { candKey = null; candCount = 0; return false; }
+            string key = btn[0], name = fs25Names[0];
+            if (key == candKey && name == candName) candCount++;
+            else { candKey = key; candName = name; candCount = 1; }
+            if (candCount < 2) return false;
+            string old;
+            if (Learned.TryGetValue(key, out old) && old == name) return false;
+            // one FS25 name belongs to one physical key: a stale pair for the same name is dropped
+            List<string> stale = new List<string>();
+            foreach (KeyValuePair<string, string> kv in Learned) if (kv.Value == name && kv.Key != key) stale.Add(kv.Key);
+            foreach (string s in stale) Learned.Remove(s);
+            Learned[key] = name;
+            LastKey = key; LastName = name;
+            return true;
+        }
+
+        public static string FileFor(int vid, int pid)
+        {
+            return AppInfo.DataFile(string.Format("RealFFB_buttonmap_{0:X4}_{1:X4}.txt", vid, pid));
+        }
+
+        public void Load(string file)
+        {
+            Learned.Clear();
+            try
+            {
+                if (!File.Exists(file)) return;
+                foreach (string l in File.ReadAllLines(file))
+                {
+                    int e = l.IndexOf('=');
+                    if (e > 1) Learned[l.Substring(0, e).Trim()] = l.Substring(e + 1).Trim();
+                }
+            }
+            catch { }
+        }
+
+        public void Save(string file)
+        {
+            StringBuilder sb = new StringBuilder();
+            foreach (KeyValuePair<string, string> kv in Learned) sb.AppendLine(kv.Key + "=" + kv.Value);
+            try { File.WriteAllText(file, sb.ToString()); } catch { }
+        }
+    }
+
+    internal sealed class ButtonBridge
+    {
+        private readonly Action<string> log;
+        private readonly string path;
+        private readonly object gate = new object();
+        private readonly AutoResetEvent wake = new AutoResetEvent(false);
+        private Thread worker;
+        private volatile bool running;
+        private const int MinGapMs = 10, HeartbeatMs = 200, Size = 1024, KeepTransitions = 16;
+
+        private bool enabled; private string vid = "", pid = "";
+        private SortedSet<string> names = new SortedSet<string>(StringComparer.Ordinal);
+        private readonly List<string> transitions = new List<string>();
+        private long tseq, seq;
+        private int diag, inspect;
+        private bool dirty = true;
+        private int lastWriteMs, errors;
+
+        public ButtonBridge(Action<string> log)
+        {
+            this.log = log;
+            string dir = Path.Combine(GameEdition.ProfileDir(), "modSettings");
+            try { Directory.CreateDirectory(dir); } catch { }
+            path = Path.Combine(dir, "FS25_RealFFB_buttons.xml");
+        }
+
+        public long TransitionSeq { get { lock (gate) return tseq; } }
+
+        public void Start()
+        {
+            if (worker != null) return;
+            running = true;
+            worker = new Thread(Loop);
+            worker.IsBackground = true; worker.Name = "RealFFB buttons"; worker.Start();
+        }
+
+        public void Stop()
+        {
+            Publish(false, -1, -1, new SortedSet<string>());
+            running = false; wake.Set();
+            if (worker != null) { try { worker.Join(500); } catch { } worker = null; }
+            WriteNow();
+        }
+
+        public void RequestInspect() { lock (gate) { inspect++; dirty = true; } wake.Set(); }
+        public void SetDiag(int level) { lock (gate) { if (diag != level) { diag = level; dirty = true; } } }
+
+        // Called from the app's cycle; never waits for the disk.
+        public void Publish(bool on, int wheelVid, int wheelPid, SortedSet<string> pressed)
+        {
+            lock (gate)
+            {
+                string v = wheelVid >= 0 ? wheelVid.ToString("X4") : "", p = wheelPid >= 0 ? wheelPid.ToString("X4") : "";
+                if (on != enabled || v != vid || p != pid) { enabled = on; vid = v; pid = p; dirty = true; }
+                SortedSet<string> now = on ? pressed : new SortedSet<string>(StringComparer.Ordinal);
+                foreach (string n in names) if (!now.Contains(n)) Add("-" + n);
+                foreach (string n in now) if (!names.Contains(n)) Add("+" + n);
+                names = new SortedSet<string>(now, StringComparer.Ordinal);
+            }
+            if (dirty) wake.Set();
+        }
+
+        private void Add(string signedName)
+        {
+            tseq++;
+            transitions.Add(tseq.ToString(CultureInfo.InvariantCulture) + signedName.Substring(0, 1) + signedName.Substring(1));
+            while (transitions.Count > KeepTransitions) transitions.RemoveAt(0);
+            dirty = true;
+        }
+
+        // Puro (testado): the XML line. Fixed size, rewritten in place (like the steering file).
+        internal static string Format(long seq, bool on, string vid, string pid, IEnumerable<string> pressed, IList<string> trans, int diag, int inspect)
+        {
+            StringBuilder n = new StringBuilder(), t = new StringBuilder();
+            foreach (string s in pressed) { if (n.Length > 0) n.Append(' '); n.Append(s); }
+            for (int i = 0; i < trans.Count; i++) { if (i > 0) t.Append(','); t.Append(trans[i]); }
+            string x = string.Format(CultureInfo.InvariantCulture, "<b q=\"{0:000000}\" e=\"{1}\" v=\"{2}\" p=\"{3}\" n=\"{4}\" t=\"{5}\" d=\"{6}\" i=\"{7}\"/>",
+                seq % 1000000, on ? 1 : 0, vid, pid, n, t, diag, inspect);
+            return x.Length < Size ? x.PadRight(Size) : x;
+        }
+
+        private void Loop()
+        {
+            while (running)
+            {
+                wake.WaitOne(HeartbeatMs);
+                if (!running) break;
+                int since = Environment.TickCount - lastWriteMs;
+                bool d; lock (gate) d = dirty;
+                if (!d && since < HeartbeatMs) continue;
+                if (since < MinGapMs) Thread.Sleep(MinGapMs - since);
+                WriteNow();
+            }
+        }
+
+        private void WriteNow()
+        {
+            string xml;
+            lock (gate)
+            {
+                seq++;
+                xml = Format(seq, enabled, vid, pid, names, transitions, diag, inspect);
+                dirty = false;
+            }
+            lastWriteMs = Environment.TickCount;
+            byte[] data = Encoding.ASCII.GetBytes(xml);
+            try
+            {
+                using (FileStream fs = new FileStream(path, FileMode.OpenOrCreate, FileAccess.Write, FileShare.ReadWrite | FileShare.Delete))
+                {
+                    fs.Write(data, 0, data.Length);
+                    if (fs.Length != data.Length) fs.SetLength(data.Length);
+                }
+            }
+            catch (Exception ex)
+            {
+                lock (gate) dirty = true;   // tried again on the next cycle
+                errors++;
+                if (errors == 1 || errors % 5000 == 0) log("Input router: write failed (" + ex.Message + ") - fine if occasional.");
+            }
+        }
+    }
+}

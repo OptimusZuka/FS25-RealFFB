@@ -1,0 +1,474 @@
+-- FS25 RealFFB - Copyright (c) 2026 OptimusZuka. All rights reserved. See LICENSE.
+-- FS25 RealFFB 0.18 (EXPERIMENTAL, off by default) - Input Router.
+--
+-- The wheel is hidden from FS25 by HidHide (otherwise the game takes over the force feedback), so the game cannot
+-- read its buttons. Until 0.17 the app turned each button into the keyboard key of its action (SendInput). That
+-- breaks when one button has different actions in different situations (exit vehicle in the cab, jump on foot):
+-- both keys were pressed. This router instead feeds the wheel's buttons into the game's OWN input objects:
+--
+--   * the bindings are the player's own: the Binding objects FS25 loaded from inputBinding.xml for the hidden wheel
+--     (g_inputBinding.actions[*].bindings with that wheel's deviceId). Nothing is written to inputBinding.xml.
+--   * each frame a private copy of each such binding gets the button state through Binding:updateInput (the game's
+--     own down/up/pressed logic);
+--   * the copy is handed to the action events of the CURRENT input context only (g_inputBinding.actionEvents), through
+--     InputEvent:notifyInput - the same call the game uses, so triggerUp/triggerDown/triggerAlways, hasFrameTriggered
+--     and the callback arguments are the game's. An inactive event is never activated or called.
+--   * a press that started in one context never fires anything in another one (exit vehicle -> no jump).
+--
+-- Evidence (see docs/INPUT-ROUTER.md): the field and method names come from the FS22 script sources (published by the
+-- community from GIANTS' own documentation) and from FS25 mods that read the same fields. FS25's input code is packed
+-- and cannot be read, so EVERY access is guarded and the router switches itself off (status < 0) when a piece is
+-- missing; the app then keeps using the keyboard path. Nothing here is validated inside FS25 yet.
+
+RealFFBInputRouter = RealFFBInputRouter or {}
+local R = RealFFBInputRouter
+local unpack = unpack or table.unpack
+
+-- Driving controls go through the existing bridge (setSteeringInput etc.): never twice.
+R.EXCLUDED = {
+    AXIS_ACCELERATE_VEHICLE = true, AXIS_BRAKE_VEHICLE = true, AXIS_MOVE_SIDE_VEHICLE = true, AXIS_CLUTCH_VEHICLE = true,
+}
+R.STALE_MS = 500          -- app silent for longer -> everything released
+R.REBUILD_MS = 2000       -- bindings re-read (player changed controls, mods loaded)
+R.MAX_LOG = 300           -- diagnostic lines per session
+
+-- status for the app (telemetry field irt): >0 number of wheel bindings routed, 0 none found,
+-- -1 off, -2 wheel visible to FS25 (the game reads it itself), -3 game API missing, -4 no data from the app
+R.status = -1
+
+local S = {
+    enabled = false, vid = nil, pid = nil, diag = 0, inspectSeq = -1,
+    seq = -1, lastChange = -100000, tseq = -1, final = {}, queue = {}, eff = {},
+    vbs = {}, sig = nil, nextRebuild = 0, logs = 0, ctx = nil,
+    calls = 0, rejected = 0, aborted = 0, captures = 0,
+}
+R.S = S
+
+local function log(fmt, ...)
+    if S.logs >= R.MAX_LOG then return end
+    S.logs = S.logs + 1
+    local ok, s = pcall(string.format, fmt, ...)
+    print("[RealFFB] router: " .. (ok and s or tostring(fmt)))
+end
+R.log = log
+
+-- ------------------------------------------------------------------ pure helpers (tested outside the game)
+
+-- "BUTTON_3 HALF_AXIS_2" -> set
+function R.parseNames(s)
+    local set = {}
+    if type(s) ~= "string" then return set end
+    for n in string.gmatch(s, "[%w_]+") do set[n] = true end
+    return set
+end
+
+-- "12+BUTTON_3,13-BUTTON_3" -> { {seq=12,name="BUTTON_3",down=true}, ... } in order
+function R.parseTransitions(s)
+    local list = {}
+    if type(s) ~= "string" then return list end
+    for q, sign, n in string.gmatch(s, "(%d+)([%+%-])([%w_]+)") do
+        list[#list + 1] = { seq = tonumber(q), name = n, down = sign == "+" }
+    end
+    return list
+end
+
+-- "BUTTON_3+" -> "BUTTON_3"
+function R.baseName(n)
+    if type(n) ~= "string" then return nil end
+    local last = string.sub(n, -1)
+    if last == "+" or last == "-" then return string.sub(n, 1, -2) end
+    return n
+end
+
+-- only buttons and half axes (pedals/paddles used as buttons); full axes are analog (steering...) and stay out
+function R.isButtonInput(names)
+    if type(names) ~= "table" or #names == 0 then return false end
+    for _, n in ipairs(names) do
+        local b = R.baseName(n)
+        if b == nil or not (string.find(b, "^BUTTON_%d+$") or string.find(b, "^HALF_AXIS_%d+$")) then return false end
+    end
+    return true
+end
+
+-- FS25 device id "0_044F-B696-..." (any leading number) belongs to VID/PID?
+function R.deviceMatches(deviceId, vid, pid)
+    if type(deviceId) ~= "string" or type(vid) ~= "string" or type(pid) ~= "string" then return false end
+    local v, p = string.match(string.upper(deviceId), "^%d+_(%x%x%x%x)%-(%x%x%x%x)")
+    return v == string.upper(vid) and p == string.upper(pid)
+end
+
+-- New data from the app. f = { q, e, v, p, n, t, d, i } (strings/numbers as read from the XML).
+function R.ingest(f, nowMs)
+    if f == nil or f.q == nil then return end
+    if f.q ~= S.seq then S.seq = f.q; S.lastChange = nowMs end
+    S.enabled = f.e == 1
+    S.vid, S.pid = f.v, f.p
+    S.diag = f.d or 0
+    if f.i ~= nil and f.i ~= S.inspectSeq then
+        local first = S.inspectSeq == -1
+        S.inspectSeq = f.i
+        if not first then S.wantInspect = true end
+    end
+    S.final = R.parseNames(f.n)
+    local tr = R.parseTransitions(f.t)
+    if S.tseq == -1 then
+        -- first contact (or after a reconnect): old transitions are history, never replayed
+        for _, x in ipairs(tr) do if x.seq > S.tseq then S.tseq = x.seq end end
+        if S.tseq == -1 then S.tseq = 0 end
+        return
+    end
+    for _, x in ipairs(tr) do
+        if x.seq > S.tseq then            -- duplicates and stale ones are ignored
+            S.queue[#S.queue + 1] = x
+            S.tseq = x.seq
+        end
+    end
+end
+
+function R.isFresh(nowMs) return (nowMs - S.lastChange) <= R.STALE_MS end
+
+-- Button set for THIS frame: queued transitions first (a quick tap between two reads still gives one down and one
+-- up frame), at most one transition per button per frame; with the queue empty, the app's full state wins.
+function R.frameInputs(nowMs)
+    if not S.enabled or not R.isFresh(nowMs) then
+        S.queue = {}
+        S.eff = {}
+        if S.enabled and S.seq ~= -1 then S.tseq = -1 end     -- lost: on reconnect, start clean
+        return S.eff
+    end
+    if #S.queue > 0 then
+        local used, rest = {}, {}
+        for _, x in ipairs(S.queue) do
+            if used[x.name] then rest[#rest + 1] = x
+            else
+                used[x.name] = true
+                if x.down then S.eff[x.name] = true else S.eff[x.name] = nil end
+            end
+        end
+        S.queue = rest
+    else
+        S.eff = {}
+        for n in pairs(S.final) do S.eff[n] = true end
+    end
+    return S.eff
+end
+
+-- ------------------------------------------------------------------ virtual bindings
+
+-- Minimal binding with the same input logic as the game's Binding:updateInput (used only if Binding:clone is missing).
+local Fake = {}
+Fake.__index = Fake
+function R.newFakeBinding(src)
+    local self = setmetatable({}, Fake)
+    self.axisNames = {}
+    for i, n in ipairs(src.axisNames or {}) do self.axisNames[i] = n end
+    self.axisDirection = (src.axisDirection ~= nil and src.axisDirection < 0) and -1 or 1
+    self.deviceId = src.deviceId; self.deviceCategory = src.deviceCategory; self.internalDeviceId = src.internalDeviceId
+    self.isAnalog = false; self.isMouse = false; self.isKeyboard = false; self.isGamepad = true
+    self.inputValue = 0; self.isInputActive = false; self.isDown = false; self.isUp = false
+    self.wasUp = true; self.wasDown = false; self.isPressed = false; self.isShadowed = false
+    self.isActive = true; self.hasFrameTriggered = false; self.comboMask = src.comboMask or 0
+    return self
+end
+function Fake:updateInput(inputValue, allInputActive)
+    local th = (Binding ~= nil and Binding.PRESSED_MAGNITUDE_THRESHOLD) or 0.1
+    local isPressed
+    if self.axisDirection >= 0 then self.inputValue = math.max(inputValue, 0); isPressed = inputValue >= th
+    else self.inputValue = math.min(inputValue, 0); isPressed = inputValue <= -th end
+    self.isShadowed = false
+    self.hasFrameTriggered = false
+    local downFlank = isPressed and not self.isPressed and self.wasUp
+    local upFlank = not isPressed and self.isPressed
+    self.isDown = downFlank; self.isUp = upFlank; self.isPressed = isPressed
+    self.wasDown = (self.wasDown or downFlank) and not upFlank
+    self.wasUp = (self.wasUp or upFlank) and not downFlank
+    self.isInputActive = allInputActive or upFlank
+end
+function Fake:setFrameTriggered(v) self.hasFrameTriggered = v end
+function Fake:getFrameTriggered() return self.hasFrameTriggered end
+
+local function copyBinding(src)
+    if type(src.clone) == "function" then
+        local ok, c = pcall(src.clone, src)
+        if ok and type(c) == "table" and type(c.updateInput) == "function" then
+            c.isActive = true
+            return c, "clone"
+        end
+    end
+    return R.newFakeBinding(src), "fake"
+end
+
+-- the hidden wheel's bindings, from the game's own action list
+function R.collect(ib, vid, pid)
+    local vbs, n = {}, 0
+    if type(ib) ~= "table" or type(ib.actions) ~= "table" then return nil end
+    for _, action in pairs(ib.actions) do
+        if type(action) == "table" and type(action.bindings) == "table" and not R.EXCLUDED[action.name or ""] then
+            for _, b in pairs(action.bindings) do
+                if type(b) == "table" and R.deviceMatches(b.deviceId, vid, pid) and R.isButtonInput(b.axisNames) then
+                    local c, how = copyBinding(b)
+                    local names, set = {}, {}
+                    for i, a in ipairs(b.axisNames) do local x = R.baseName(a); names[i] = x; set[x] = true end
+                    n = n + 1
+                    vbs[n] = { action = action, actionName = action.name, src = b, b = c, how = how, names = names, set = set,
+                               dir = (c.axisDirection ~= nil and c.axisDirection < 0) and -1 or 1, pressCtx = nil, captured = false }
+                end
+            end
+        end
+    end
+    return vbs
+end
+
+-- signature of the wheel's bindings: changes when the player edits the controls
+local function signature(ib, vid, pid)
+    local parts = {}
+    for _, action in pairs(ib.actions or {}) do
+        if type(action) == "table" and type(action.bindings) == "table" then
+            for _, b in pairs(action.bindings) do
+                if type(b) == "table" and R.deviceMatches(b.deviceId, vid, pid) then
+                    parts[#parts + 1] = tostring(action.name) .. ":" .. table.concat(b.axisNames or {}, "+")
+                end
+            end
+        end
+    end
+    table.sort(parts)
+    return tostring(vid) .. tostring(pid) .. "|" .. table.concat(parts, ",")
+end
+
+-- is the wheel visible to FS25 (setup mode)? then the game reads it itself and the router stays out
+function R.wheelVisible(ib, vid, pid)
+    local map = type(ib) == "table" and ib.deviceIdToInternal or nil
+    if type(map) ~= "table" then return false, nil end
+    for id, internal in pairs(map) do
+        if R.deviceMatches(id, vid, pid) then return true, internal end
+    end
+    return false, nil
+end
+
+local function targetAlive(event)
+    local t = event.targetObject
+    if type(t) == "table" and (t.isDeleted == true or t.isDeleting == true) then return false end
+    return true
+end
+
+local function eventStillThere(ib, action, event)
+    local list = type(ib.actionEvents) == "table" and ib.actionEvents[action] or nil
+    if type(list) ~= "table" then return false end
+    for _, e in ipairs(list) do if e == event then return true end end
+    return false
+end
+
+-- the game's notifyInput when present, otherwise the same rules (FS22 InputEvent:notifyInput)
+local function notify(event, b)
+    if type(event.notifyInput) == "function" then return pcall(event.notifyInput, event, b) end
+    return pcall(function()
+        local up = event.triggerUp and b.isUp
+        local down = event.triggerDown and b.isDown and not event.triggerAlways
+        local pressed = event.triggerDown and event.triggerAlways and b.isPressed
+        local cont = not event.triggerDown and event.triggerAlways
+        if not event.hasFrameTriggered and (up or down or pressed or cont) then
+            event.hasFrameTriggered = true
+            b:setFrameTriggered(not cont)
+            event.callback(event.targetObject, event.actionName, b.inputValue, event.callbackState, b.isAnalog, b.isMouse, b.deviceCategory, b)
+        end
+    end)
+end
+
+-- One frame. eff = button set from frameInputs.
+function R.dispatch(ib, eff)
+    local ctx = ib.currentContextName
+    local ctxChanged = S.ctx ~= nil and ctx ~= S.ctx
+    if ctxChanged and S.diag >= 1 then log("context %s -> %s", tostring(S.ctx), tostring(ctx)) end
+    S.ctx = ctx
+
+    -- 1. state of every binding, whatever the context (like the game: a held button has no new down flank later)
+    for _, vb in ipairs(S.vbs) do
+        local all = true
+        for _, n in ipairs(vb.names) do if not eff[n] then all = false; break end end
+        vb.b:updateInput(all and vb.dir or 0, true)
+        if vb.b.isDown then vb.pressCtx = ctx; vb.captured = false end
+        if vb.b.isPressed and vb.pressCtx ~= ctx and not vb.captured then
+            vb.captured = true; S.captures = S.captures + 1
+            if S.diag >= 1 then log("%s held across a context change: ignored until released", vb.actionName) end
+        end
+    end
+    -- 2. a combination shadows its single buttons (BUTTON_7+BUTTON_1 pressed -> BUTTON_1 alone does nothing)
+    for _, vb in ipairs(S.vbs) do
+        if vb.b.isPressed or vb.b.isUp then
+            for _, other in ipairs(S.vbs) do
+                if other ~= vb and other.b.isPressed and #other.names > #vb.names then
+                    local subset = true
+                    for n in pairs(vb.set) do if not other.set[n] then subset = false; break end end
+                    if subset then vb.b.isShadowed = true end
+                end
+            end
+        end
+    end
+    -- 3. eligible events, resolved BEFORE any callback runs (a callback may change the context)
+    local cand = {}
+    local events = ib.actionEvents
+    if type(events) ~= "table" then return end
+    for _, vb in ipairs(S.vbs) do
+        local b = vb.b
+        if (b.isDown or b.isPressed or b.isUp) and not b.isShadowed then
+            if vb.captured then
+                if b.isUp then vb.captured = false end      -- released: the capture ends, nothing is sent
+            else
+                local list = events[vb.action]
+                local found = 0
+                if type(list) == "table" then
+                    for _, e in ipairs(list) do
+                        if type(e) == "table" and e.isActive == true and targetAlive(e) then
+                            cand[#cand + 1] = { e = e, vb = vb }
+                            found = found + 1
+                        end
+                    end
+                end
+                if b.isDown and S.diag >= 1 then
+                    log("%s %s: %d active event(s) in context %s", table.concat(vb.names, "+"), tostring(vb.actionName), found, tostring(ctx))
+                end
+                if found == 0 and b.isDown then S.rejected = S.rejected + 1 end
+            end
+        end
+    end
+    table.sort(cand, function(a, b)
+        local x, y = tonumber(a.e.orderValue) or 0, tonumber(b.e.orderValue) or 0
+        return x < y
+    end)
+    -- 4. run them; stop as soon as the context (or the event list) changes, like the game's needUpdateAbort
+    for _, c in ipairs(cand) do
+        if ib.currentContextName ~= ctx then
+            S.aborted = S.aborted + 1
+            for _, vb in ipairs(S.vbs) do if vb.b.isPressed then vb.captured = true end end
+            if S.diag >= 1 then log("context changed by a callback: the rest of this frame is dropped") end
+            break
+        end
+        if c.e.isActive == true and eventStillThere(ib, c.vb.action, c.e) then
+            local ok, err = notify(c.e, c.vb.b)
+            S.calls = S.calls + 1
+            if not ok then log("callback of %s failed: %s", tostring(c.vb.actionName), tostring(err)) end
+        end
+    end
+end
+
+-- Read-only look at the game's structures (no action is run). Printed once per session and on request.
+function R.inspect(ib, vid, pid)
+    log("inspect: context=%s contexts=%s actionEvents=%s actions=%s deviceIdToInternal=%s",
+        tostring(ib.currentContextName), type(ib.contexts), type(ib.actionEvents), type(ib.actions), type(ib.deviceIdToInternal))
+    log("inspect: Binding=%s Binding.clone=%s InputEvent.notifyInput=%s threshold=%s",
+        type(Binding), type(Binding ~= nil and Binding.clone or nil), type(InputEvent ~= nil and InputEvent.notifyInput or nil),
+        tostring(Binding ~= nil and Binding.PRESSED_MAGNITUDE_THRESHOLD or nil))
+    local vis = R.wheelVisible(ib, vid, pid)
+    log("inspect: wheel %s:%s visible to FS25=%s", tostring(vid), tostring(pid), tostring(vis))
+    local devs = {}
+    for _, action in pairs(ib.actions or {}) do
+        if type(action) == "table" and type(action.bindings) == "table" then
+            for _, b in pairs(action.bindings) do
+                if type(b) == "table" and type(b.deviceId) == "string" and b.deviceId ~= "KB_MOUSE_DEFAULT" then
+                    local k = string.match(string.upper(b.deviceId), "^%d+_(%x%x%x%x%-%x%x%x%x)") or "?"
+                    devs[k] = (devs[k] or 0) + 1
+                    if R.deviceMatches(b.deviceId, vid, pid) then
+                        log("inspect: wheel binding %s = %s (active=%s, button input=%s)", tostring(action.name),
+                            table.concat(b.axisNames or {}, " "), tostring(b.isActive), tostring(R.isButtonInput(b.axisNames)))
+                    end
+                end
+            end
+        end
+    end
+    local dl = {}
+    for k, n in pairs(devs) do dl[#dl + 1] = k .. "=" .. n end
+    table.sort(dl)
+    log("inspect: controller bindings in the game: %s", table.concat(dl, " "))
+    local shown = 0
+    for action, list in pairs(ib.actionEvents or {}) do
+        if shown >= 3 then break end
+        if type(list) == "table" and type(list[1]) == "table" then
+            local e, keys = list[1], {}
+            for k, v in pairs(e) do keys[#keys + 1] = tostring(k) .. ":" .. type(v) end
+            table.sort(keys)
+            log("inspect: event of %s: %s", tostring(type(action) == "table" and action.name or action), table.concat(keys, " "))
+            shown = shown + 1
+        end
+    end
+end
+
+-- FS25 names of the wheel's buttons pressed right now, while the game itself can see it (setup mode). The app
+-- compares them with the physical buttons to learn the numbering of any wheel. Read-only.
+function R.visiblePressed(ib, vid, pid)
+    local vis, internal = R.wheelVisible(ib, vid, pid)
+    if not vis or internal == nil or type(getInputButton) ~= "function" or Input == nil or type(Input.buttonIdNameToId) ~= "table" then return nil end
+    local out = {}
+    for i = 1, 64 do
+        local name = "BUTTON_" .. i
+        local id = Input.buttonIdNameToId[name]
+        if id ~= nil then
+            local ok, v = pcall(getInputButton, id, internal)
+            if ok and type(v) == "number" and v > 0.5 then out[#out + 1] = name end
+        end
+    end
+    return table.concat(out, ",")
+end
+
+-- ------------------------------------------------------------------ game side
+
+local function readFile(path)
+    if path == nil or loadXMLFile == nil then return nil end
+    if fileExists ~= nil and not fileExists(path) then return nil end
+    local id = loadXMLFile("RealFFBButtons", path)
+    if id == nil or id == 0 then return nil end
+    local f = {
+        q = getXMLInt(id, "b#q"), e = getXMLInt(id, "b#e"), v = getXMLString(id, "b#v"), p = getXMLString(id, "b#p"),
+        n = getXMLString(id, "b#n"), t = getXMLString(id, "b#t"), d = getXMLInt(id, "b#d"), i = getXMLInt(id, "b#i"),
+    }
+    delete(id)
+    return f
+end
+
+-- called by RealFFBTelemetry:update every frame (never on a dedicated server)
+function R.update(nowMs, path)
+    local f = readFile(path)
+    if f ~= nil then R.ingest(f, nowMs) end
+    local ib = g_inputBinding
+    if not S.enabled then R.status = -1; return end
+    if not R.isFresh(nowMs) then
+        R.status = -4
+        local eff = R.frameInputs(nowMs)              -- releases everything (up flanks reach their events)
+        if type(ib) == "table" and #S.vbs > 0 then pcall(R.dispatch, ib, eff) end
+        return
+    end
+    if type(ib) ~= "table" or type(ib.actions) ~= "table" or type(ib.actionEvents) ~= "table" then
+        if R.status ~= -3 then log("game input structures not found: router off, the app keeps the keyboard path") end
+        R.status = -3; return
+    end
+    if S.inspected ~= true or S.wantInspect then S.inspected = true; S.wantInspect = false; pcall(R.inspect, ib, S.vid, S.pid) end
+    if R.wheelVisible(ib, S.vid, S.pid) then R.status = -2; S.vbs = {}; S.sig = nil; return end
+    if nowMs >= S.nextRebuild then
+        S.nextRebuild = nowMs + R.REBUILD_MS
+        local sig = signature(ib, S.vid, S.pid)
+        if sig ~= S.sig then
+            local vbs = R.collect(ib, S.vid, S.pid)
+            if vbs == nil then R.status = -3; return end
+            S.vbs = vbs; S.sig = sig
+            local how = vbs[1] ~= nil and vbs[1].how or "-"
+            log("%d binding(s) of the hidden wheel %s:%s routed (copy: %s)", #vbs, tostring(S.vid), tostring(S.pid), how)
+        end
+    end
+    R.status = #S.vbs
+    local eff = R.frameInputs(nowMs)
+    local ok, err = pcall(R.dispatch, ib, eff)
+    if not ok then log("dispatch failed: %s", tostring(err)) end
+end
+
+-- telemetry fields for the app
+function R.telemetry()
+    local s = "irt=" .. tostring(R.status) .. "|irq=" .. tostring(S.tseq) .. "|irc=" .. tostring(S.calls) .. "|irx=" .. tostring(S.rejected)
+    if S.enabled and type(g_inputBinding) == "table" then
+        local ok, v = pcall(R.visiblePressed, g_inputBinding, S.vid, S.pid)
+        if ok and v ~= nil then s = s .. "|wbt=" .. (v == "" and "-" or v) end
+    end
+    return s
+end
+
+function R.reset()
+    S.vbs = {}; S.sig = nil; S.nextRebuild = 0; S.ctx = nil; S.queue = {}; S.eff = {}; S.tseq = -1; S.seq = -1
+end

@@ -54,6 +54,7 @@ namespace FS25RealFFB.Tests
             FalseDampTest();
             WheelProbeTest();
             WheelButtonImportTest();
+            InputRouterTest();
             ContractConditionAdapter();
             ContractTorqueAdapter();
             TorqueModelLimits();
@@ -271,6 +272,49 @@ namespace FS25RealFFB.Tests
             ProbeAnalysis.Analyze(smooth); ProbeAnalysis.Analyze(stop);
             Ok("wheel measurement: a smooth return has no stalls", smooth.Reached && smooth.Stalls == 0);
             Ok("wheel measurement: a return that stops half way is detected", stop.Reached && stop.Stalls == 1);
+        }
+
+        // 0.18 (experimental Input Router): physical inputs -> FS25 names, learning, bridge format. The Lua half is tested
+        // in tests/lua (run by build.bat when Python + lupa are available).
+        private static void InputRouterTest()
+        {
+            string dev = "<inputDevice><deviceId vendorId=\"046D\" productId=\"C262\" /><buttonMappings>"
+                + "<buttonMapping physical=\"2\" logical=\"0\" label=\"X\" />"
+                + "<buttonMapping physical=\"4\" logical=\"4\" label=\"RB\" />"
+                + "<buttonMapping physical=\"30\" logical=\"17\" label=\"DP-Right\" />"
+                + "<buttonMapping physical=\"31\" logical=\"19\" label=\"DP-Left\" />"
+                + "</buttonMappings><axisMappings><axisMapping physical=\"SLIDER1\" logical=\"2\" scale=\"-1\" offset=\"1\" label=\"CLT\" /></axisMappings></inputDevice>";
+            Fs25DeviceMap map = Fs25DeviceMap.Parse(dev);
+            SortedSet<string> a = ButtonNames.Names(new List<string> { "B0", "B9" }, null, null);
+            Ok("router names: a wheel without a FS25 file uses the real numbering (button 0 = BUTTON_1)", a.Count == 2 && a.Contains("BUTTON_1") && a.Contains("BUTTON_10"));
+            SortedSet<string> g = ButtonNames.Names(new List<string> { "B2", "P1", "P3", "A6" }, map, null);
+            Ok("router names: G920 file - X (button 3 in Windows) is BUTTON_1, D-pad right/left BUTTON_18/BUTTON_20, clutch HALF_AXIS_3",
+                g.Contains("BUTTON_1") && g.Contains("BUTTON_18") && g.Contains("BUTTON_20") && g.Contains("HALF_AXIS_3") && g.Count == 4);
+            SortedSet<string> c = ButtonNames.Names(new List<string> { "B17", "B40" }, map, null);
+            Ok("router names: a button outside the file never takes a number the file gives to another input", !c.Contains("BUTTON_18") && c.Contains("BUTTON_41") && c.Count == 1);
+            Dictionary<string, string> learned = new Dictionary<string, string>(); learned["B17"] = "BUTTON_25"; learned["P0"] = "BUTTON_33";
+            SortedSet<string> l = ButtonNames.Names(new List<string> { "B17", "P0", "B2" }, map, learned);
+            Ok("router names: what was learned from the game wins over the file and the real numbering", l.Contains("BUTTON_25") && l.Contains("BUTTON_33") && l.Contains("BUTTON_1"));
+            List<string> keys = ButtonNames.PhysicalKeys(new bool[] { false, true }, new bool[] { false, true, true, false }, new int[] { 9000, 0, 0, 8000 }, new int[] { 0, 0, 0, 0 });
+            Ok("router keys: buttons, D-pad diagonal as two directions, pedal pushed; steering never a button",
+                keys.Count == 4 && keys.Contains("B1") && keys.Contains("P1") && keys.Contains("P2") && keys.Contains("A3") && !keys.Contains("A0"));
+
+            ButtonLearner le = new ButtonLearner();
+            bool once = le.Observe(new List<string> { "B2" }, new List<string> { "BUTTON_1" });
+            bool twice = le.Observe(new List<string> { "B2" }, new List<string> { "BUTTON_1" });
+            Ok("router learning: one button seen twice in the game -> learned", !once && twice && le.Learned["B2"] == "BUTTON_1");
+            bool two = le.Observe(new List<string> { "B3", "B4" }, new List<string> { "BUTTON_2" }) | le.Observe(new List<string> { "B3", "B4" }, new List<string> { "BUTTON_2" });
+            bool none = le.Observe(new List<string> { "B5" }, new List<string>()) | le.Observe(new List<string> { "B5" }, new List<string>());
+            Ok("router learning: two buttons at once, or nothing seen by the game -> nothing learned", !two && !none && le.Learned.Count == 1);
+            le.Observe(new List<string> { "P1", "A3" }, new List<string> { "BUTTON_18" }); le.Observe(new List<string> { "P1", "A3" }, new List<string> { "BUTTON_18" });
+            Ok("router learning: the D-pad is learned too (a pedal held at the same time is ignored)", le.Learned.ContainsKey("P1") && le.Learned["P1"] == "BUTTON_18");
+            le.Observe(new List<string> { "B7" }, new List<string> { "BUTTON_1" }); le.Observe(new List<string> { "B7" }, new List<string> { "BUTTON_1" });
+            Ok("router learning: one FS25 name belongs to one physical button (old pair replaced)", le.Learned["B7"] == "BUTTON_1" && !le.Learned.ContainsKey("B2"));
+
+            string x = ButtonBridge.Format(42, true, "044F", "B696", new string[] { "BUTTON_1", "BUTTON_5" }, new List<string> { "7+BUTTON_5", "8+BUTTON_1" }, 1, 3);
+            Ok("router bridge: fixed size line with state, transitions and wheel id",
+                x.Length == 1024 && x.Contains("q=\"000042\"") && x.Contains("e=\"1\"") && x.Contains("v=\"044F\" p=\"B696\"") && x.Contains("n=\"BUTTON_1 BUTTON_5\"") && x.Contains("t=\"7+BUTTON_5,8+BUTTON_1\""));
+            Ok("router: off by default (the keyboard path stays as it was)", new Settings().ButtonRouter == false);
         }
 
         // 0.16.3: botoes do volante escondido. So o volante e traduzido; os outros comandos ficam com o jogo.

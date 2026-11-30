@@ -1,6 +1,10 @@
 # Changelog
 
 ## [Unreleased]
+### Experimental: wheel buttons through FS25's own controls (off by default)
+- **New option on the Buttons page, off by default.** With it on, the wheel's buttons no longer become keyboard keys: the mod hands them to FS25's own controls, with the bindings you already have (nothing to set up again, inputBinding.xml is not changed). The game then decides what a button does in each situation, so one button no longer does two things at once (e.g. exit the vehicle and then jump). Not tested inside the game yet; details, test steps and limits in docs/INPUT-ROUTER.md. The keyboard path is unchanged and is used automatically whenever the mod does not answer (main menu, older mod).
+- **The app learns your wheel's button numbering from the game** while the wheel is visible in setup mode, for any brand.
+
 ### GIANTS eShop / Epic version (question from a user)
 - **The installer asks which version of FS25 you play** (Steam, GIANTS eShop, Epic Games, Microsoft Store / Xbox app) and shows the game folder and mods folder it found. Confirm them or choose others (game or mods on another drive, custom mods folder). Your choice is remembered for updates and uninstalling.
 - **"Open FS25" follows that choice:** Steam through Steam, Microsoft Store through the Xbox app, GIANTS eShop and Epic by starting the game from its folder (it always went through Steam before).

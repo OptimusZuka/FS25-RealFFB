@@ -44,6 +44,20 @@ if errorlevel 1 (
   if /i "%1"=="notest" ( echo [WARNING] some FFB tests failed - see build\ffbtests_result.txt ) else ( echo [ERROR] some FFB tests failed & exit /b 1 )
 )
 
+rem 0.18: tests of the mod's Input Router (Lua). Needs Python; lupa is installed if missing. Skipped without Python.
+if /i "%1"=="notest" goto setup
+where python >nul 2>&1
+if errorlevel 1 ( echo [INFO] Python not found: Lua tests of the mod skipped. & goto setup )
+python -c "import lupa" >nul 2>&1
+if errorlevel 1 python -m pip install --quiet lupa >nul 2>&1
+python -c "import lupa" >nul 2>&1
+if errorlevel 1 ( echo [INFO] lupa not available: Lua tests of the mod skipped. & goto setup )
+echo [2b/6] mod Lua tests
+python tests\lua\run.py > build\luatests_result.txt 2>&1
+if errorlevel 1 ( type build\luatests_result.txt & echo [ERROR] some Lua tests failed & exit /b 1 )
+type build\luatests_result.txt | findstr /c:"lua tests"
+
+:setup
 echo [3/6] RealFFB.Setup.exe
 "%CSC%" %COMMON% /target:winexe /r:System.Management.dll /r:System.Web.Extensions.dll /resource:assets\logo.png,RealFFB.logo.png /out:dist\app\RealFFB.Setup.exe build\Version.g.cs src\RealFFB.Setup\*.cs src\RealFFB\DirectInput.cs src\RealFFB\GameEdition.cs > build\setup_log.txt 2>&1
 if errorlevel 1 ( type build\setup_log.txt & echo [ERROR] RealFFB.Setup.exe & exit /b 1 )
@@ -57,7 +71,7 @@ if errorlevel 1 ( echo [ERROR] some tests failed & exit /b 1 )
 
 :mod
 echo [5/6] mod
-tar -a -c -f dist\app\FS25_RealFFBTelemetry.zip -C mod\FS25_RealFFBTelemetry modDesc.xml RealFFBTelemetry.lua icon_RealFFB.dds
+tar -a -c -f dist\app\FS25_RealFFBTelemetry.zip -C mod\FS25_RealFFBTelemetry modDesc.xml RealFFBInputRouter.lua RealFFBTelemetry.lua icon_RealFFB.dds
 if errorlevel 1 ( echo [ERROR] mod zip & exit /b 1 )
 
 echo [6/6] installer

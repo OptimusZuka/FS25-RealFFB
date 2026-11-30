@@ -73,6 +73,7 @@ namespace FS25RealFFB
         private ListBox mapList;
         private int mapCount = -1;
         private InputBridge bridge;
+        private ButtonBridge buttonBridge;
         private double steerOut, thrOut, brkOut, cluOut;
         private int detectPedal = -1;
         private double detectStartMs;
@@ -489,6 +490,14 @@ namespace FS25RealFFB
             CheckBox keysBox = Theme.Check(L.T("Also translate other controllers (set up by hand)"), settings.KeysOn, W);
             keysBox.CheckedChanged += delegate { settings.KeysOn = keysBox.Checked; if (mapper != null && !keysBox.Checked) mapper.ReleaseAll(); try { settings.Save(); } catch { } };
             flow.Controls.Add(keysBox);
+            CheckBox routerBox = Theme.Check(L.T("Experimental: wheel buttons through FS25's own controls (no keyboard keys)"), settings.ButtonRouter, W);
+            routerBox.CheckedChanged += delegate
+            {
+                settings.ButtonRouter = routerBox.Checked;
+                Log("Input router (experimental): " + (routerBox.Checked ? "ON" : "OFF") + ". Your FS25 bindings are not changed.");
+                try { settings.Save(); } catch { }
+            };
+            flow.Controls.Add(routerBox);
             FlowLayoutPanel brow = new FlowLayoutPanel();
             brow.FlowDirection = FlowDirection.LeftToRight; brow.Width = W; brow.Height = 38; brow.WrapContents = false; brow.Margin = new Padding(0);
             Button addB = Theme.Btn(L.T("Add button"), 176, 30, false);
@@ -1105,6 +1114,76 @@ namespace FS25RealFFB
 
         private bool wheelSetup;
         private bool gameHoldsWheel;
+
+        // ------------------------------------------------------------------ 0.18 Input Router (experimental)
+        private int routerVid = -1, routerPid = -1, lastRouterStatus = int.MaxValue;
+        private Fs25DeviceMap routerMap;
+        private readonly ButtonLearner learner = new ButtonLearner();
+        private int[] routerRest;
+        private long lastLearnSeq = -1;
+        private bool routerWasOn;
+
+        private static string RouterText(int st)
+        {
+            if (st == int.MinValue) return "no answer from the mod (FS25 closed, main menu, or an older mod): keyboard keys are used";
+            if (st > 0) return st + " wheel bindings go through FS25's own controls (keyboard path off for the wheel)";
+            switch (st)
+            {
+                case 0: return "the mod found no bindings for the hidden wheel in FS25: keyboard keys are used";
+                case -1: return "off";
+                case -2: return "the wheel is visible to FS25 (setup mode): the game reads it itself";
+                case -3: return "FS25's input structures were not found by the mod: keyboard keys are used";
+                case -4: return "the mod gets no data from the app: keyboard keys are used";
+            }
+            return "status " + st;
+        }
+
+        // Each cycle: physical buttons -> FS25 names -> mod. Learns the numbering in setup mode. Chooses ONE path for the
+        // hidden wheel's buttons (router or keyboard) and switches only while no wheel button is pressed.
+        private void RouterTick(bool wheelOpen, bool hidden)
+        {
+            bool on = settings.ButtonRouter && wheelOpen && (hidden || wheelSetup);
+            if (on != routerWasOn) { routerWasOn = on; if (on) buttonBridge.RequestInspect(); }
+            buttonBridge.SetDiag(settings.ButtonRouter ? 1 : 0);
+            double age;
+            TelemetryFrame tf = telemetry.GetLatest(out age);
+            int st = (tf != null && age < 1500) ? tf.RouterStatus : int.MinValue;
+            if (settings.ButtonRouter && st != lastRouterStatus) { lastRouterStatus = st; Log("Input router: " + RouterText(st)); }
+            SortedSet<string> names = new SortedSet<string>(StringComparer.Ordinal);
+            if (on)
+            {
+                if (routerVid != wheel.OpenVid || routerPid != wheel.OpenPid)
+                {
+                    routerVid = wheel.OpenVid; routerPid = wheel.OpenPid; routerRest = null;
+                    try { routerMap = Fs25DeviceMap.Find(GameEdition.ProfileDir(), routerVid, routerPid, null); } catch { routerMap = null; }
+                    learner.Load(ButtonLearner.FileFor(routerVid, routerPid));
+                    Log(string.Format("Input router: wheel {0:X4}:{1:X4}, FS25 device file {2}, {3} buttons learned from the game.",
+                        routerVid, routerPid, routerMap != null ? routerMap.File : "none (real numbering)", learner.Learned.Count));
+                }
+                if (routerRest == null && wheel.Axes != null) routerRest = (int[])wheel.Axes.Clone();
+                List<string> keys = ButtonNames.PhysicalKeys(wheel.Buttons, wheel.PovDirs, wheel.Axes, routerRest);
+                if (hidden && !gameHoldsWheel) names = ButtonNames.Names(keys, routerMap, learner.Learned);
+                // setup mode: FS25 itself reads the wheel; the mod reports what the game sees, the app learns the pairs
+                if (wheelSetup && tf != null && tf.WheelSeen != null && tf.Seq != lastLearnSeq)
+                {
+                    lastLearnSeq = tf.Seq;
+                    List<string> seen = new List<string>();
+                    if (tf.WheelSeen != "-") foreach (string x in tf.WheelSeen.Split(',')) if (x.Length > 0) seen.Add(x);
+                    if (learner.Observe(keys, seen))
+                    {
+                        learner.Save(ButtonLearner.FileFor(routerVid, routerPid));
+                        Log("Input router: learned from FS25 - physical " + learner.LastKey + " is " + learner.LastName + " in the game.");
+                    }
+                }
+            }
+            buttonBridge.Publish(on, on ? routerVid : -1, on ? routerPid : -1, names);
+            bool want = on && hidden && !gameHoldsWheel && st > 0;
+            if (want != mapper.SuppressWheel && names.Count == 0 && !mapper.WheelKeyHeld)
+            {
+                mapper.SuppressWheel = want;
+                Log(want ? "Input router: the hidden wheel's buttons now go through FS25's controls." : "Input router: the hidden wheel's buttons use keyboard keys.");
+            }
+        }
         private double gameHoldsCheckMs;
 
         private void ToggleWheelSetup(Button b)
@@ -1196,6 +1275,8 @@ namespace FS25RealFFB
             RefreshMappings();
             bridge = new InputBridge(Log);
             bridge.Start();
+            buttonBridge = new ButtonBridge(Log);   // 0.18 experimental Input Router (off unless enabled)
+            buttonBridge.Start();
 
             telemetry = new TelemetryServer(Log);
             telemetry.Start();
@@ -1376,6 +1457,7 @@ namespace FS25RealFFB
                     if (!ButtonMapper.GameRunning()) { gameHoldsWheel = false; Log("Wheel buttons: FS25 was closed; the hidden wheel's buttons are translated again."); }
                 }
                 bool wheelBtns = wheelOpen && !(hidden && gameHoldsWheel);
+                if (buttonBridge != null) RouterTick(wheelOpen, hidden);
                 if (hidden || settings.KeysOn) mapper.Poll(wheelBtns ? wheel.Buttons : null, wheelBtns ? wheel.PovDirs : null, wheelBtns ? wheel.Axes : null, settings.KeysOn);
                 if (mapper.Mappings.Count != mapCount) RefreshMappings();
             }
@@ -1701,6 +1783,7 @@ namespace FS25RealFFB
             if (loopTimer != null) loopTimer.Stop();
             if (telemetry != null) telemetry.Stop();
             if (bridge != null) { bridge.Publish(false, 0, 0, 0, 0); bridge.Stop(); }
+            if (buttonBridge != null) { try { buttonBridge.Stop(); } catch { } }
             if (mapper != null) mapper.Dispose();
             if (watchdog != null) watchdog.Dispose();
             if (adapter != null) { try { adapter.Stop(); adapter.Dispose(); } catch { } }

@@ -410,8 +410,16 @@ namespace FS25RealFFB
         // ligados a acoes no FS25 como HALF_AXIS_n).
         public void Poll(bool[] wheelButtons, bool[] wheelPov, int[] wheelAxes, bool others)
         {
+            if (wheelButtons != null && SuppressWheel)
+            {
+                // 0.18: the mod's Input Router delivers the hidden wheel's buttons; the keyboard path stays quiet
+                // (never the same action twice). Keys still down are released once.
+                if (wheelKeysDown) { ReleaseWheel(); wheelKeysDown = false; }
+                wheelButtons = null;
+            }
             if (wheelButtons != null)
             {
+                wheelKeysDown = true;
                 for (int i = 0; i < Buttons; i++) wheelNow[i] = i < wheelButtons.Length && wheelButtons[i];
                 if (wheelPov != null) for (int d = 0; d < 4 && d < wheelPov.Length; d++) wheelNow[PovBase + d] = wheelPov[d];
                 int[] ax = null;
@@ -437,6 +445,20 @@ namespace FS25RealFFB
         }
 
         private readonly Dictionary<string, bool[]> lastButtons = new Dictionary<string, bool[]>();
+
+        // 0.18 (experimental Input Router): true = the hidden wheel is not translated to keys here.
+        public bool SuppressWheel;
+        private bool wheelKeysDown;
+
+        // true if any key of the hidden wheel's mappings is held right now (the app only switches paths when idle)
+        public bool WheelKeyHeld { get { foreach (Mapping m in Mappings) if (m.DeviceId == WheelId && m.Down) return true; return false; } }
+
+        private void ReleaseWheel()
+        {
+            foreach (Mapping m in Mappings) if (m.DeviceId == WheelId && m.Down) { Press(m.Vks, false); m.Down = false; }
+            bool[] prev;
+            if (lastButtons.TryGetValue(WheelId, out prev)) Array.Clear(prev, 0, prev.Length);
+        }
 
         private void Apply(string id, string name, bool[] now, int[] axis, int[] bas)
         {
