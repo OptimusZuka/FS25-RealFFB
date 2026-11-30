@@ -252,6 +252,30 @@ do
     ok("router: works without Binding:clone", count(log, "VEHICLE:TOGGLE_LIGHTS") == 1 and R.S.vbs[1].how == "fake")
 end
 
+-- 13. FS25's own Binding:updateInput gave no press edge on a copy (first in-game test): the router does not depend on it
+do
+    local ib, A, log, ev = newGame()
+    local upd = Binding.updateInput
+    Binding.updateInput = function(self, v) self.inputValue = v end
+    ev("VEHICLE", "TOGGLE_LIGHTS", false, true, false, true)
+    start(ib)
+    frame(ib, "BUTTON_5"); frame(ib, "BUTTON_5"); frame(ib, "")
+    Binding.updateInput = upd
+    ok("router: press edges do not depend on the game's Binding:updateInput", count(log, "VEHICLE:TOGGLE_LIGHTS") == 1)
+end
+
+-- 14. notifyInput that ignores the input -> the callback is called directly, once
+do
+    local ib, A, log, ev = newGame()
+    local n = InputEvent.notifyInput
+    InputEvent.notifyInput = function() end
+    ev("VEHICLE", "TOGGLE_LIGHTS", false, true, false, true)
+    start(ib)
+    frame(ib, "BUTTON_5"); frame(ib, "BUTTON_5"); frame(ib, "")
+    InputEvent.notifyInput = n
+    ok("router: if notifyInput does not take the input, the callback runs once per press", count(log, "VEHICLE:TOGGLE_LIGHTS") == 1)
+end
+
 ok("helpers: device id with any prefix", R.deviceMatches("1_044f-b696-x", "044F", "B696") and not R.deviceMatches(STICK, "044F", "B696"))
 ok("helpers: button inputs only", R.isButtonInput({ "BUTTON_7", "BUTTON_1" }) and R.isButtonInput({ "HALF_AXIS_3" }) and not R.isButtonInput({ "AXIS_1+" }))
 

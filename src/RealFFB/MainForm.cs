@@ -1162,7 +1162,7 @@ namespace FS25RealFFB
                 }
                 if (routerRest == null && wheel.Axes != null) routerRest = (int[])wheel.Axes.Clone();
                 List<string> keys = ButtonNames.PhysicalKeys(wheel.Buttons, wheel.PovDirs, wheel.Axes, routerRest);
-                if (hidden && !gameHoldsWheel) names = ButtonNames.Names(keys, routerMap, learner.Learned);
+                if (hidden && !gameHoldsWheel) names = ButtonNames.Names(keys, routerMap, learner.Learned, mapper.ManualWheelKeys());
                 // setup mode: FS25 itself reads the wheel; the mod reports what the game sees, the app learns the pairs
                 if (wheelSetup && tf != null && tf.WheelSeen != null && tf.Seq != lastLearnSeq)
                 {

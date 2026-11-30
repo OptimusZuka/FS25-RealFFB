@@ -410,16 +410,10 @@ namespace FS25RealFFB
         // ligados a acoes no FS25 como HALF_AXIS_n).
         public void Poll(bool[] wheelButtons, bool[] wheelPov, int[] wheelAxes, bool others)
         {
-            if (wheelButtons != null && SuppressWheel)
-            {
-                // 0.18: the mod's Input Router delivers the hidden wheel's buttons; the keyboard path stays quiet
-                // (never the same action twice). Keys still down are released once.
-                if (wheelKeysDown) { ReleaseWheel(); wheelKeysDown = false; }
-                wheelButtons = null;
-            }
+            if (wheelButtons != null && SuppressWheel && wheelKeysDown) { ReleaseWheel(true); wheelKeysDown = false; }
             if (wheelButtons != null)
             {
-                wheelKeysDown = true;
+                wheelKeysDown = !SuppressWheel;
                 for (int i = 0; i < Buttons; i++) wheelNow[i] = i < wheelButtons.Length && wheelButtons[i];
                 if (wheelPov != null) for (int d = 0; d < 4 && d < wheelPov.Length; d++) wheelNow[PovBase + d] = wheelPov[d];
                 int[] ax = null;
@@ -451,13 +445,25 @@ namespace FS25RealFFB
         private bool wheelKeysDown;
 
         // true if any key of the hidden wheel's mappings is held right now (the app only switches paths when idle)
-        public bool WheelKeyHeld { get { foreach (Mapping m in Mappings) if (m.DeviceId == WheelId && m.Down) return true; return false; } }
+        public bool WheelKeyHeld { get { foreach (Mapping m in Mappings) if (m.DeviceId == WheelId && m.Down && m.Action.Length > 0) return true; return false; } }
 
-        private void ReleaseWheel()
+        private void ReleaseWheel(bool importedOnly)
         {
-            foreach (Mapping m in Mappings) if (m.DeviceId == WheelId && m.Down) { Press(m.Vks, false); m.Down = false; }
-            bool[] prev;
-            if (lastButtons.TryGetValue(WheelId, out prev)) Array.Clear(prev, 0, prev.Length);
+            foreach (Mapping m in Mappings)
+                if (m.DeviceId == WheelId && m.Down && (!importedOnly || m.Action.Length > 0)) { Press(m.Vks, false); m.Down = false; }
+        }
+
+        // physical keys (ButtonNames format) of the hidden wheel's buttons set up by hand in the app
+        public List<string> ManualWheelKeys()
+        {
+            List<string> k = new List<string>();
+            foreach (Mapping m in Mappings)
+            {
+                if (m.DeviceId != WheelId || m.Action.Length > 0) continue;
+                if (m.Kind == 0) k.Add(m.Index >= PovBase ? "P" + (m.Index - PovBase) : "B" + m.Index);
+                else k.Add("A" + m.Index);
+            }
+            return k;
         }
 
         private void Apply(string id, string name, bool[] now, int[] axis, int[] bas)
@@ -477,6 +483,9 @@ namespace FS25RealFFB
             foreach (Mapping m in Mappings)
             {
                 if (m.DeviceId != id) continue;
+                // 0.18: with the Input Router, actions that came from FS25's bindings go through the game; buttons the
+                // player set up by hand in the app keep their key
+                if (SuppressWheel && id == WheelId && m.Action.Length > 0) continue;
                 bool want;
                 if (m.Kind == 0) want = m.Index < Buttons && now[m.Index];
                 else

@@ -295,6 +295,10 @@ namespace FS25RealFFB.Tests
             Dictionary<string, string> learned = new Dictionary<string, string>(); learned["B17"] = "BUTTON_25"; learned["P0"] = "BUTTON_33";
             SortedSet<string> l = ButtonNames.Names(new List<string> { "B17", "P0", "B2" }, map, learned);
             Ok("router names: what was learned from the game wins over the file and the real numbering", l.Contains("BUTTON_25") && l.Contains("BUTTON_33") && l.Contains("BUTTON_1"));
+            SortedSet<string> dp = ButtonNames.Names(new List<string> { "P0", "P2" }, null, null);
+            Ok("router names: D-pad without a file -> BUTTON_17 (up) .. BUTTON_20 (left), FS25's numbering", dp.Contains("BUTTON_17") && dp.Contains("BUTTON_19") && dp.Count == 2);
+            SortedSet<string> sk = ButtonNames.Names(new List<string> { "B0", "B1" }, null, null, new List<string> { "B1" });
+            Ok("router names: a button set up by hand in the app keeps its key (not sent to the game too)", sk.Count == 1 && sk.Contains("BUTTON_1"));
             List<string> keys = ButtonNames.PhysicalKeys(new bool[] { false, true }, new bool[] { false, true, true, false }, new int[] { 9000, 0, 0, 8000 }, new int[] { 0, 0, 0, 0 });
             Ok("router keys: buttons, D-pad diagonal as two directions, pedal pushed; steering never a button",
                 keys.Count == 4 && keys.Contains("B1") && keys.Contains("P1") && keys.Contains("P2") && keys.Contains("A3") && !keys.Contains("A0"));

@@ -274,6 +274,23 @@ local function notify(event, b)
     end)
 end
 
+-- Press/release edges computed here (first in-game test, 30 Nov 2026: FS25's Binding:updateInput on a copy never gave a
+-- press edge, so every press looked "held across a context change"). The fields are the ones InputEvent:notifyInput
+-- reads; the rest of the copied binding (device, category...) stays the game's.
+function R.setState(vb, pressed)
+    local b = vb.b
+    local was = vb.held == true
+    b.isDown = pressed and not was
+    b.isUp = was and not pressed
+    b.isPressed = pressed
+    b.inputValue = pressed and vb.dir or 0
+    b.isInputActive = true
+    b.isShadowed = false
+    b.hasFrameTriggered = false
+    b.wasDown = pressed; b.wasUp = not pressed
+    vb.held = pressed
+end
+
 -- One frame. eff = button set from frameInputs.
 function R.dispatch(ib, eff)
     local ctx = ib.currentContextName
@@ -285,7 +302,7 @@ function R.dispatch(ib, eff)
     for _, vb in ipairs(S.vbs) do
         local all = true
         for _, n in ipairs(vb.names) do if not eff[n] then all = false; break end end
-        vb.b:updateInput(all and vb.dir or 0, true)
+        R.setState(vb, all)
         if vb.b.isDown then vb.pressCtx = ctx; vb.captured = false end
         if vb.b.isPressed and vb.pressCtx ~= ctx and not vb.captured then
             vb.captured = true; S.captures = S.captures + 1
@@ -344,9 +361,23 @@ function R.dispatch(ib, eff)
             break
         end
         if c.e.isActive == true and eventStillThere(ib, c.vb.action, c.e) then
-            local ok, err = notify(c.e, c.vb.b)
+            local e, b = c.e, c.vb.b
+            local before = e.hasFrameTriggered == true
+            local ok, err = notify(e, b)
             S.calls = S.calls + 1
-            if not ok then log("callback of %s failed: %s", tostring(c.vb.actionName), tostring(err)) end
+            if not ok then log("callback of %s failed: %s", tostring(c.vb.actionName), tostring(err))
+            elseif not before and e.hasFrameTriggered ~= true then
+                -- the game's notifyInput ran but did not accept the input. Same rules, called directly (once per edge).
+                local want = (e.triggerUp and b.isUp) or (e.triggerDown and b.isDown and not e.triggerAlways)
+                    or (e.triggerDown and e.triggerAlways and b.isPressed)
+                if want and type(e.callback) == "function" then
+                    if not S.directWarned then S.directWarned = true; log("notifyInput did not take the input; calling the event callback directly (same arguments)") end
+                    e.hasFrameTriggered = true
+                    local ok2, err2 = pcall(e.callback, e.targetObject, e.actionName, b.inputValue, e.callbackState, b.isAnalog == true, false, b.deviceCategory, b)
+                    if not ok2 then log("callback of %s failed: %s", tostring(c.vb.actionName), tostring(err2)) end
+                end
+            end
+            if S.diag >= 1 and b.isDown then log("%s -> %s: %s", table.concat(c.vb.names, "+"), tostring(c.vb.actionName), e.hasFrameTriggered == true and "run" or "not run") end
         end
     end
 end
@@ -374,6 +405,14 @@ function R.inspect(ib, vid, pid)
                 end
             end
         end
+    end
+    -- one copied binding, field by field (to check the names notifyInput reads)
+    for _, vb in ipairs(S.vbs) do
+        local keys = {}
+        for k, v in pairs(vb.b) do keys[#keys + 1] = tostring(k) .. ":" .. type(v) end
+        table.sort(keys)
+        log("inspect: copied binding of %s: %s", tostring(vb.actionName), table.concat(keys, " "))
+        break
     end
     local dl = {}
     for k, n in pairs(devs) do dl[#dl + 1] = k .. "=" .. n end
@@ -440,7 +479,6 @@ function R.update(nowMs, path)
         if R.status ~= -3 then log("game input structures not found: router off, the app keeps the keyboard path") end
         R.status = -3; return
     end
-    if S.inspected ~= true or S.wantInspect then S.inspected = true; S.wantInspect = false; pcall(R.inspect, ib, S.vid, S.pid) end
     if R.wheelVisible(ib, S.vid, S.pid) then R.status = -2; S.vbs = {}; S.sig = nil; return end
     if nowMs >= S.nextRebuild then
         S.nextRebuild = nowMs + R.REBUILD_MS
@@ -454,6 +492,7 @@ function R.update(nowMs, path)
         end
     end
     R.status = #S.vbs
+    if S.inspected ~= true or S.wantInspect then S.inspected = true; S.wantInspect = false; pcall(R.inspect, ib, S.vid, S.pid) end
     local eff = R.frameInputs(nowMs)
     local ok, err = pcall(R.dispatch, ib, eff)
     if not ok then log("dispatch failed: %s", tostring(err)) end

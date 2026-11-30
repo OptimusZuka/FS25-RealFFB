@@ -40,10 +40,17 @@ namespace FS25RealFFB
         // then FS25's own device file for this wheel, then the real numbering (FS25 does that for wheels without a file).
         public static SortedSet<string> Names(List<string> keys, Fs25DeviceMap map, Dictionary<string, string> learned)
         {
+            return Names(keys, map, learned, null);
+        }
+
+        // skip = physical keys the player set up by hand in the app: they keep their keyboard key, never both
+        public static SortedSet<string> Names(List<string> keys, Fs25DeviceMap map, Dictionary<string, string> learned, ICollection<string> skip)
+        {
             SortedSet<string> res = new SortedSet<string>(StringComparer.Ordinal);
             Dictionary<string, string> fromMap = MapNames(map);
             foreach (string k in keys)
             {
+                if (skip != null && skip.Contains(k)) continue;
                 string n;
                 if (learned != null && learned.TryGetValue(k, out n)) { res.Add(n); continue; }
                 if (fromMap.TryGetValue(k, out n)) { res.Add(n); continue; }
@@ -75,6 +82,15 @@ namespace FS25RealFFB
             {
                 if (map != null && (map.ButtonPhysical.ContainsKey(i) || map.ButtonPov.ContainsKey(i))) return null;
                 return "BUTTON_" + (i + 1);
+            }
+            if (key[0] == 'P')
+            {
+                // FS25 puts the D-pad on BUTTON_17..20 (up, right, down, left): seen in the G920 file (DP-Right = BUTTON_18,
+                // DP-Left = BUTTON_20) and in the bindings FS25 saved for a Fanatec CSL DD (BUTTON_17..20 on the D-pad
+                // actions). Not used if the file gives that number to another input.
+                int logical = 16 + i;
+                if (i < 0 || i > 3 || (map != null && (map.ButtonPhysical.ContainsKey(logical) || map.ButtonPov.ContainsKey(logical)))) return null;
+                return "BUTTON_" + (logical + 1);
             }
             if (key[0] == 'A')
             {
