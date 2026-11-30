@@ -288,6 +288,13 @@ function R.setState(vb, pressed)
     b.isShadowed = false
     b.hasFrameTriggered = false
     b.wasDown = pressed; b.wasUp = not pressed
+    -- FS25 names (second in-game test: the copied binding has isDownFlank/isUpFlank, not isDown/isUp, plus its own
+    -- per-context guard). A press made here always starts in the current context; a held one never moves (step 1).
+    b.isDownFlank = b.isDown
+    b.isUpFlank = b.isUp
+    if b.isDown then b.recievedDownFlankInCurrentContext = true end
+    if not pressed and not b.isUp then b.recievedDownFlankInCurrentContext = false end
+    b.enteredNewContextThisFrame = false
     vb.held = pressed
 end
 
