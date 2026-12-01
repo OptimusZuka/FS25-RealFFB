@@ -38,8 +38,9 @@ if errorlevel 1 ( type build\app_log.txt & echo [ERROR] RealFFB.exe & exit /b 1 
 echo [2/6] FFB tests (simulated devices, no hardware needed)
 "%CSC%" /nologo /platform:x64 /target:exe /main:FS25RealFFB.Tests.TestMain /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Core.dll /r:System.Xml.dll /resource:assets\logo.png,RealFFB.logo.png /resource:assets\kofi-coffee.png,RealFFB.kofi.png /resource:src\RealFFB\Devices\devices.ini,RealFFB.devices.ini /out:build\FfbTests.exe build\Version.g.cs /recurse:src\RealFFB\*.cs tests\Ffb\*.cs > build\ffbtests_log.txt 2>&1
 if errorlevel 1 ( type build\ffbtests_log.txt & echo [ERROR] building the FFB tests & exit /b 1 )
+rem a crash gives a NEGATIVE exit code, which "if errorlevel 1" misses: compare with 0
 build\FfbTests.exe > build\ffbtests_result.txt 2>&1
-if errorlevel 1 (
+if not "%errorlevel%"=="0" (
   type build\ffbtests_result.txt
   if /i "%1"=="notest" ( echo [WARNING] some FFB tests failed - see build\ffbtests_result.txt ) else ( echo [ERROR] some FFB tests failed & exit /b 1 )
 )
@@ -68,7 +69,7 @@ echo [4/6] installer tests
 if errorlevel 1 ( type build\tests_log.txt & echo [ERROR] building the tests & exit /b 1 )
 if /i "%1"=="notest" goto mod
 build\SetupTests.exe
-if errorlevel 1 ( echo [ERROR] some tests failed & exit /b 1 )
+if not "%errorlevel%"=="0" ( echo [ERROR] some tests failed & exit /b 1 )
 
 :mod
 echo [5/6] mod

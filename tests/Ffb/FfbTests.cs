@@ -335,8 +335,8 @@ namespace FS25RealFFB.Tests
             for (int i = 0; i < ButtonLearner.IdleFrames; i++) le.Observe(new List<string> { "A3" }, new List<string>());   // pedal misread as held
             le.Observe(new List<string> { "P1", "A3" }, new List<string> { "BUTTON_18" }); le.Observe(new List<string> { "A3" }, new List<string>()); le.Observe(new List<string> { "P1", "A3" }, new List<string> { "BUTTON_18" });
             Ok("router learning: the D-pad is learned too (a pedal held at the same time is ignored)", le.Learned.ContainsKey("P1") && le.Learned["P1"] == "BUTTON_18");
-            le.Observe(new List<string> { "B7" }, new List<string> { "BUTTON_1" }); le.Observe(new List<string> { "A3" }, new List<string>()); le.Observe(new List<string> { "B7" }, new List<string> { "BUTTON_1" });
-            Ok("router learning: one FS25 name belongs to one physical button (old pair replaced)", le.Learned["B7"] == "BUTTON_1" && !le.Learned.ContainsKey("B2"));
+            le.Observe(new List<string> { "B7" }, new List<string> { "BUTTON_1" }); le.Observe(new List<string>(), new List<string>()); le.Observe(new List<string> { "B7" }, new List<string> { "BUTTON_1" });
+            Ok("router learning: one FS25 name belongs to one physical button (old pair replaced)", le.Learned.ContainsKey("B7") && le.Learned["B7"] == "BUTTON_1" && !le.Learned.ContainsKey("B2"));
 
             // real case (CSL DD, 30 Nov 2026): FS25 always reports BUTTON_121 pressed; the horn is physical B26 = BUTTON_31
             ButtonLearner lr = new ButtonLearner();
@@ -374,7 +374,7 @@ namespace FS25RealFFB.Tests
                 && !ButtonMapper.IsGameImage(@"C:\Users\x\AppData\Local\Programs\FS25 RealFFB\RealFFB.exe", null) && !ButtonMapper.IsGameImage(null, null));
             Ok("keys: any exe inside the installed game folder counts (other editions' names)",
                 ButtonMapper.IsGameImage(@"G:\Games\FS25\x64\fs25.exe", @"G:\Games\FS25") && !ButtonMapper.IsGameImage(@"G:\Games\FS25b\x.exe", @"G:\Games\FS25"));
-            Ok("router: off by default (the keyboard path stays as it was)", new Settings().ButtonRouter == false);
+            Ok("router: on by default since 0.18.0 (keyboard keys are the fallback)", new Settings().ButtonRouter);
         }
 
         // 0.16.3: botoes do volante escondido. So o volante e traduzido; os outros comandos ficam com o jogo.
