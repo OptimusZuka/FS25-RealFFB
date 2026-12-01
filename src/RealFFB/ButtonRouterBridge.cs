@@ -111,6 +111,13 @@ namespace FS25RealFFB
         private int candCount;
         private bool candReleased;
         public string LastKey, LastName;
+        // 0.18: what the "Learn Buttons & Pedals" assistant shows
+        public enum LearnState { Waiting, Detected, PressAgain, Learned, AlreadyKnown, Conflict, NoGameInput }
+        public LearnState State = LearnState.Waiting;
+        public string StateKey = "", StateName = "";
+        private int noGameFrames;
+        public const int NoGameFrames = 45;   // ~0.75 s with the physical input pressed and nothing in the game
+        public void ResetState() { State = LearnState.Waiting; StateKey = StateName = ""; candKey = candName = null; candCount = 0; candReleased = false; noGameFrames = 0; }
 
         // Puro (testado). true = a new pair was learned (or changed).
         // Inputs that stay "pressed" all the time are not presses: FS25 always reported BUTTON_121 on a CSL DD, and a pedal
@@ -133,23 +140,36 @@ namespace FS25RealFFB
             List<string> btn = new List<string>(), names = new List<string>();
             foreach (string k in keys) if (runKeys[k] < IdleFrames) btn.Add(k);
             foreach (string n in fs25Names) if (runNames[n] < IdleFrames) names.Add(n);
-            if (btn.Count == 0 && names.Count == 0) { candReleased = true; return false; }   // both released: a press cycle ended
-            if (btn.Count != 1 || names.Count != 1) return false;                              // ambiguous frame (lag, two inputs): ignored, nothing reset
+            if (btn.Count == 0 && names.Count == 0)                                            // both released: a press cycle ended
+            {
+                candReleased = true; noGameFrames = 0;
+                if (State == LearnState.Detected) State = LearnState.PressAgain;
+                return false;
+            }
+            if (btn.Count == 1 && names.Count == 0)
+            {
+                if (++noGameFrames >= NoGameFrames) { State = LearnState.NoGameInput; StateKey = btn[0]; StateName = ""; }
+                return false;
+            }
+            noGameFrames = 0;
+            if (btn.Count > 1 || names.Count > 1) { State = LearnState.Conflict; StateKey = string.Join("+", btn.ToArray()); StateName = string.Join("+", names.ToArray()); return false; }
+            if (btn.Count != 1 || names.Count != 1) return false;                              // ambiguous frame (lag): ignored, nothing reset
             string key = btn[0], name = names[0].TrimEnd('-', '+');
-            if ((key[0] == 'A') != name.StartsWith("HALF_AXIS_")) { candKey = null; candCount = 0; return false; }   // pedal <-> half axis only
+            if ((key[0] == 'A') != name.StartsWith("HALF_AXIS_")) { candKey = null; candCount = 0; State = LearnState.Conflict; StateKey = key; StateName = name; return false; }   // pedal <-> half axis only
             // Two INDEPENDENT presses (press, release, press): one long press seen twice is not proof - DirectInput and
             // the game's report can lag each other by a frame or two.
             if (key == candKey && name == candName) { if (candReleased) { candCount++; candReleased = false; } }
             else { candKey = key; candName = name; candCount = 1; candReleased = false; }
-            if (candCount < 2) return false;
+            if (candCount < 2) { if (candReleased == false) { State = LearnState.Detected; StateKey = key; StateName = name; } return false; }
             string old;
-            if (Learned.TryGetValue(key, out old) && old == name) return false;
+            if (Learned.TryGetValue(key, out old) && old == name) { State = LearnState.AlreadyKnown; StateKey = key; StateName = name; return false; }
             // one FS25 name belongs to one physical key: a stale pair for the same name is dropped
             List<string> stale = new List<string>();
             foreach (KeyValuePair<string, string> kv in Learned) if (kv.Value == name && kv.Key != key) stale.Add(kv.Key);
             foreach (string s in stale) Learned.Remove(s);
             Learned[key] = name;
             LastKey = key; LastName = name;
+            State = LearnState.Learned; StateKey = key; StateName = name;
             return true;
         }
 

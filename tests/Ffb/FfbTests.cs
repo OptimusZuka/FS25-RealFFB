@@ -56,6 +56,7 @@ namespace FS25RealFFB.Tests
             WheelButtonImportTest();
             InputRouterTest();
             CenteringMonitorTest();
+            CenteringModeTest();
             ContractConditionAdapter();
             ContractTorqueAdapter();
             TorqueModelLimits();
@@ -167,13 +168,14 @@ namespace FS25RealFFB.Tests
         // measured = the base's constant-force sign is known (Measure my wheel), as on the author's CSL DD (-1)
         private static Settings DdMeasured()
         {
-            Settings s = Dd(); s.BaseDevice = "0EB7:0020"; s.ProbeDevice = "0EB7:0020"; s.ProbeConstSign = -1; return s;
+            Settings s = Dd(); s.BaseDevice = "0EB7:0020"; s.ProbeDevice = "0EB7:0020"; s.ProbeConstSign = -1; s.NewCentering = true; return s;
         }
 
         private static double ReturnTime(double kmh, double springNm, double baseDamping, double stiction, double coulomb, bool measured,
             out double overDeg, out double peakDegS, out double endDeg)
         {
             Settings s = measured ? DdMeasured() : Dd();
+            s.NewCentering = true;   // these checks are for the 0.18 centering (beta option)
             DiConditionMapper m = new DiConditionMapper();
             VirtualWheel w = new VirtualWheel();
             w.Damping = baseDamping; w.Stiction = stiction; w.Coulomb = coulomb;
@@ -539,6 +541,19 @@ namespace FS25RealFFB.Tests
 
         // 0.18 candidate: native fixed-centre spring + small static-friction helper + native damper
         // (tools/sim/centering2.py; docs/CENTERING-0.18.md). Simulated only - NOT a hardware test.
+        // 0.18.0: the 0.17.1 centering stays the default; the 0.18 centering is the beta option (Settings.NewCentering)
+        private static void CenteringModeTest()
+        {
+            Settings c = DdMeasured(); c.NewCentering = false;
+            ForceRequest r = Req(1.0, 0.8, 0.2, 0.1, 0, 0, 0, 0);
+            FfbOutput oc = new DiConditionMapper().Map(r, 0.2, 0.016, c);
+            Ok("centering mode: default is the 0.17.1 centering (offset follows the wheel, no helper)", oc.SpringOffset != 0 && oc.AuxNm == 0);
+            Settings n = DdMeasured();
+            FfbOutput on = new DiConditionMapper().Map(r, 0.2, 0.016, n);
+            Ok("centering mode: beta option uses the fixed-centre spring", on.SpringOffset == 0);
+            Ok("centering mode: a new install has the beta centering OFF and the Input Router ON", !new Settings().NewCentering && new Settings().ButtonRouter);
+        }
+
         private static void ReturnGovernorTest()
         {
             double o10, o30, o50, p10, p30, p50;

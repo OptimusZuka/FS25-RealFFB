@@ -367,6 +367,16 @@ namespace FS25RealFFB
                 Log("Realistic centering: " + (settings.RealisticCentering ? "on" : "off"));
             };
             flow.Controls.Add(realCenterBox);
+            // 0.18.0: the new centering is a beta option (default: the 0.17.1 centering)
+            CheckBox newCenterBox = Theme.Check(L.T("New self-centering (beta)"), settings.NewCentering, W);
+            newCenterBox.CheckedChanged += delegate
+            {
+                settings.NewCentering = newCenterBox.Checked;
+                try { settings.Save(); } catch { }
+                Log("Self-centering: " + (settings.NewCentering ? "new (beta, 0.18)" : "standard (0.17.1)"));
+            };
+            tips.SetToolTip(newCenterBox, L.T("Beta: a lighter, more progressive centre, using FS25's own force-feedback formula far from the centre. Still being refined; turn it off to go back to the standard centering."));
+            flow.Controls.Add(newCenterBox);
             tips.SetToolTip(realCenterBox, L.T("In real life only vehicles with mechanical steering (cars, pickups, trucks) bring the wheel back to the center. Tractors, combines, loaders, telehandlers and forklifts use hydrostatic steering: the wheel stays where you leave it. With this on, those vehicles get no centering spring."));
             // Cartao: "na vida real centra / nao centra" + porque + o que o volante faz agora
             centerCard = new Panel(); centerCard.Width = W; centerCard.Height = 124; centerCard.BackColor = Theme.Card;
@@ -485,6 +495,27 @@ namespace FS25RealFFB
             UpdatePedalLabels();
 
             flow = pages[3];
+            // 0.18: wheel buttons go through FS25's own controls (Input Router). Nothing to set up; the assistant is
+            // only for an input that does not work.
+            flow.Controls.Add(Theme.Section(L.T("Wheel buttons & pedals"), W));
+            Label rhint = new Label();
+            rhint.Text = L.T("Your wheel's buttons, D-pad and extra pedals use the bindings you already have in FS25. Nothing to set up. If one of them does not work, use the assistant below.");
+            rhint.Width = W; rhint.Height = 40; rhint.ForeColor = Theme.Muted;
+            flow.Controls.Add(rhint);
+            Button learnB = Theme.Btn(L.T("Learn Buttons & Pedals"), W, 34, true);
+            learnB.Click += delegate { OpenLearnAssistant(); };
+            flow.Controls.Add(learnB);
+            tips.SetToolTip(learnB, L.T("Only when a button or pedal does not work: the app learns which FS25 input it is. Your FS25 bindings are not changed."));
+            CheckBox routerBox = Theme.Check(L.T("Use FS25's own controls for the wheel buttons (recommended)"), settings.ButtonRouter, W);
+            routerBox.CheckedChanged += delegate
+            {
+                settings.ButtonRouter = routerBox.Checked;
+                Log("Input router: " + (routerBox.Checked ? "ON" : "OFF (keyboard keys)") + ". Your FS25 bindings are not changed.");
+                try { settings.Save(); } catch { }
+            };
+            flow.Controls.Add(routerBox);
+            tips.SetToolTip(routerBox, L.T("On: the mod gives the buttons to FS25's own controls, in every context of the game. Off, or with an older mod: the app presses keyboard keys instead (only while FS25 is in front)."));
+
             flow.Controls.Add(Theme.Section(L.T("Buttons -> keys (optional)"), W));
             Label hint = new Label();
             hint.Text = L.T("The wheel's buttons work by themselves: the app reads your FS25 bindings and presses the keyboard key of each action. Use this only for extra keys.");
@@ -493,14 +524,6 @@ namespace FS25RealFFB
             CheckBox keysBox = Theme.Check(L.T("Also translate other controllers (set up by hand)"), settings.KeysOn, W);
             keysBox.CheckedChanged += delegate { settings.KeysOn = keysBox.Checked; if (mapper != null && !keysBox.Checked) mapper.ReleaseAll(); try { settings.Save(); } catch { } };
             flow.Controls.Add(keysBox);
-            CheckBox routerBox = Theme.Check(L.T("Experimental: wheel buttons through FS25's own controls (no keyboard keys)"), settings.ButtonRouter, W);
-            routerBox.CheckedChanged += delegate
-            {
-                settings.ButtonRouter = routerBox.Checked;
-                Log("Input router (experimental): " + (routerBox.Checked ? "ON" : "OFF") + ". Your FS25 bindings are not changed.");
-                try { settings.Save(); } catch { }
-            };
-            flow.Controls.Add(routerBox);
             FlowLayoutPanel brow = new FlowLayoutPanel();
             brow.FlowDirection = FlowDirection.LeftToRight; brow.Width = W; brow.Height = 38; brow.WrapContents = false; brow.Margin = new Padding(0);
             Button addB = Theme.Btn(L.T("Add button"), 176, 30, false);
@@ -1153,6 +1176,7 @@ namespace FS25RealFFB
             double age;
             TelemetryFrame tf = telemetry.GetLatest(out age);
             int st = (tf != null && age < 1500) ? tf.RouterStatus : int.MinValue;
+            routerStatusNow = st;
             if (settings.ButtonRouter && st != lastRouterStatus) { lastRouterStatus = st; Log("Input router: " + RouterText(st)); }
             SortedSet<string> names = new SortedSet<string>(StringComparer.Ordinal);
             if (on)
@@ -1198,6 +1222,56 @@ namespace FS25RealFFB
             }
         }
         private double gameHoldsCheckMs;
+
+        private int routerStatusNow = int.MinValue;
+        private ButtonLearnForm learnForm;
+        private bool learnFfbWasOn, ffbAfterGameClose;
+
+        // 0.18: "Learn Buttons & Pedals". Same setup mode as below (wheel visible to FS25, force feedback off), with a
+        // window that shows what is being learned. Cancel drops what was learned in this session.
+        private void OpenLearnAssistant()
+        {
+            if (learnForm != null) { learnForm.Activate(); return; }
+            if (wheel == null || !wheel.IsOpen) { MessageBox.Show(this, L.T("No wheel is open. Connect the wheel and try again."), "FS25 RealFFB"); return; }
+            if (wheelSetup) { MessageBox.Show(this, L.T("Finish the wheel buttons setup first (\"Done: hide the wheel again\")."), "FS25 RealFFB"); return; }
+            if (!HidHideControl.Available || !settings.AutoHide)
+            {
+                MessageBox.Show(this, L.T("The wheel is not hidden from FS25, so you can set up its buttons in the game as usual."), "FS25 RealFFB");
+                return;
+            }
+            if (!settings.ButtonRouter) { settings.ButtonRouter = true; try { settings.Save(); } catch { } Log("Input router: ON (needed by the learning assistant)."); }
+            if (routerVid != wheel.OpenVid || routerPid != wheel.OpenPid)
+            {
+                routerVid = wheel.OpenVid; routerPid = wheel.OpenPid; routerRest = null; routerRestTicks = 0;
+                try { routerMap = Fs25DeviceMap.Find(GameEdition.ProfileDir(), routerVid, routerPid, null); } catch { routerMap = null; }
+                learner.Load(ButtonLearner.FileFor(routerVid, routerPid), routerVid, routerPid);
+            }
+            Dictionary<string, string> snapshot = new Dictionary<string, string>(learner.Learned);
+            learnFfbWasOn = enableBox.Checked;
+            enableBox.Checked = false;   // no forces while the game can read the wheel
+            wheelSetup = true;
+            learner.ResetState();
+            Log("Learn Buttons & Pedals: started - wheel shown to FS25 -> " + HidHideControl.Off());
+            learnForm = new ButtonLearnForm(learner, delegate { return routerStatusNow; }, WheelLabel(wheel.DeviceName), routerVid, routerPid);
+            learnForm.FormClosed += delegate
+            {
+                bool keep = learnForm.Keep;
+                learnForm = null;
+                if (!keep) { learner.Learned.Clear(); foreach (KeyValuePair<string, string> kv in snapshot) learner.Learned[kv.Key] = kv.Value; }
+                learner.Save(ButtonLearner.FileFor(routerVid, routerPid));
+                wheelSetup = false;
+                Log("Learn Buttons & Pedals: " + (keep ? "finished" : "cancelled (nothing new kept)") + " - " + learner.Learned.Count + " pair(s); wheel hidden again -> " + HidHideControl.On());
+                if (ButtonMapper.GameRunning())
+                {
+                    // HidHide only blocks NEW opens: FS25 keeps reading the wheel until it is closed. Buttons and force
+                    // feedback wait for that (no double actions, no fight over the motor).
+                    gameHoldsWheel = true; gameHoldsCheckMs = 0; ffbAfterGameClose = learnFfbWasOn;
+                    MessageBox.Show(this, L.T("FS25 is still open and keeps using the wheel until you close it.\n\nClose FS25 and start it again. Force feedback turns back on by itself when FS25 is closed."), "FS25 RealFFB");
+                }
+                else if (learnFfbWasOn) enableBox.Checked = true;
+            };
+            learnForm.Show(this);
+        }
 
         private void ToggleWheelSetup(Button b)
         {
@@ -1468,7 +1542,11 @@ namespace FS25RealFFB
                 if (gameHoldsWheel && now >= gameHoldsCheckMs)
                 {
                     gameHoldsCheckMs = now + 2000;
-                    if (!ButtonMapper.GameRunning()) { gameHoldsWheel = false; Log("Wheel buttons: FS25 was closed; the hidden wheel's buttons are translated again."); }
+                    if (!ButtonMapper.GameRunning())
+                    {
+                        gameHoldsWheel = false; Log("Wheel buttons: FS25 was closed; the hidden wheel's buttons are translated again.");
+                        if (ffbAfterGameClose) { ffbAfterGameClose = false; enableBox.Checked = true; Log("Force feedback back on (FS25 no longer reads the wheel)."); }
+                    }
                 }
                 bool wheelBtns = wheelOpen && !(hidden && gameHoldsWheel);
                 if (buttonBridge != null) RouterTick(wheelOpen, hidden);

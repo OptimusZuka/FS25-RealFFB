@@ -44,7 +44,8 @@ namespace FS25RealFFB
         // Ponte de comandos (direcao e pedais para o jogo)
         public bool BridgeOn = true;
         public bool KeysOn = false;
-        public bool ButtonRouter = false;   // 0.18 experimental: wheel buttons through the game's own input system (mod)
+        public bool ButtonRouter = true;    // 0.18: wheel buttons through the game's own input system (mod); keys = fallback
+        public bool NewCentering = false;   // 0.18 beta: fixed-centre centering with FS25's own force formula (off = 0.17.1 centering)
         public bool AutoHide = true;
         public bool PerVehicle = true;  // afinacoes de FFB guardadas por veiculo
         public bool OpenGame = true;   // 0.15.1: o atalho do ambiente de trabalho tambem abre o FS25
@@ -178,6 +179,7 @@ namespace FS25RealFFB
             sb.AppendLine("BridgeOn=" + (BridgeOn ? "1" : "0"));
             sb.AppendLine("KeysOn=" + (KeysOn ? "1" : "0"));
             sb.AppendLine("ButtonRouter=" + (ButtonRouter ? "1" : "0"));
+            sb.AppendLine("NewCentering=" + (NewCentering ? "1" : "0"));
             sb.AppendLine("AutoHide=" + (AutoHide ? "1" : "0"));
             sb.AppendLine("AutoFfb=" + (AutoFfb ? "1" : "0"));
             sb.AppendLine("OpenGame=" + (OpenGame ? "1" : "0"));
@@ -249,6 +251,7 @@ namespace FS25RealFFB
                         case "BridgeOn": s.BridgeOn = v == "1"; break;
                         case "KeysOn": s.KeysOn = v == "1"; break;
                         case "ButtonRouter": s.ButtonRouter = v == "1"; break;
+                        case "NewCentering": s.NewCentering = v == "1"; break;
                         case "AutoHide": s.AutoHide = v == "1"; break;
                         case "AutoFfb": s.AutoFfb = v == "1"; break;
                         case "OpenGame": s.OpenGame = v == "1"; break;

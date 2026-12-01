@@ -29,7 +29,7 @@ namespace FS25RealFFB
         public const double MainSatDeg = 45.0;     // main spring reaches its force here (or later, DirectInput slope limit)
         public const double AuxDeg = 3.0;          // helper shape width (tanh)
         public const double AuxFullAtNm = 0.3;     // helper fades in with the centering force (none when parked)
-        public const int CenterDamp = 400;   // 0.18: was 1000 - heavy when turning (the CSL DD already brakes ~0.005 Nm per deg/s by itself, bench 01/12/2026)        // minimum native damper while centering
+        public const int CenterDamp = 400;         // minimum native damper while centering (was 1000: heavy when turning; the CSL DD brakes ~0.005 Nm per deg/s by itself, bench 01/12/2026)
         public const double AuxDefaultNm = 0.16;   // helper force when the base's friction was not measured
         public bool AuxActive { get; private set; }
         // helper force: a bit above the measured static friction when known, otherwise the CSL DD value; never > 0.22 Nm
@@ -107,7 +107,23 @@ namespace FS25RealFFB
             o.SinePeriodUs = (int)(1000000 / Math.Max(1.0, r.TextureHz));
             o.EngineMag = s.ToMag(r.EngineNm);
             o.EnginePeriodUs = (int)(1000000 / Math.Max(1.0, r.EngineHz));
-            if (!s.GearDriven && !r.Follow && o.SpringSat > 0 && Ok(wheelPos))
+            AuxActive = false;
+            if (!s.GearDriven && !r.Follow && !s.NewCentering && o.SpringCoef >= 200 && o.SpringSat > 0 && Ok(wheelPos))
+            {
+                // 0.17.1 centering (default in 0.18.0; the 0.18 centering below is the beta option "NewCentering").
+                // Static: the force depends only on the wheel position and the physics request, never on the wheel speed.
+                // Shape sat * tanh(|x| / StaticShapeU); damping that grows near the centre, from the POSITION only.
+                o.SpringCoef = 10000;
+                double x = Clamp(wheelPos, -1, 1) * 10000.0, ax = Math.Abs(x);
+                double want = o.SpringSat * Math.Tanh(ax / StaticShapeU);
+                o.SpringOffset = ax < 1 ? 0 : (int)Math.Round(Clamp(x - Math.Sign(x) * want * 10000.0 / o.SpringCoef, -10000, 10000));
+                if (ax < CenterDampWidth)
+                {
+                    o.DamperCoef = Math.Max(o.DamperCoef, (int)(CenterDampCoef * (1.0 - ax / CenterDampWidth)));
+                    o.DamperSat = Math.Max(o.DamperSat, o.SpringSat);
+                }
+            }
+            else if (!s.GearDriven && !r.Follow && s.NewCentering && o.SpringSat > 0 && Ok(wheelPos))
             {
                 // 0.18 (candidate): NATIVE FIXED-CENTRE centering. Nothing follows the wheel and nothing depends on how
                 // fast it moves. Chosen by simulation (tools/sim/centering2.py, 217 candidates, 5 base models, latency
