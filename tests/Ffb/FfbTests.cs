@@ -333,7 +333,7 @@ namespace FS25RealFFB.Tests
             Ok("router names: HALF_AXIS_n is FS25's axis 10+n (file logical 12 = HALF_AXIS_3), no default for pedals",
                 ButtonNames.Names(new List<string> { "A6" }, map, null).Contains("HALF_AXIS_3") && ButtonNames.Names(new List<string> { "A2" }, null, null).Count == 0);
             Ok("router learning: G920 clutch ships with the app", ButtonLearner.KnownPairs(0x046D, 0xC262)["A6"] == "HALF_AXIS_3");
-            Ok("router learning: pairs known from real wheels ship with the app (CSL DD horn)", ButtonLearner.KnownPairs(0x0EB7, 0x0020)["B26"] == "BUTTON_31" && ButtonLearner.KnownPairs(0x046D, 0xC262).Count == 0);
+            Ok("router learning: pairs known from real wheels ship with the app (CSL DD horn)", ButtonLearner.KnownPairs(0x0EB7, 0x0020)["B26"] == "BUTTON_31" && ButtonLearner.KnownPairs(0x044F, 0xB696).Count == 0);
             string x = ButtonBridge.Format(42, true, "044F", "B696", new string[] { "BUTTON_1", "BUTTON_5" }, new List<string> { "7+BUTTON_5", "8+BUTTON_1" }, 1, 3);
             Ok("router bridge: fixed size line with state, transitions and wheel id",
                 x.Length == 1024 && x.Contains("q=\"000042\"") && x.Contains("e=\"1\"") && x.Contains("v=\"044F\" p=\"B696\"") && x.Contains("n=\"BUTTON_1 BUTTON_5\"") && x.Contains("t=\"7+BUTTON_5,8+BUTTON_1\""));
