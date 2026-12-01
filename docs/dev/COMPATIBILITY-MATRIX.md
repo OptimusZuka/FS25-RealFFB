@@ -28,7 +28,8 @@ Rules:
 | Fanatec ClubSport DD / DD+ | D / U | DirectInput | No USB ID in the catalog yet: works through capabilities, peak torque must be set. |
 | Logitech G29 | **C** | DirectInput (Logitech driver) | Tested and confirmed working by TheNobunaga. G HUB centering spring must be off. |
 | Logitech G27 | **C** | DirectInput (Logitech driver) | Tested and confirmed working by barbudo_nippon ([twitch.tv/barbudo_nippon](https://twitch.tv/barbudo_nippon)). G HUB centering spring must be off. |
-| Logitech G920, G923, G25, Driving Force GT, PRO Racing Wheel | D | DirectInput (Logitech driver) | G HUB centering spring must be off. |
+| Logitech G920 (046D:C262) | **C** | DirectInput (Logitech driver) | Tested and confirmed working by **ByFe**: force feedback, all wheel buttons and the clutch used as a button, through the Input Router. His logs and device-file digging found the pedal numbering and the brake/clutch axis mix-up. Thank you! G HUB centering spring must be off. |
+| Logitech G923, G25, Driving Force GT, PRO Racing Wheel | D | DirectInput (Logitech driver) | G HUB centering spring must be off. |
 | Logitech TRUEFORCE | **N** | Proprietary SDK (partners only) | Standard FFB still works. |
 | Thrustmaster T128, T150, TMX, T248, T300 RS, TX, T500 RS, T-GT, TS-XW, TS-PC, T818 | D | DirectInput (Thrustmaster driver) | Peak torque per model not in the catalog: calibrate. T150: PS3 switch position on PC. |
 | MOZA R5 | **C** | DirectInput | Tested and confirmed working by Birchmachine. Identified by USB ID 346E:0004; peak torque 5.5 Nm set automatically and used as the hard ceiling (0.15). |

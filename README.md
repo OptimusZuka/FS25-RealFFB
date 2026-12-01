@@ -31,7 +31,7 @@
 
 <p align="center">PayPal or card · no account needed</p>
 
-> 🙏 **Special thanks to TheNobunaga**, who tirelessly tested the mod build after build and kept sending honest, detailed feedback. Thanks to him, the force feedback is finely tuned and the Logitech **G29**, the wheel most of the community drives with, is confirmed compatible. Thanks also to **barbudo_nippon** <a href="https://twitch.tv/barbudo_nippon" title="barbudo_nippon on Twitch"><img src="https://cdn.simpleicons.org/twitch/9146FF" alt="Twitch" width="16" height="16"></a>, who tested the Logitech **G27**.
+> 🙏 **Special thanks to TheNobunaga**, who tirelessly tested the mod build after build and kept sending honest, detailed feedback. Thanks to him, the force feedback is finely tuned and the Logitech **G29**, the wheel most of the community drives with, is confirmed compatible. Thanks also to **barbudo_nippon** <a href="https://twitch.tv/barbudo_nippon" title="barbudo_nippon on Twitch"><img src="https://cdn.simpleicons.org/twitch/9146FF" alt="Twitch" width="16" height="16"></a>, who tested the Logitech **G27**, and to **ByFe**, who tested the Logitech **G920** and helped track down the wheel button and pedal bugs.
 
 ---
 
@@ -93,8 +93,8 @@ FS25 RealFFB talks to the wheel through standard **DirectInput** force feedback,
 
 | Status | Wheels |
 |---|---|
-| ✅ **Confirmed** (tested on real hardware) | Fanatec **CSL DD 8 Nm** · Logitech **G29** · Logitech **G27** · MOZA **R5** |
-| 📄 **Documented** (standard DirectInput, not tested yet) | Fanatec GT DD Pro, Podium DD1/DD2, ClubSport, CSL Elite · Logitech G920, G923, G PRO, G25 · Thrustmaster T150 to T818 · MOZA R3, R9 to R21 · Simucube 2 · Simagic · Asetek, Cammus, VRS |
+| ✅ **Confirmed** (tested on real hardware) | Fanatec **CSL DD 8 Nm** · Logitech **G29** · Logitech **G27** · Logitech **G920** · MOZA **R5** |
+| 📄 **Documented** (standard DirectInput, not tested yet) | Fanatec GT DD Pro, Podium DD1/DD2, ClubSport, CSL Elite · Logitech G923, G PRO, G25 · Thrustmaster T150 to T818 · MOZA R3, R9 to R21 · Simucube 2 · Simagic · Asetek, Cammus, VRS |
 | 🧪 **Experimental** | PXN · the "computed torque" output mode |
 | ❌ **Not supported** | Logitech TRUEFORCE (proprietary SDK; normal force feedback still works) |
 
