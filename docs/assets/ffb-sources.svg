@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 450" width="900" height="450" role="img" aria-labelledby="t d">
+<title id="t">Where the forces come from</title><desc id="d">FS25 telemetry (speed, mass, steering type, wheel angles, suspension, surface, engine, collisions) is read by the mod and sent to the app, which computes self-centering, hydraulic resistance, damping, terrain bumps, suspension, engine vibration, surface texture and impacts, and sends them to the wheel as DirectInput spring, damper, friction, constant and periodic effects.</desc>
+<rect width="900" height="450" rx="14" fill="#111214"/>
+<defs><marker id="a8b9097" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8b9097"/></marker><marker id="affcc00" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ffcc00"/></marker></defs>
+<text x="40.0" y="38.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="19" fill="#e8e9eb" text-anchor="start" font-weight="600">Where the forces come from</text>
+<rect x="40.0" y="80.0" width="200.0" height="330.0" rx="10" fill="#1c1f23" stroke="#8b9097" stroke-width="1.5"/>
+<text x="140.0" y="245.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="14" fill="#e8e9eb" text-anchor="middle" font-weight="600"></text>
+<text x="140.0" y="106.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="14" fill="#e8e9eb" text-anchor="middle" font-weight="600">FS25 + RealFFB mod</text>
+<text x="60.0" y="140.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="12.5" fill="#b7bbc1" text-anchor="start" font-weight="400">• speed, mass</text>
+<text x="60.0" y="176.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="12.5" fill="#b7bbc1" text-anchor="start" font-weight="400">• steering type</text>
+<text x="60.0" y="212.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="12.5" fill="#b7bbc1" text-anchor="start" font-weight="400">• wheel angles</text>
+<text x="60.0" y="248.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="12.5" fill="#b7bbc1" text-anchor="start" font-weight="400">• suspension</text>
+<text x="60.0" y="284.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="12.5" fill="#b7bbc1" text-anchor="start" font-weight="400">• surface</text>
+<text x="60.0" y="320.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="12.5" fill="#b7bbc1" text-anchor="start" font-weight="400">• engine RPM, load</text>
+<text x="60.0" y="356.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="12.5" fill="#b7bbc1" text-anchor="start" font-weight="400">• collisions</text>
+<text x="450.0" y="72.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="13" fill="#8b9097" text-anchor="middle" font-weight="600">RealFFB app (60 Hz)</text>
+<rect x="320.0" y="82.0" width="260.0" height="32.0" rx="8" fill="#1c1f23" stroke="#4ea8ff" stroke-width="1.5"/>
+<text x="450.0" y="103.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="13" fill="#e8e9eb" text-anchor="middle" font-weight="600">Self-centering</text>
+<rect x="320.0" y="123.0" width="260.0" height="32.0" rx="8" fill="#1c1f23" stroke="#4ea8ff" stroke-width="1.5"/>
+<text x="450.0" y="144.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="13" fill="#e8e9eb" text-anchor="middle" font-weight="600">Hydraulic resistance</text>
+<rect x="320.0" y="164.0" width="260.0" height="32.0" rx="8" fill="#1c1f23" stroke="#4ea8ff" stroke-width="1.5"/>
+<text x="450.0" y="185.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="13" fill="#e8e9eb" text-anchor="middle" font-weight="600">Damping</text>
+<rect x="320.0" y="205.0" width="260.0" height="32.0" rx="8" fill="#1c1f23" stroke="#ff9f43" stroke-width="1.5"/>
+<text x="450.0" y="226.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="13" fill="#e8e9eb" text-anchor="middle" font-weight="600">Terrain bumps</text>
+<rect x="320.0" y="246.0" width="260.0" height="32.0" rx="8" fill="#1c1f23" stroke="#ff9f43" stroke-width="1.5"/>
+<text x="450.0" y="267.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="13" fill="#e8e9eb" text-anchor="middle" font-weight="600">Suspension</text>
+<rect x="320.0" y="287.0" width="260.0" height="32.0" rx="8" fill="#1c1f23" stroke="#e5484d" stroke-width="1.5"/>
+<text x="450.0" y="308.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="13" fill="#e8e9eb" text-anchor="middle" font-weight="600">Engine vibration</text>
+<rect x="320.0" y="328.0" width="260.0" height="32.0" rx="8" fill="#1c1f23" stroke="#4ade80" stroke-width="1.5"/>
+<text x="450.0" y="349.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="13" fill="#e8e9eb" text-anchor="middle" font-weight="600">Surface texture</text>
+<rect x="320.0" y="369.0" width="260.0" height="32.0" rx="8" fill="#1c1f23" stroke="#ff9f43" stroke-width="1.5"/>
+<text x="450.0" y="390.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="13" fill="#e8e9eb" text-anchor="middle" font-weight="600">Impacts</text>
+<line x1="240.0" y1="245.0" x2="314.0" y2="245.0" stroke="#8b9097" stroke-width="2" marker-end="url(#a8b9097)"/>
+<text x="760.0" y="72.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="13" fill="#8b9097" text-anchor="middle" font-weight="600">DirectInput effects → wheel</text>
+<rect x="660.0" y="82.0" width="200.0" height="52.0" rx="8" fill="#1c1f23" stroke="#ffcc00" stroke-width="1.5"/>
+<text x="760.0" y="104.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="13.5" fill="#e8e9eb" text-anchor="middle" font-weight="600">Spring</text>
+<text x="760.0" y="122.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="11" fill="#b7bbc1" text-anchor="middle" font-weight="400">centering</text>
+<rect x="660.0" y="148.0" width="200.0" height="52.0" rx="8" fill="#1c1f23" stroke="#ffcc00" stroke-width="1.5"/>
+<text x="760.0" y="170.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="13.5" fill="#e8e9eb" text-anchor="middle" font-weight="600">Damper</text>
+<text x="760.0" y="188.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="11" fill="#b7bbc1" text-anchor="middle" font-weight="400">damping, hydraulics</text>
+<rect x="660.0" y="214.0" width="200.0" height="52.0" rx="8" fill="#1c1f23" stroke="#ffcc00" stroke-width="1.5"/>
+<text x="760.0" y="236.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="13.5" fill="#e8e9eb" text-anchor="middle" font-weight="600">Friction</text>
+<text x="760.0" y="254.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="11" fill="#b7bbc1" text-anchor="middle" font-weight="400">hydraulics</text>
+<rect x="660.0" y="280.0" width="200.0" height="52.0" rx="8" fill="#1c1f23" stroke="#ffcc00" stroke-width="1.5"/>
+<text x="760.0" y="302.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="13.5" fill="#e8e9eb" text-anchor="middle" font-weight="600">Constant</text>
+<text x="760.0" y="320.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="11" fill="#b7bbc1" text-anchor="middle" font-weight="400">bumps, impacts</text>
+<rect x="660.0" y="346.0" width="200.0" height="52.0" rx="8" fill="#1c1f23" stroke="#ffcc00" stroke-width="1.5"/>
+<text x="760.0" y="368.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="13.5" fill="#e8e9eb" text-anchor="middle" font-weight="600">Periodic</text>
+<text x="760.0" y="386.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="11" fill="#b7bbc1" text-anchor="middle" font-weight="400">engine, texture</text>
+<line x1="580.0" y1="245.0" x2="654.0" y2="245.0" stroke="#ffcc00" stroke-width="2" marker-end="url(#affcc00)"/>
+<text x="40.0" y="436.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="12" fill="#8b9097" text-anchor="start" font-weight="400">All forces are capped by Maximum force; STOP / Esc and a 150 ms watchdog cut them instantly.</text>
+</svg>

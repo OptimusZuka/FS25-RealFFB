@@ -1,6 +1,30 @@
-# Centering 0.18 (candidate): native fixed-centre spring
+# Centering 0.18 (beta option): native fixed-centre spring
 
-Branch `experimental/centering`, on top of `experimental/input-router`. Not released. Validated only in simulation.
+**In v0.18.0 this is a beta option, off by default** (Force feedback → *New self-centering (beta)*); the 0.17.1 centering stays the default. It is not declared finished: see [KNOWN-ISSUES.md](KNOWN-ISSUES.md).
+
+<p align="center"><img src="assets/centering-curves.svg" alt="Requested centering force vs wheel angle: 0.17.1 and 0.18 beta" width="900"></p>
+
+## What happened after the first candidate (1 Dec 2026)
+
+1. **Real bench test (Measure my wheel, release trials).**
+   - Setup: CSL DD, released from 296° with this centering.
+   - Damper 1000: within 5° after 2.64 s, overshoot 1°. Damper 3000: 4.33 s. Damper 6000: not within 5° after 5 s.
+   - Spring and damper alone do not oscillate.
+   - A model fitted to all six bench measurements (`tools/sim/fit_bench.py`) gives about 0.14 Nm of friction and about 0.005 Nm per °/s of built-in damping. That built-in damping is what makes the return slow, not the app's spring.
+2. **FS25's own force-feedback formula** (`Drivable.lua`):
+   - the force grows with the angle, is full from 17 km/h and zero under 2 km/h;
+   - the mod captures it from the game, or computes the same formula when the game does not call it;
+   - far from the centre the beta uses it when it is larger than the app's request (force 1 = Maximum force);
+   - near the centre the game's force is below the base's friction, and alone it leaves the wheel 15-20° off, so the app's spring stays.
+3. **Road bumps were the real "stop and come back".**
+   - In a truck trace the bump force reached ±0.8-1.4 Nm, as much as the whole centering.
+   - Fixes: a 0.1 s high-pass (the slow body roll from steering is not a bump), the measured force sign, and road bumps capped at 0.5 Nm × Bumps. These apply in both centering modes.
+   - Before/after in [road-bumps.svg](assets/road-bumps.svg).
+4. **Damper lowered from 1000 to 400** (lighter when turning; the base already brakes a lot by itself).
+
+The rest of this page is the original design note of the candidate.
+
+---
 
 ## What other games do (and what FS25 can use)
 

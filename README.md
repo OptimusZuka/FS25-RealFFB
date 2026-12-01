@@ -13,10 +13,12 @@
 </p>
 
 <p align="center">
-  <a href="../../releases/tag/v0.17.1"><b>⬇ Download v0.17.1 (beta)</b></a> ·
+  <a href="../../releases/tag/v0.18.0"><b>⬇ Download v0.18.0 (beta)</b></a> ·
   <a href="https://optimuszuka.itch.io/fs25-realffb">🎮 Also on itch.io</a> ·
   <a href="docs/INSTALL.md">Installation guide</a> ·
-  <a href="docs/dev/COMPATIBILITY-MATRIX.md">Supported wheels</a> ·
+  <a href="docs/COMPATIBILITY.md">Supported wheels</a> ·
+  <a href="docs/BUTTONS.md">Wheel buttons</a> ·
+  <a href="docs/FAQ.md">FAQ</a> ·
   <a href="docs/TROUBLESHOOTING.md">Troubleshooting</a> ·
   <a href="https://ko-fi.com/optimuszuka"><b>☕ Support on Ko-fi</b></a>
 </p>
@@ -31,7 +33,7 @@
 
 <p align="center">PayPal or card · no account needed</p>
 
-> 🙏 **Special thanks to TheNobunaga**, who tirelessly tested the mod build after build and kept sending honest, detailed feedback. Thanks to him, the force feedback is finely tuned and the Logitech **G29**, the wheel most of the community drives with, is confirmed compatible. Thanks also to **barbudo_nippon** <a href="https://twitch.tv/barbudo_nippon" title="barbudo_nippon on Twitch"><img src="https://cdn.simpleicons.org/twitch/9146FF" alt="Twitch" width="16" height="16"></a>, who tested the Logitech **G27**, and to **ByFe**, who tested the Logitech **G920** and helped track down the wheel button and pedal bugs.
+> 🙏 **Special thanks to TheNobunaga**, who tirelessly tested the mod build after build and kept sending honest, detailed feedback. Thanks to him, the force feedback is finely tuned and the Logitech **G29**, the wheel most of the community drives with, is confirmed compatible. Thanks also to **barbudo_nippon** <a href="https://twitch.tv/barbudo_nippon" title="barbudo_nippon on Twitch"><img src="https://cdn.simpleicons.org/twitch/9146FF" alt="Twitch" width="16" height="16"></a>, who tested the Logitech **G27**, and to **ByFe**, who tested the Logitech **G920** build after build and helped track down the wheel button, pedal and vehicle-switching bugs behind the new native game input in 0.18.
 
 ---
 
@@ -47,6 +49,20 @@ Farming Simulator 25 supports steering wheels, but its force feedback is almost 
   <img src="docs/screenshot-app.png" alt="FS25 RealFFB: settings, live commands and forces" width="900">
   <br><sub>Real screenshot of the v0.15.1 interface: settings on the left, live commands and forces on the right. Captured automatically on GitHub's build server, with no wheel and no game, which is why it shows "HidHide is not installed" and "NOT OPEN".</sub>
 </p>
+
+## New in 0.18
+
+**Your wheel's buttons now go straight into Farming Simulator's own controls.** The bindings you already have keep working, the game decides what each button does in each situation, and nothing is faked through the keyboard anymore. No remapping, no extra drivers.
+
+<p align="center">
+  <img src="docs/assets/input-old-vs-new.svg" alt="Old keyboard path vs native game input: wheel, RealFFB app, RealFFB mod, FS25 action system" width="900">
+</p>
+
+- **A button that does not work?** Open **Buttons → Learn Buttons & Pedals**, press it twice, done. Only needed when something does not work. [How it works](docs/BUTTONS.md)
+- **New self-centering (beta):** lighter and more progressive near the centre. Optional; still being refined. [Details](docs/CENTERING-0.18.md)
+- **Road bumps no longer fight the centering**, the clutch pedal reaches the game, and the installer supports Steam, GIANTS, Epic and Microsoft Store.
+
+Full notes: [CHANGELOG](CHANGELOG.md) · Known issues: [KNOWN-ISSUES.md](docs/KNOWN-ISSUES.md)
 
 ## Live vehicle view
 
@@ -93,12 +109,13 @@ FS25 RealFFB talks to the wheel through standard **DirectInput** force feedback,
 
 | Status | Wheels |
 |---|---|
-| ✅ **Confirmed** (tested on real hardware) | Fanatec **CSL DD 8 Nm** · Logitech **G29** · Logitech **G27** · Logitech **G920** · MOZA **R5** |
-| 📄 **Documented** (standard DirectInput, not tested yet) | Fanatec GT DD Pro, Podium DD1/DD2, ClubSport, CSL Elite · Logitech G923, G PRO, G25 · Thrustmaster T150 to T818 · MOZA R3, R9 to R21 · Simucube 2 · Simagic · Asetek, Cammus, VRS |
-| 🧪 **Experimental** | PXN · the "computed torque" output mode |
+| ✅ **Confirmed working** | Fanatec **CSL DD 8 Nm** · Logitech **G920** (incl. native button input) |
+| 🟡 **Partially tested** (force feedback confirmed) | Logitech **G29** · Logitech **G27** · MOZA **R5** (button reports open) |
+| 🟠 **Known issues** (reports open) | Thrustmaster **T248**, **T300 RS GT** (buttons) · CAMMUS **C5** (no force feedback yet) |
+| 📄 **Profile only, not tested yet** | Fanatec GT DD Pro, Podium, ClubSport, CSL Elite · Logitech G923, G PRO, G25 · Thrustmaster T150 to T818 · MOZA R3, R9 to R21 · Simucube 2 · Simagic · Asetek, VRS |
 | ❌ **Not supported** | Logitech TRUEFORCE (proprietary SDK; normal force feedback still works) |
 
-Full details, notes per model and how levels are decided: **[Compatibility matrix](docs/dev/COMPATIBILITY-MATRIX.md)**.
+Per wheel and per feature (force feedback, pedals, clutch, buttons, D-pad, native input), with testers: **[Compatibility](docs/COMPATIBILITY.md)**.
 
 > **Installer:** HidHide is set up automatically for any wheel that Windows reports with force feedback, of any brand. See [how the wheel is set up](docs/INSTALL.md#how-the-wheel-is-set-up-in-hidhide).
 
@@ -106,7 +123,7 @@ Own a wheel that is not confirmed yet? Open the app → **Hardware** → **Measu
 
 ## Install
 
-1. Open the **[latest release (v0.17.1)](../../releases/tag/v0.17.1)** and download `FS25_RealFFB_Setup_0.17.1.exe`.
+1. Open the **[latest release (v0.18.0)](../../releases/tag/v0.18.0)** and download `FS25_RealFFB_Setup_0.18.0.exe`.
    You can also download the same installer from [itch.io](https://optimuszuka.itch.io/fs25-realffb).
 2. Run it and follow the steps. The installer finds the game, installs HidHide and sets up your wheel by itself. Then unplug and replug the wheel's USB cable once.
 3. Open the **FS25 RealFFB** shortcut. It starts the app and the game.
@@ -133,6 +150,11 @@ Nothing to compile, no Python, no Visual Studio. The installer:
 
 1. **The mod** (`FS25_RealFFBTelemetry`) reads speed, mass, surface, suspension, engine state, steering type and steering angle. It sends them to the app through a local Windows pipe.
 2. **RealFFB.exe** computes the forces in newton-metres and sends them to the wheel through DirectInput in exclusive mode: speed-dependent centering, damping and friction, bumps, surface texture and engine vibration.
+3. **Wheel buttons** go back the other way: the app reads them and the mod hands them to FS25's own controls.
+
+<p align="center">
+  <img src="docs/assets/ffb-sources.svg" alt="Where the forces come from: FS25 telemetry, the app's force sources, and the DirectInput effects sent to the wheel" width="900">
+</p>
 3. **HidHide** ([Nefarius](https://github.com/nefarius/HidHide)) hides the wheel from the game, so only RealFFB.exe controls its force feedback. When the app closes, the wheel works normally in other games again.
 4. **The command bridge** passes your steering and pedals back to the game through a small local file that the mod reads every frame.
 
@@ -140,11 +162,13 @@ Nothing to compile, no Python, no Visual Studio. The installer:
 
 **Is it free?** Yes, FS25 RealFFB is free to download and use for personal, non-commercial use.
 
-**Does it work with the GIANTS eShop (or Epic) version, not Steam?** Yes. From 0.17.2 the installer asks which version you play (Steam, GIANTS eShop, Epic Games or Microsoft Store) and shows the game folder and the mods folder it found, so you can confirm them or pick others (handy if your game or your mods are on another drive). The app then opens that version of the game directly instead of going through Steam.
+**Does it work with the GIANTS eShop (or Epic) version, not Steam?** Yes. From 0.18.0 the installer asks which version you play (Steam, GIANTS eShop, Epic Games or Microsoft Store) and shows the game folder and the mods folder it found, so you can confirm them or pick others (handy if your game or your mods are on another drive). The app then opens that version of the game directly instead of going through Steam.
 
-**Does it work with the Microsoft Store / Xbox app / Game Pass edition?** From 0.15.2 the installer and the app find that edition too (its profile and mods are in a different folder from Steam's). Open FS25 once before installing. Not yet confirmed by a player on that edition.
+**Does it work with the Microsoft Store / Xbox app / Game Pass edition?** From 0.15.2 the installer and the app find that edition too (its profile and mods are in a different folder from Steam's). Open FS25 once before installing. Reported working by a player on that edition.
 
 **Does it change the game files or my savegames?** No. It is a normal FS25 mod plus a separate app. The installer adjusts the joystick, vibration and force feedback options in `game.xml`, keeps a backup and restores it when you uninstall.
+
+**Do I need to remap my wheel buttons for 0.18?** No. The bindings you already have in FS25 are used as they are. Only if a button or pedal does not work, use **Buttons → Learn Buttons & Pedals** ([guide](docs/BUTTONS.md)).
 
 **Does it work in multiplayer?** The mod reads only the vehicle you are driving on your own PC.
 
@@ -156,10 +180,13 @@ Nothing to compile, no Python, no Visual Studio. The installer:
 
 **The steering of my tractor feels a little heavy and does not return to centre.** With realistic centering on, that is intended: hydrostatic steering has some viscous weight and does not self-centre. You can switch it per vehicle.
 
+More answers: [docs/FAQ.md](docs/FAQ.md).
+
 ## Help and feedback
 
 - **Something not working?** In the app, click **"Create diagnostic report"** and attach the file to an [issue](../../issues). The report does not include your user name or PC name.
 - **Tested a wheel?** Send the compatibility report from the Hardware page.
+- How to report, and what to attach: [REPORTING-BUGS.md](docs/REPORTING-BUGS.md) · Known issues: [KNOWN-ISSUES.md](docs/KNOWN-ISSUES.md)
 
 ## Project layout
 
@@ -169,7 +196,7 @@ src/RealFFB.Setup/   installer helper: detection, HidHide, game.xml, diagnostics
 mod/                 FS25 Lua mod
 installer/           Inno Setup script
 tests/               automated tests with simulated wheels (no hardware needed)
-docs/                guides, images and developer notes
+docs/                guides, images and developer notes (charts in docs/assets, made by tools/charts/make_visuals.py)
 ```
 
 `build.bat` builds everything into `dist\` and runs the tests.

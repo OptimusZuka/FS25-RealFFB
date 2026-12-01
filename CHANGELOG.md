@@ -1,26 +1,98 @@
 # Changelog
 
-## [Unreleased]
-### Experimental: wheel buttons through FS25's own controls (off by default)
-- **New option on the Buttons page, off by default.** With it on, the wheel's buttons no longer become keyboard keys: the mod hands them to FS25's own controls, with the bindings you already have (nothing to set up again, inputBinding.xml is not changed). The game then decides what a button does in each situation, so one button no longer does two things at once (e.g. exit the vehicle and then jump). Not tested inside the game yet; details, test steps and limits in docs/INPUT-ROUTER.md. The keyboard path is unchanged and is used automatically whenever the mod does not answer (main menu, older mod).
-- **The app learns your wheel's button numbering from the game** while the wheel is visible in setup mode, for any brand.
+## [0.18.0] - 2026-12-01 (beta)
 
-### GIANTS eShop / Epic version (question from a user)
-- **The installer asks which version of FS25 you play** (Steam, GIANTS eShop, Epic Games, Microsoft Store / Xbox app) and shows the game folder and mods folder it found. Confirm them or choose others (game or mods on another drive, custom mods folder). Your choice is remembered for updates and uninstalling.
-- **"Open FS25" follows that choice:** Steam through Steam, Microsoft Store through the Xbox app, GIANTS eShop and Epic by starting the game from its folder (it always went through Steam before).
+### Overview
+The biggest change since the first release: **your wheel's buttons now go straight into Farming Simulator's own controls.** The bindings you already have keep working, the game decides what each button does in each situation, and no keyboard keys are faked anymore. If a button or pedal does not work, a new assistant fixes it in a few seconds, without touching your FS25 bindings. Self-centering also takes a step forward, as an optional beta.
 
-### Clutch pedal (report from a Moza R5 user)
-- **The clutch pedal now reaches the game.** The app read it (and showed it correctly), but the mod never passed it on to FS25, so with the wheel hidden the game had no clutch. The mod now hands it to the game's own clutch handling, the same one used when FS25 reads a pedal itself. It only starts once the pedal has moved, so people without a clutch pedal keep their keyboard/gamepad clutch.
+### What's new
+- **Native game input:** wheel buttons, D-pad, button combinations and pedals bound as commands go through FS25's own action system. On by default.
+- **Learn Buttons & Pedals:** an optional assistant for the rare input that does not work. Press it twice and it works.
+- **New self-centering (beta):** lighter and more progressive near the centre. Off by default; your current centering stays the default.
+- **Road bumps no longer fight the centering.**
+- **Clutch pedal reaches the game.**
+- **Installer:** Steam, GIANTS eShop, Epic Games and Microsoft Store editions, with your own game and mods folders.
 
-### Wheel buttons (report from a Logitech G920 user)
-- **Wheels that FS25 knows (Logitech G920, G29, Thrustmaster...) now get the right buttons.** For known controllers FS25 has its own file (Documents\My Games\FarmingSimulator2025\inputDevices) that renumbers the buttons. The app used to assume Windows' numbering, so on the G920 some buttons worked and others pressed the wrong action (e.g. "enter vehicle" on the gear paddle). The app now reads FS25's file for your wheel (your own file in inputDevicesManual first) and uses the same numbering as the game.
-- **D-pad on the wheel works** (e.g. switch vehicle). The app now reads the wheel's D-pad.
-- **Pedals or paddles bound to an action work** (e.g. clutch -> change direction, saved by FS25 as HALF_AXIS).
-- Wheel buttons are imported whatever number FS25 puts in front of the wheel's id (`<n>_VVVV-PPPP-...`; only `0_` was accepted before).
-- **No more double button presses after the setup mode.** If FS25 was open while the wheel was visible, the game keeps reading the wheel until it is closed, even after the wheel is hidden again. The app now waits until FS25 is closed before translating the wheel's buttons, instead of pressing every action twice (a toggle like the lights then switched on and straight off again). It also tells you to restart FS25.
-- **Clearer setup steps:** restart FS25 after showing the wheel (FS25 only looks for wheels when it starts), bind the buttons, close FS25, then hide the wheel again.
-- **Imported bindings are kept** if inputBinding.xml suddenly has no bindings at all for the hidden wheel, instead of being wiped.
-- **The button list can be scrolled sideways**, so long wheel names (like the G920's) are no longer cut off.
+### Native game input integration
+![Old keyboard path vs native game input](https://raw.githubusercontent.com/OptimusZuka/FS25-RealFFB/main/docs/assets/png/input-old-vs-new.png)
+
+Until now the app turned each wheel button into a keyboard key. That needed a key for every action, could fire two actions from one press, and the keys went to whatever window was in front. From 0.18 the mod gives the buttons to FS25's own controls, exactly as if the game were reading the wheel itself:
+- **Nothing to set up and nothing to remap.** Your existing bindings are used as they are; `inputBinding.xml` is not changed and no driver or extra program is added.
+- **The right action for the situation.** Only the actions of the current context run. A button bound to *Exit vehicle* in the cab and *Jump* on foot exits the vehicle, and does not jump right after.
+- **D-pad, combinations and pedals as commands** (for example, clutch to change direction).
+- **Safe fallback.** If the mod does not answer (main menu, older mod), the app uses keyboard keys automatically, and only while FS25 is in front. Never both paths at once.
+
+![One button, two contexts](https://raw.githubusercontent.com/OptimusZuka/FS25-RealFFB/main/docs/assets/png/input-contexts.png)
+
+### Button & Pedal Learning Assistant
+![Learn Buttons & Pedals in five steps](https://raw.githubusercontent.com/OptimusZuka/FS25-RealFFB/main/docs/assets/png/learn-steps.png)
+
+**Optional. If every button already works, you never need it.** Some wheels number their buttons differently in Windows and in FS25 (for example, the CSL DD horn, or a G920 clutch bound as a command). For those cases, open **Buttons → Learn Buttons & Pedals**:
+1. If FS25 is open, restart it (it only looks for wheels when it starts).
+2. Press and release the input that does not work, twice.
+3. The app shows *Input detected → Press again to confirm → Mapping successfully learned*, and keeps the pair.
+
+While the window is open, the wheel is visible to FS25 and force feedback is off. **Finish** hides it again and keeps what was learned; **Cancel** keeps nothing new. You can see every learned pair, remove a wrong one, and **export a small report** to share in an issue, so the next owner of your wheel does not need to learn anything. Nothing is ever sent automatically. Pairs confirmed on real hardware ship with the app (Fanatec CSL DD horn: B26 → BUTTON_31; Logitech G920 clutch: A6 → HALF_AXIS_3).
+
+### Force feedback improvements
+![Requested centering force, 0.17.1 vs 0.18 beta](https://raw.githubusercontent.com/OptimusZuka/FS25-RealFFB/main/docs/assets/png/centering-curves.png)
+
+- **New self-centering (beta), off by default:** Force feedback → *New self-centering (beta)*.
+  - The centre is fixed and the force grows progressively with the angle. At 10° it requests about 0.31 Nm, against 0.84 Nm with 0.17.1, so driving straight no longer feels like a hard notch.
+  - A small helper, sized to the measured friction of your base, takes the wheel the last few degrees.
+  - Far from the centre it follows **FS25's own force-feedback formula** (`Drivable.lua`), captured from the game.
+  - The curves above are the force the app requests, not torque measured at the motor.
+- **Road bumps no longer fight the centering.**
+  - In a real truck trace, the bump force was as large as the whole centering force. It pushed the released wheel back and forth ("stops, then comes back").
+  - Bumps now ignore the slow body roll caused by steering, use the force direction measured on your base, and are capped at 0.5 Nm × Bumps. Collisions keep their full force.
+
+![Road bump force before and after, real traces](https://raw.githubusercontent.com/OptimusZuka/FS25-RealFFB/main/docs/assets/png/road-bumps.png)
+
+- **Measure my wheel**, extended.
+  - It now also releases the wheel from about 300° with the new centering and three damper levels, and reports overshoot and settle time.
+  - It centres the wheel before starting.
+  - On a CSL DD bench test (no game, hands off): damper 1000 brings the wheel within 5° in 2.6 s; damper 3000 takes 4.3 s; damper 6000 did not get there in 5 s. More damping only makes the return slower. This is a bench result, not proof of perfect centering on the road.
+
+![Bench test results](https://raw.githubusercontent.com/OptimusZuka/FS25-RealFFB/main/docs/assets/png/wheelprobe-returns.png)
+
+### Wheel & pedal compatibility
+- **Logitech G920 confirmed:** force feedback, every button, D-pad, pedals bound as commands, clutch and vehicle switching, tested by **ByFe**.
+- **Fanatec CSL DD:** horn button and D-pad work through the native input.
+- Pedals are never read from FS25's device file (its axis names are not Windows'). On the G920 that file made the brake act as the clutch.
+- The learning assistant needs two separate presses, and ignores inputs that stay pressed all the time (a phantom BUTTON_121 on the CSL DD). It reads every part of wheels that Windows shows as two devices.
+- Full list, per wheel and per feature: [Compatibility](https://github.com/OptimusZuka/FS25-RealFFB/blob/main/docs/COMPATIBILITY.md).
+
+### Bug fixes
+- **Clutch pedal reaches the game** (Moza R5 report). The app read it, but it was never passed on to FS25. It starts working once the pedal has moved, so people without a clutch pedal keep their keyboard clutch.
+- **Keys are only pressed while FS25 is in front.** Before, the brake could scroll a web browser. Driving controls never become keys.
+- **Held keys are released** when the wheel's input goes away.
+- **Vehicle switching (TAB):** see Known issues.
+- No double actions after the setup mode. Imported bindings are kept if FS25's file is temporarily empty. The button list scrolls sideways.
+
+### Installer improvements
+- The installer asks which edition of FS25 you play: Steam, GIANTS eShop, Epic Games or Microsoft Store / Xbox app. It shows the game and mods folders it found, and you can choose others.
+- *Open FS25* starts the game the right way for that edition.
+
+### Known issues & ongoing development
+**Vehicle switching (TAB)**
+A fix has been implemented for an issue where switching vehicles using the TAB key could stop working. Although the fix has been confirmed in testing, we are continuing to investigate and monitor potential occurrences across different setups.
+
+**Self-centering: ongoing development**
+We are actively refining the steering self-centering behaviour to achieve a smoother, more progressive and natural driving experience. While improvements have been made, self-centering remains an active area of development. Some wheelbases may still experience slow or uneven steering return depending on the vehicle, surface and wheel configuration. We are continuing to investigate and improve this behaviour.
+- The new centering is a **beta option**. The 0.17.1 centering stays the default.
+- On wheelbases with strong built-in damping (e.g. Fanatec NDP/NFR), the wheel returns more slowly whatever the app requests.
+- Thrustmaster T248 / T300 and Moza R5 button reports from 0.17 have not been retested with the native input yet. CAMMUS C5 has no force feedback yet. See [Known issues](https://github.com/OptimusZuka/FS25-RealFFB/blob/main/docs/KNOWN-ISSUES.md).
+
+### Installation / updating
+- Install over your current version. **Your settings, vehicle profiles, calibrations and button mappings are kept.**
+- Update the **Real FFB Telemetry** mod too; the installer does it for you. The native button input needs the 0.18 mod. With an older mod the app falls back to keyboard keys.
+- To go back, install 0.17.1 from the releases page; your settings stay.
+
+### Special thanks
+- **ByFe:** logs, device-file digging and test after test on a Logitech G920. Thanks to him the button numbering, the pedals bound as commands, the brake/clutch mix-up and vehicle switching are fixed.
+- **TheNobunaga** (G29) and **barbudo_nippon** (G27), whose testing is behind the force feedback tuning.
+- **Birchmachine** (Moza R5).
+- Everyone who reported problems, sent logs or tried test builds: **andersfriedrich73-oss**, **leonw0120-ux**, **Ramza87**, **dafke1305**, **Tarasovgg**, **Easy-EZZ**, **Bardanius**, **AndyBCoast** and **CapsIsCapin09**.
 
 ## [0.17.1] - 2026-11-29 (beta)
 Improved self-centering: the wheel stutters much less on its way back to the centre ("comes back, stops, comes back"). It is not perfect yet: centering is still a work in progress and will keep getting tuned in the next versions (tractors included). Also fixes the uninstaller.

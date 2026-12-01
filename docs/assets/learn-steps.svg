@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 270" width="900" height="270" role="img" aria-labelledby="t d">
+<title id="t">Learn Buttons &amp; Pedals: optional, only when an input does not work</title><desc id="d">Five steps: a button does not work; open Learn Buttons and Pedals; press it twice; the app learns which FS25 input it is; it works, without changing your FS25 bindings. If every button already works, you never need this.</desc>
+<rect width="900" height="270" rx="14" fill="#111214"/>
+<defs><marker id="affcc00" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ffcc00"/></marker></defs>
+<text x="40.0" y="38.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="19" fill="#e8e9eb" text-anchor="start" font-weight="600">Learn Buttons &amp; Pedals — only if a button or pedal does not work</text>
+<text x="40.0" y="58.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="12" fill="#8b9097" text-anchor="start" font-weight="400">Optional. If everything already works, there is nothing to do.</text>
+<rect x="40.0" y="90.0" width="152.0" height="120.0" rx="10" fill="#1c1f23" stroke="#ffcc00" stroke-width="1.5"/>
+<text x="116.0" y="124.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="22" fill="#ffcc00" text-anchor="middle" font-weight="700">1</text>
+<text x="116.0" y="156.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="14" fill="#e8e9eb" text-anchor="middle" font-weight="600">A button</text>
+<text x="116.0" y="178.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="11.5" fill="#b7bbc1" text-anchor="middle" font-weight="400">does nothing</text>
+<line x1="194.0" y1="150.0" x2="208.0" y2="150.0" stroke="#ffcc00" stroke-width="2" marker-end="url(#affcc00)"/>
+<rect x="212.0" y="90.0" width="152.0" height="120.0" rx="10" fill="#1c1f23" stroke="#ffcc00" stroke-width="1.5"/>
+<text x="288.0" y="124.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="22" fill="#ffcc00" text-anchor="middle" font-weight="700">2</text>
+<text x="288.0" y="156.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="14" fill="#e8e9eb" text-anchor="middle" font-weight="600">Open</text>
+<text x="288.0" y="178.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="11.5" fill="#b7bbc1" text-anchor="middle" font-weight="400">Learn Buttons &amp; Pedals</text>
+<line x1="366.0" y1="150.0" x2="380.0" y2="150.0" stroke="#ffcc00" stroke-width="2" marker-end="url(#affcc00)"/>
+<rect x="384.0" y="90.0" width="152.0" height="120.0" rx="10" fill="#1c1f23" stroke="#ffcc00" stroke-width="1.5"/>
+<text x="460.0" y="124.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="22" fill="#ffcc00" text-anchor="middle" font-weight="700">3</text>
+<text x="460.0" y="156.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="14" fill="#e8e9eb" text-anchor="middle" font-weight="600">Press it</text>
+<text x="460.0" y="178.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="11.5" fill="#b7bbc1" text-anchor="middle" font-weight="400">twice</text>
+<line x1="538.0" y1="150.0" x2="552.0" y2="150.0" stroke="#ffcc00" stroke-width="2" marker-end="url(#affcc00)"/>
+<rect x="556.0" y="90.0" width="152.0" height="120.0" rx="10" fill="#1c1f23" stroke="#ffcc00" stroke-width="1.5"/>
+<text x="632.0" y="124.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="22" fill="#ffcc00" text-anchor="middle" font-weight="700">4</text>
+<text x="632.0" y="156.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="14" fill="#e8e9eb" text-anchor="middle" font-weight="600">The app learns</text>
+<text x="632.0" y="178.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="11.5" fill="#b7bbc1" text-anchor="middle" font-weight="400">button 26 → BUTTON_31</text>
+<line x1="710.0" y1="150.0" x2="724.0" y2="150.0" stroke="#ffcc00" stroke-width="2" marker-end="url(#affcc00)"/>
+<rect x="728.0" y="90.0" width="152.0" height="120.0" rx="10" fill="#1c1f23" stroke="#4ade80" stroke-width="1.5"/>
+<text x="804.0" y="124.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="22" fill="#ffcc00" text-anchor="middle" font-weight="700">5</text>
+<text x="804.0" y="156.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="14" fill="#e8e9eb" text-anchor="middle" font-weight="600">It works</text>
+<text x="804.0" y="178.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="11.5" fill="#b7bbc1" text-anchor="middle" font-weight="400">FS25 bindings unchanged</text>
+<text x="40.0" y="246.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="12" fill="#8b9097" text-anchor="start" font-weight="400">While it is open the wheel is visible to FS25 and force feedback is off; Finish hides it again and keeps what was learned, Cancel keeps nothing new.</text>
+</svg>

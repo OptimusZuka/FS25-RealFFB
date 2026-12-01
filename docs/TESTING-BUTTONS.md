@@ -1,3 +1,5 @@
+> **Historical:** this guide was written for the November 2026 test builds. In v0.18.0 the native input is on by default; see [BUTTONS.md](BUTTONS.md).
+
 # Test build: wheel buttons through FS25's own controls
 
 This is a **test build**, not a release. The new option is **off by default**: until you tick it, everything works

@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 400" width="900" height="400" role="img" aria-labelledby="t d">
+<title id="t">Wheel buttons: old keyboard path vs new native game input</title><desc id="d">Old: wheel to RealFFB to simulated keyboard keys to Farming Simulator; keys could reach other windows and one button could trigger two actions. New in 0.18: wheel to RealFFB to the Lua mod to Farming Simulator's own action system, using the bindings you already have, per game context. Keyboard keys remain as a fallback.</desc>
+<rect width="900" height="400" rx="14" fill="#111214"/>
+<defs><marker id="a8b9097" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8b9097"/></marker><marker id="affcc00" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ffcc00"/></marker></defs>
+<text x="40.0" y="40.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="19" fill="#e8e9eb" text-anchor="start" font-weight="600">How wheel buttons reach the game</text>
+<text x="40.0" y="82.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="13" fill="#8b9097" text-anchor="start" font-weight="600">BEFORE (0.17 and older; now only the fallback)</text>
+<rect x="40.0" y="100.0" width="180.0" height="62.0" rx="10" fill="#1c1f23" stroke="#8b9097" stroke-width="1.5"/>
+<text x="130.0" y="127.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="14" fill="#e8e9eb" text-anchor="middle" font-weight="600">Wheel</text>
+<text x="130.0" y="146.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="11.5" fill="#b7bbc1" text-anchor="middle" font-weight="400">hidden by HidHide</text>
+<line x1="220.0" y1="131.0" x2="239.0" y2="131.0" stroke="#8b9097" stroke-width="2" marker-end="url(#a8b9097)"/>
+<rect x="245.0" y="100.0" width="180.0" height="62.0" rx="10" fill="#1c1f23" stroke="#8b9097" stroke-width="1.5"/>
+<text x="335.0" y="127.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="14" fill="#e8e9eb" text-anchor="middle" font-weight="600">RealFFB app</text>
+<text x="335.0" y="146.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="11.5" fill="#b7bbc1" text-anchor="middle" font-weight="400">reads the buttons</text>
+<line x1="425.0" y1="131.0" x2="444.0" y2="131.0" stroke="#8b9097" stroke-width="2" marker-end="url(#a8b9097)"/>
+<rect x="450.0" y="100.0" width="180.0" height="62.0" rx="10" fill="#1c1f23" stroke="#8b9097" stroke-width="1.5"/>
+<text x="540.0" y="127.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="14" fill="#e8e9eb" text-anchor="middle" font-weight="600">Keyboard keys</text>
+<text x="540.0" y="146.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="11.5" fill="#b7bbc1" text-anchor="middle" font-weight="400">SendInput</text>
+<line x1="630.0" y1="131.0" x2="674.0" y2="131.0" stroke="#8b9097" stroke-width="2" marker-end="url(#a8b9097)"/>
+<rect x="680.0" y="100.0" width="180.0" height="62.0" rx="10" fill="#1c1f23" stroke="#8b9097" stroke-width="1.5"/>
+<text x="770.0" y="127.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="14" fill="#e8e9eb" text-anchor="middle" font-weight="600">Farming Simulator</text>
+<text x="770.0" y="146.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="11.5" fill="#b7bbc1" text-anchor="middle" font-weight="400">a key per action</text>
+<text x="40.0" y="190.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="12" fill="#b7bbc1" text-anchor="start" font-weight="400">✕ needs a key for every action   ✕ one button could do two things   ✕ keys could reach another window</text>
+<text x="40.0" y="238.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="13" fill="#ffcc00" text-anchor="start" font-weight="600">NOW (0.18)</text>
+<rect x="40.0" y="256.0" width="180.0" height="62.0" rx="10" fill="#1c1f23" stroke="#ffcc00" stroke-width="1.5"/>
+<text x="130.0" y="283.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="14" fill="#e8e9eb" text-anchor="middle" font-weight="600">Wheel</text>
+<text x="130.0" y="302.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="11.5" fill="#b7bbc1" text-anchor="middle" font-weight="400">hidden by HidHide</text>
+<line x1="220.0" y1="287.0" x2="239.0" y2="287.0" stroke="#ffcc00" stroke-width="2" marker-end="url(#affcc00)"/>
+<rect x="245.0" y="256.0" width="180.0" height="62.0" rx="10" fill="#1c1f23" stroke="#ffcc00" stroke-width="1.5"/>
+<text x="335.0" y="283.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="14" fill="#e8e9eb" text-anchor="middle" font-weight="600">RealFFB app</text>
+<text x="335.0" y="302.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="11.5" fill="#b7bbc1" text-anchor="middle" font-weight="400">button → FS25 name</text>
+<line x1="425.0" y1="287.0" x2="444.0" y2="287.0" stroke="#ffcc00" stroke-width="2" marker-end="url(#affcc00)"/>
+<rect x="450.0" y="256.0" width="180.0" height="62.0" rx="10" fill="#1c1f23" stroke="#ffcc00" stroke-width="1.5"/>
+<text x="540.0" y="283.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="14" fill="#e8e9eb" text-anchor="middle" font-weight="600">RealFFB mod (Lua)</text>
+<text x="540.0" y="302.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="11.5" fill="#b7bbc1" text-anchor="middle" font-weight="400">inside the game</text>
+<line x1="630.0" y1="287.0" x2="674.0" y2="287.0" stroke="#ffcc00" stroke-width="2" marker-end="url(#affcc00)"/>
+<rect x="680.0" y="256.0" width="180.0" height="62.0" rx="10" fill="#1c1f23" stroke="#ffcc00" stroke-width="1.5"/>
+<text x="770.0" y="283.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="14" fill="#e8e9eb" text-anchor="middle" font-weight="600">FS25 action system</text>
+<text x="770.0" y="302.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="11.5" fill="#b7bbc1" text-anchor="middle" font-weight="400">your own bindings</text>
+<text x="40.0" y="346.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="12" fill="#b7bbc1" text-anchor="start" font-weight="400">✓ the bindings you already have   ✓ only actions of the current context   ✓ no extra drivers   ✓ inputBinding.xml untouched</text>
+<text x="40.0" y="370.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="12" fill="#8b9097" text-anchor="start" font-weight="400">If the mod does not answer (main menu, older mod), the app falls back to keys automatically — never both at once.</text>
+</svg>

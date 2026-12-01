@@ -1,0 +1,10 @@
+{
+  "source": "Measure my wheel (release trials R1-R3), Fanatec CSL DD 8 Nm, bench test (no game, hands off), 1 Dec 2026",
+  "start_deg": 296,
+  "request_nm": 1.0,
+  "trials": [
+    {"damper": 1000, "settle_s": 2.64, "overshoot_deg": 1, "end_deg": 0.6, "reached": true},
+    {"damper": 3000, "settle_s": 4.33, "overshoot_deg": 1, "end_deg": 0.6, "reached": true},
+    {"damper": 6000, "settle_s": null, "overshoot_deg": 0, "end_deg": 57.7, "reached": false, "trial_s": 5.0}
+  ]
+}

@@ -1,0 +1,30 @@
+# Known issues (v0.18.0)
+
+## Vehicle switching (TAB)
+A fix has been implemented for an issue where switching vehicles using the TAB key could stop working. Although the fix has been confirmed in testing, we are continuing to investigate and monitor potential occurrences across different setups.
+
+*Background:* when a button switched vehicle, the rest of that frame's input was still processed for the old vehicle. The input router now stops the frame as soon as the controlled vehicle changes, or when the game asks to stop (`needUpdateAbort`). Confirmed on a Logitech G920 by ByFe. If TAB still fails for you, please send `RealFFB_log.txt` (see [REPORTING-BUGS.md](REPORTING-BUGS.md)).
+
+## Self-centering: ongoing development
+We are actively refining the steering self-centering behaviour to achieve a smoother, more progressive and natural driving experience.
+
+While improvements have been made, self-centering remains an active area of development. Some wheelbases may still experience slow or uneven steering return depending on the vehicle, surface and wheel configuration.
+
+We are continuing to investigate and improve this behaviour.
+
+- The **new self-centering is a beta option** (Force feedback → New self-centering (beta)). The 0.17.1 centering stays the default.
+- With the beta on, a released wheel can still hesitate a little ("stops, then comes back") on rough ground, and the wheel can feel heavy on some bases. Reported on a Fanatec CSL DD, 1 Dec 2026.
+- Bases with strong built-in damping return slowly whatever the app requests. On a Fanatec this is NDP/NFR in the wheel's menu. A bench test on a CSL DD measured about 0.005 Nm of built-in braking per °/s.
+- The curves in the docs are the force the app *requests*, not torque measured at the motor.
+
+## Wheels with open reports
+- **Thrustmaster T248 / T300 RS GT:** buttons not working or mapped wrong in 0.17.x. Not retested with the native game input yet.
+- **MOZA R5:** buttons not working (0.17.x); clutch fixed in 0.18, waiting for confirmation.
+- **CAMMUS C5:** no force feedback (steering works). Waiting for a log.
+
+See [COMPATIBILITY.md](COMPATIBILITY.md) for the status of every wheel.
+
+## General
+- The wheel must be hidden by HidHide; FS25 only notices a change after it is restarted. That is why the learning assistant asks you to restart FS25.
+- With the native input, the mod must be 0.18. With an older mod the app falls back to keyboard keys.
+- The installer is not digitally signed yet (SmartScreen / Smart App Control): see [INSTALL.md](INSTALL.md).

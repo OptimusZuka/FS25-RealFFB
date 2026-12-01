@@ -1,4 +1,6 @@
-# FS25 RealFFB – Compatibility matrix
+# FS25 RealFFB – Compatibility matrix (interface levels)
+
+> **Up-to-date, per-feature test results (v0.18.0): [docs/COMPATIBILITY.md](../COMPATIBILITY.md).** This page keeps the interface levels used up to 0.17.
 
 FS25 RealFFB is created by **OptimusZuka**. This page lists what is known about each wheel family. It never claims more than has been proven.
 
