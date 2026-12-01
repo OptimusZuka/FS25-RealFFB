@@ -18,6 +18,7 @@ namespace FS25RealFFB
     internal sealed class ForceRequest
     {
         public double SpringNm, SpringK, SpringOffset;
+        public double GameSpringNm;   // 0.18: FS25's own force-feedback force (diagnostics)
         public double DamperNm, DamperK;
         public double FrictionNm;
         public double BumpNm;

@@ -67,6 +67,24 @@ end
 -- cat = categoria da loja (TRACTORSL, TRUCKS, WHEELLOADERVEHICLES...), art = direcao articulada,
 -- crawl = rastos. Calculado uma vez por veiculo.
 local steerInfoCache = { vehicle = nil, text = "" }
+-- 0.18: FS25's OWN force-feedback output (Drivable:onUpdate). With the wheel hidden by HidHide the game finds no
+-- force-feedback device, so its formula never runs. A stand-in "device" is handed to the vehicle: the game then
+-- calls stand-in:setForceFeedback(axis, force, targetState) every frame with its own numbers, which go to the app.
+-- Only when the game has no real force-feedback device of its own (a real one is never replaced). Intensity 1 =
+-- the game's formula at 100 %; the app applies its own limits.
+local ffProxy = { setForceFeedback = function(self, axis, force, target) st.ffCap = { f = force, x = target, t = st.t } end }
+local function gameFfb(vehicle)
+    local spec = vehicle.spec_drivable
+    if spec == nil or type(spec.forceFeedback) ~= "table" then return nil end
+    local ff = spec.forceFeedback
+    if ff.isActive and ff.device ~= ffProxy then return nil end
+    if not ff.isActive then ff.isActive = true; ff.device = ffProxy; ff.axisIndex = 0 end
+    ff.intensity = 1
+    local c = st.ffCap
+    if c ~= nil and st.t - c.t < 0.25 then return "gff=" .. fmt(c.f) .. "," .. fmt(c.x) end
+    return "gff=0,0"
+end
+
 local function steerInfo(vehicle)
     if steerInfoCache.vehicle == vehicle then return steerInfoCache.text end
     local cat = "?"
@@ -547,6 +565,8 @@ function RealFFBTelemetry:buildLine()
             if #ts > 0 then table.insert(parts, "ts=" .. table.concat(ts, ";")) end
         end
     end
+    local gff = try(function() return gameFfb(vehicle) end)
+    if gff ~= nil then table.insert(parts, gff) end
     return table.concat(parts, "|")
 end
 

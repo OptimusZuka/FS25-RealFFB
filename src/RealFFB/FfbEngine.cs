@@ -157,6 +157,15 @@ namespace FS25RealFFB
             centerSm += Clamp(Clamp(CenterFactor, 0, 1) - centerSm, -dt / 0.5, dt / 0.5);
             o.SpringNm *= centerSm;
             o.SpringK *= centerSm;
+            // 0.18: FS25's own force-feedback formula (Drivable.lua: grows with the wheel angle, full from 17 km/h, none
+            // under 2 km/h), captured from the game, sets the centering force far from the centre; near the centre the
+            // app's request stays (the game's force there is below the base's static friction: alone it leaves the
+            // wheel 15-20 deg off). force 1 = the base's peak torque, as a game would send it. Limits applied later.
+            if (!s.GearDriven && f.HasGameFfb && Ok(f.GameFfbForce) && f.GameFfbForce > 0)
+            {
+                o.GameSpringNm = Clamp(f.GameFfbForce, 0, 1.5) * s.PeakNm * centerSm;
+                o.SpringNm = Math.Max(o.SpringNm, o.GameSpringNm);
+            }
             double noCenter = 1 - centerSm;
 
             // Direcao hidraulica (orbitrol) parado ou quase parado: o volante nao centra, mas tem peso
