@@ -17,8 +17,9 @@ fails = run(os.path.join(here, "router_test.lua"))
 # 0.18: the telemetry script must at least compile (it needs the game to run)
 with open(os.path.join(root, "mod", "FS25_RealFFBTelemetry", "RealFFBTelemetry.lua"), encoding="utf-8") as f:
     src = f.read()
-fn, err = lua.globals().loadstring(src) if lua.eval("loadstring ~= nil") else lua.globals().load(src)
-if fn is None:
+lua.globals().SRC = src
+err = lua.eval('(function() local f, e = (loadstring or load)(SRC) if f then return "" end return tostring(e) end)()')
+if err:
     print("FAIL RealFFBTelemetry.lua does not compile:", err); fails = int(fails or 0) + 1
 else:
     print("ok   RealFFBTelemetry.lua compiles")
