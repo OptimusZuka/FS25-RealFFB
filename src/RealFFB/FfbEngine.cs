@@ -55,7 +55,7 @@ namespace FS25RealFFB
         // demorava ate ~1 s a desaparecer. Agora tudo vai a zero no mesmo instante.
         public void Halt()
         {
-            gain = 0; bump = 0; bumpOut = 0; centerSm = CenterFactor;
+            gain = 0; bump = 0; bumpOut = 0; kickSlow = 0; centerSm = CenterFactor;
             Following = false; TakeOver = false; followOverride = false; followTgt = double.NaN;
         }
 
@@ -110,7 +110,7 @@ namespace FS25RealFFB
 
             if (f == null || !active)
             {
-                bump = 0; bumpOut = 0;
+                bump = 0; bumpOut = 0; kickSlow = 0;
                 o.TextureHz = 10;
                 Following = false; TakeOver = false; followOverride = false; followTgt = double.NaN; followFar = 0; followAge = 0;
                 return o;
@@ -227,9 +227,13 @@ namespace FS25RealFFB
                 double fdt = prevGameMs > 0 ? (f.GameTimeMs - prevGameMs) / 1000.0 : 0;
                 prevGameMs = f.GameTimeMs;
 
-                double kick;
-                if (f.Susp.Length >= 2 && Math.Abs(f.SuspSpreadRate) > 1e-6) kick = Clamp(f.SuspSpreadRate / 0.25, -1, 1);
-                else kick = Clamp(f.RollAcc / 3.0, -1, 1);
+                // 0.18: only the FAST part of the left/right suspension (or roll) signal is a bump. The slow part is the
+                // body rolling because the wheel is turned; fed back to the wheel it formed a loop wheel -> roll -> torque
+                // -> wheel that swung the released wheel ~180 deg each way in a truck (seen on a CSL DD, Dec 2026).
+                double rawKick = f.Susp.Length >= 2 && Math.Abs(f.SuspSpreadRate) > 1e-6 ? f.SuspSpreadRate / 0.25 : f.RollAcc / 3.0;
+                double kdt = Clamp(fdt, 0, 0.2);
+                kickSlow += (rawKick - kickSlow) * Clamp(kdt / KickHpTau, 0, 1);
+                double kick = Clamp(rawKick - kickSlow, -1, 1);
                 if (Math.Abs(kick) < 0.04) kick = 0;
                 if (Math.Abs(kick) > Math.Abs(bump)) bump = kick;
 
@@ -445,6 +449,7 @@ namespace FS25RealFFB
         // deixa logo de seguir e a app pede ao mod para devolver o trator ao condutor (0.11.1): a IA e
         // dispensada, o GPS e desligado. (0.11.0: com a IA o volante so parava 3 s e voltava a seguir.)
         // O alvo move-se no maximo 1,5 do eixo por segundo (sem trancos).
+        private double kickSlow; private const double KickHpTau = 0.1;   // bump high-pass (s)
         public bool Following;          // lido pela MainForm (ponte: o mod nao envia a direcao)
         public bool TakeOver;           // o condutor assumiu: o mod para a IA / desliga o GPS
         private bool followOverride;

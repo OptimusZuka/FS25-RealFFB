@@ -102,7 +102,7 @@ namespace FS25RealFFB
             o.DamperCoef = (int)(10000 * r.DamperK);
             o.DamperSat = s.ToMag(r.DamperNm);
             o.FrictionCoef = o.FrictionSat = s.ToMag(r.FrictionNm);
-            o.ConstMag = s.ToSignedMag(r.BumpNm);
+            o.ConstMag = s.ToSignedMag(r.BumpNm * s.ConstSignFor(s.BaseDevice));   // 0.18: measured force sign, as in DiTorqueAdapter
             o.SineMag = s.ToMag(r.TextureNm);
             o.SinePeriodUs = (int)(1000000 / Math.Max(1.0, r.TextureHz));
             o.EngineMag = s.ToMag(r.EngineNm);
