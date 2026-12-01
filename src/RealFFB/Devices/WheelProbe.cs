@@ -110,10 +110,10 @@ namespace FS25RealFFB
 
     internal sealed class WheelProbe
     {
-        private enum Ph { Zero, Sign, Zero2, Move, Trial, Done, Failed }
+        private enum Ph { Center, Zero, Sign, Zero2, Move, Trial, Done, Failed }
         private readonly IEffectSink dev;
         private readonly Settings s;
-        private Ph ph = Ph.Zero;
+        private Ph ph = Ph.Center;
         private double phStart = double.NaN, now, holdSince = -1, signP0, signTorque, lastP = double.NaN, lastT;
         private int trialIx;
         public int ConstSign;                          // +1: forca constante positiva move o eixo para +; -1: para -
@@ -163,14 +163,28 @@ namespace FS25RealFFB
         {
             now = tSec;
             if (Finished) return;
-            if (double.IsNaN(phStart)) { phStart = now; Zero(); }
+            if (double.IsNaN(phStart))
+            {
+                // 0.18: the wheel may have been left turned (e.g. after driving): bring it to the centre first
+                phStart = now; Zero();
+                dev.SetSpring(10000, s.ToMag(Math.Min(1.0, 0.5 * s.ForceCapNm)), 0);
+                dev.SetDamper(3000, s.ToMag(Math.Min(0.6, 0.5 * s.ForceCapNm)));
+            }
             int raw;
             if (!dev.IsOpen || !dev.Poll(out raw)) { Abort("the wheel stopped answering"); return; }
             double p = raw / 10000.0, el = now - phStart;
-            if (Math.Abs(p) > (IsRelease ? ReleaseAbortAxis : AbortAxis)) { Abort("the wheel turned further than expected (hands on it?)"); return; }
+            if (Math.Abs(p) > (IsRelease || ph == Ph.Center ? ReleaseAbortAxis : AbortAxis)) { Abort("the wheel turned further than expected (hands on it?)"); return; }
             double prevP = lastP, prevT = lastT; lastP = p; lastT = now;
             switch (ph)
             {
+                case Ph.Center:
+                    {
+                        double spd = double.IsNaN(prevP) ? 999 : Math.Abs(p - prevP) * 540.0 / Math.Max(1e-3, now - prevT);
+                        if (Math.Abs(p) < 0.03 && spd < 20) { if (holdSince < 0) holdSince = now; } else holdSince = -1;
+                        if (holdSince >= 0 && now - holdSince > 0.3) { Zero(); Go(Ph.Zero); }
+                        else if (el > 8.0) Abort("could not bring the wheel to the centre (hands on it?)");
+                    }
+                    break;
                 case Ph.Zero:
                     if (el >= 0.6) { signP0 = p; signTorque = Math.Min(0.4, 0.5 * s.ForceCapNm); dev.SetConstant(s.ToMag(signTorque)); Go(Ph.Sign); }
                     break;
