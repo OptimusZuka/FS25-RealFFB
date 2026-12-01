@@ -43,7 +43,7 @@ if errorlevel 1 (
   type build\ffbtests_result.txt
   if /i "%1"=="notest" ( echo [WARNING] some FFB tests failed - see build\ffbtests_result.txt ) else ( echo [ERROR] some FFB tests failed & exit /b 1 )
 )
-type build\ffbtests_result.txt | findstr /b /c:"passed "
+type build\ffbtests_result.txt | findstr /c:"passed " /c:", failed "
 
 rem 0.18: tests of the mod's Input Router (Lua). Needs Python; lupa is installed if missing. Skipped without Python.
 if /i "%1"=="notest" goto setup
