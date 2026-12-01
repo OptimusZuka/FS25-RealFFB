@@ -201,7 +201,7 @@ namespace FS25RealFFB
                     case "gff":
                         {
                             string[] g = v.Split(',');
-                            if (g.Length == 2) { double gf = Num(g[0]), gx = Num(g[1]); if (!double.IsNaN(gf) && !double.IsNaN(gx)) { f.HasGameFfb = true; f.GameFfbForce = gf; f.GameFfbTarget = gx; } }
+                            if (g.Length >= 2) { double gf = Num(g[0]), gx = Num(g[1]); if (!double.IsNaN(gf) && !double.IsNaN(gx)) { f.HasGameFfb = true; f.GameFfbForce = gf; f.GameFfbTarget = gx; } }
                         }
                         break;
                 }

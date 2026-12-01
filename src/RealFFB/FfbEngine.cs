@@ -163,7 +163,9 @@ namespace FS25RealFFB
             // wheel 15-20 deg off). force 1 = the base's peak torque, as a game would send it. Limits applied later.
             if (!s.GearDriven && f.HasGameFfb && Ok(f.GameFfbForce) && f.GameFfbForce > 0)
             {
-                o.GameSpringNm = Clamp(f.GameFfbForce, 0, 1.5) * s.PeakNm * centerSm;
+                // force 1 = the user's maximum force (Maximum force slider), not the base's peak: at the base's
+                // peak (8 Nm) the game's formula was far too heavy (tested 01/12/2026)
+                o.GameSpringNm = Clamp(f.GameFfbForce, 0, 1.5) * s.MaxNm * centerSm;
                 o.SpringNm = Math.Max(o.SpringNm, o.GameSpringNm);
             }
             double noCenter = 1 - centerSm;
@@ -309,7 +311,13 @@ namespace FS25RealFFB
                         + (s.GearDriven ? 0.8 : 1.2) * collEnv * (0.6 * collSign + 0.4 * Math.Sin(joltPhase * 0.7)));
             // 0.12.1: sem ligacao mecanica (hidrostatica/articulada) os solavancos das rodas nao chegam ao
             // volante (nao ha "coice" da direcao); so os embates fortes, que abanam a cabine toda.
-            o.BumpNm = (s.Bumps * s.MaxNm * 0.6 * bump * (1 - 0.8 * noCenter) + jolt * (1 - 0.4 * noCenter)) * (s.InvertBumps ? -1 : 1);
+            double road = s.Bumps * s.MaxNm * 0.6 * bump * (1 - 0.8 * noCenter);
+            // 0.18: road bumps are texture, not steering. Up to ~1.1 Nm (Bumps 0.6 x 3 Nm) they were as large as
+            // the whole centering force (trace 01/12/2026: +-0.8..1.4 Nm at 30-45 km/h in a truck): the wheel stopped,
+            // went on, or was pushed away from the centre at random. Capped to 0.5 Nm x Bumps (0.3 Nm at 0.6).
+            // Collisions (jolt) keep their force.
+            if (!s.GearDriven) road = Clamp(road, -0.5 * s.Bumps, 0.5 * s.Bumps);
+            o.BumpNm = (road + jolt * (1 - 0.4 * noCenter)) * (s.InvertBumps ? -1 : 1);
             o.CollCount = collCount; o.CollDv = collDv; o.CollLevel = collLevel; o.CollX = collX; o.CollZ = collZ;
             // Logitech: os efeitos sao relativos a forca maxima, por isso num G29 (2,2 Nm) as pancadas
             // chegavam perto do maximo do volante e soavam brutas. Testado pelo utilizador: ~30-40% fica bem.

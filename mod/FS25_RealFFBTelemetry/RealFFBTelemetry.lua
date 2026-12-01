@@ -73,7 +73,7 @@ local steerInfoCache = { vehicle = nil, text = "" }
 -- Only when the game has no real force-feedback device of its own (a real one is never replaced). Intensity 1 =
 -- the game's formula at 100 %; the app applies its own limits.
 local ffProxy = { setForceFeedback = function(self, axis, force, target) st.ffCap = { f = force, x = target, t = st.t } end }
-local function gameFfb(vehicle)
+local function gameFfb(vehicle, steer)
     local spec = vehicle.spec_drivable
     if spec == nil or type(spec.forceFeedback) ~= "table" then return nil end
     local ff = spec.forceFeedback
@@ -81,8 +81,18 @@ local function gameFfb(vehicle)
     if not ff.isActive then ff.isActive = true; ff.device = ffProxy; ff.axisIndex = 0 end
     ff.intensity = 1
     local c = st.ffCap
-    if c ~= nil and st.t - c.t < 0.25 then return "gff=" .. fmt(c.f) .. "," .. fmt(c.x) end
-    return "gff=0,0"
+    if c ~= nil and st.t - c.t < 0.25 then return "gff=" .. fmt(c.f) .. "," .. fmt(c.x) .. ",1" end
+    -- The game did not call the stand-in this frame (its steering action resets the device each time a
+    -- keyboard/pad steering binding fires). Same formula, same inputs (Drivable.lua, FS25 1.x):
+    if steer == nil or type(vehicle.getLastSpeed) ~= "function" then return "gff=0,0,0" end
+    if type(vehicle.getIsPowered) == "function" and not vehicle:getIsPowered() then return "gff=0,0,0" end
+    local lastSpeed = vehicle:getLastSpeed()
+    local angleFactor = math.abs(steer)
+    local speedForceFactor = math.max(math.min((lastSpeed - 2) / 15, 1), 0)
+    local sgn = steer > 0 and 1 or (steer < 0 and -1 or 0)
+    local targetState = steer - (0.2 * speedForceFactor) * sgn
+    local force = math.max(math.abs(targetState) * 0.4, 0.25) * speedForceFactor * angleFactor * 2
+    return "gff=" .. fmt(force) .. "," .. fmt(targetState) .. ",0"
 end
 
 local function steerInfo(vehicle)
@@ -565,7 +575,7 @@ function RealFFBTelemetry:buildLine()
             if #ts > 0 then table.insert(parts, "ts=" .. table.concat(ts, ";")) end
         end
     end
-    local gff = try(function() return gameFfb(vehicle) end)
+    local gff = try(function() return gameFfb(vehicle, inp.active and inp.steer or nil) end)
     if gff ~= nil then table.insert(parts, gff) end
     return table.concat(parts, "|")
 end
