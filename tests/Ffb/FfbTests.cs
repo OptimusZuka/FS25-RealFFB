@@ -288,8 +288,8 @@ namespace FS25RealFFB.Tests
             SortedSet<string> a = ButtonNames.Names(new List<string> { "B0", "B9" }, null, null);
             Ok("router names: a wheel without a FS25 file uses the real numbering (button 0 = BUTTON_1)", a.Count == 2 && a.Contains("BUTTON_1") && a.Contains("BUTTON_10"));
             SortedSet<string> g = ButtonNames.Names(new List<string> { "B2", "P1", "P3", "A6" }, map, null);
-            Ok("router names: G920 file - X (button 3 in Windows) is BUTTON_1, D-pad right/left BUTTON_18/BUTTON_20, clutch HALF_AXIS_3",
-                g.Contains("BUTTON_1") && g.Contains("BUTTON_18") && g.Contains("BUTTON_20") && g.Contains("HALF_AXIS_3") && g.Count == 4);
+            Ok("router names: G920 file - X (button 3 in Windows) is BUTTON_1, D-pad right/left BUTTON_18/BUTTON_20; pedals never from the file",
+                g.Contains("BUTTON_1") && g.Contains("BUTTON_18") && g.Contains("BUTTON_20") && g.Count == 3);
             SortedSet<string> c = ButtonNames.Names(new List<string> { "B17", "B40" }, map, null);
             Ok("router names: a button outside the file never takes a number the file gives to another input", !c.Contains("BUTTON_18") && c.Contains("BUTTON_41") && c.Count == 1);
             Dictionary<string, string> learned = new Dictionary<string, string>(); learned["B17"] = "BUTTON_25"; learned["P0"] = "BUTTON_33";
@@ -330,8 +330,13 @@ namespace FS25RealFFB.Tests
             lx.Observe(new List<string> { "A6" }, new List<string> { "BUTTON_4" });
             bool mixed = lx.Observe(new List<string> { "A6" }, new List<string> { "BUTTON_4" });
             Ok("router learning: a pedal is learned as a FS25 half axis (G920 clutch A6 = HALF_AXIS_3), never as a button", lcl && lc.Learned["A6"] == "HALF_AXIS_3" && !mixed);
-            Ok("router names: HALF_AXIS_n is FS25's axis 10+n (file logical 12 = HALF_AXIS_3), no default for pedals",
-                ButtonNames.Names(new List<string> { "A6" }, map, null).Contains("HALF_AXIS_3") && ButtonNames.Names(new List<string> { "A2" }, null, null).Count == 0);
+            // ByFe: the brake also toggled the direction - the file's "RZ" is the brake in Windows; the clutch is the slider
+            Dictionary<string, string> g920 = ButtonLearner.KnownPairs(0x046D, 0xC262);
+            Ok("router names: G920 - only the clutch (A6) is HALF_AXIS_3, the brake (A5) gives nothing, no default for pedals",
+                ButtonNames.Names(new List<string> { "A6" }, map, g920).Contains("HALF_AXIS_3") && ButtonNames.Names(new List<string> { "A5" }, map, g920).Count == 0
+                && ButtonNames.Names(new List<string> { "A2" }, null, null).Count == 0);
+            Ok("router names: a name learned for one input is never produced by another (default/file)",
+                ButtonNames.Names(new List<string> { "B30" }, null, ButtonLearner.KnownPairs(0x0EB7, 0x0020)).Count == 0);
             Ok("router learning: G920 clutch ships with the app", ButtonLearner.KnownPairs(0x046D, 0xC262)["A6"] == "HALF_AXIS_3");
             Ok("router learning: pairs known from real wheels ship with the app (CSL DD horn)", ButtonLearner.KnownPairs(0x0EB7, 0x0020)["B26"] == "BUTTON_31" && ButtonLearner.KnownPairs(0x044F, 0xB696).Count == 0);
             string x = ButtonBridge.Format(42, true, "044F", "B696", new string[] { "BUTTON_1", "BUTTON_5" }, new List<string> { "7+BUTTON_5", "8+BUTTON_1" }, 1, 3);
@@ -431,6 +436,10 @@ namespace FS25RealFFB.Tests
             Ok("G920: the D-pad works (BUTTON_18 = D-pad right)", dpad);
             Ok("G920: a pedal bound as a button works (clutch HALF_AXIS_3 -> change direction)", clutch);
             Ok("G920: the Xbox gamepad's bindings are left to the game", gl.Count == 3);
+            string bx = "<inputBinding><actionBinding action=\"AXIS_BRAKE_VEHICLE\"><binding device=\"KB_MOUSE_DEFAULT\" input=\"KEY_s\" axisComponent=\"+\" neutralInput=\"0\" index=\"1\"/>"
+                + "<binding device=\"" + g + "\" input=\"HALF_AXIS_2\" axisComponent=\"+\" neutralInput=\"0\" index=\"1\"/></actionBinding></inputBinding>";
+            int bo; List<string> bm2 = new List<string>();
+            Ok("wheel buttons: driving controls (brake pedal) are never turned into keys", ButtonMapper.BuildFromBindings(bx, 0x046D, 0xC262, "G920", bm2, out bo, dm).Count == 0);
             bool[] dirs = new bool[4];
             FfbDevice.PovToDirs(9000, dirs); bool right = dirs[1] && !dirs[0] && !dirs[2] && !dirs[3];
             FfbDevice.PovToDirs(-1, dirs); bool centred = !dirs[0] && !dirs[1] && !dirs[2] && !dirs[3];

@@ -48,14 +48,16 @@ namespace FS25RealFFB
         {
             SortedSet<string> res = new SortedSet<string>(StringComparer.Ordinal);
             Dictionary<string, string> fromMap = MapNames(map);
+            // a name the game itself showed for one physical input is never produced by another one
+            HashSet<string> claimed = new HashSet<string>();
+            if (learned != null) foreach (string v in learned.Values) claimed.Add(v);
             foreach (string k in keys)
             {
                 if (skip != null && skip.Contains(k)) continue;
                 string n;
                 if (learned != null && learned.TryGetValue(k, out n)) { res.Add(n); continue; }
-                if (fromMap.TryGetValue(k, out n)) { res.Add(n); continue; }
-                n = Default(k, map);
-                if (n != null) res.Add(n);
+                if (!fromMap.TryGetValue(k, out n)) n = Default(k, map);
+                if (n != null && !claimed.Contains(n)) res.Add(n);
             }
             return res;
         }
@@ -67,15 +69,9 @@ namespace FS25RealFFB
             if (map == null) return d;
             foreach (KeyValuePair<int, int> kv in map.ButtonPhysical) { string k = "B" + kv.Value; if (!d.ContainsKey(k)) d[k] = "BUTTON_" + (kv.Key + 1); }
             foreach (KeyValuePair<int, int> kv in map.ButtonPov) { string k = "P" + kv.Value; if (!d.ContainsKey(k)) d[k] = "BUTTON_" + (kv.Key + 1); }
-            // pedals: HALF_AXIS_n is FS25's axis 10+n (logical 9+n), as in the FS22 source (Input.addHalfAxisDefine). Seen on a
-            // G920: clutch bound as HALF_AXIS_3, file "RZ logical 12".
-            foreach (KeyValuePair<int, int> kv in map.AxisPhysical)
-            {
-                int half = kv.Key - 9;
-                if (half < 1 || half > 4) continue;
-                string k = "A" + kv.Value;
-                if (!d.ContainsKey(k)) d[k] = "HALF_AXIS_" + half;
-            }
+            // Pedals are NOT taken from the file: its axis names are FS25's, not DirectInput's. On a G920 the file says the
+            // clutch is "RZ", but in Windows RZ is the brake and the clutch is the slider, so the brake toggled the
+            // direction (ByFe, 1 Dec 2026). Pedals come only from known pairs and learning.
             return d;
         }
 

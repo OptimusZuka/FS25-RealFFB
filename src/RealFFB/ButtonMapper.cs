@@ -410,6 +410,11 @@ namespace FS25RealFFB
         // ligados a acoes no FS25 como HALF_AXIS_n).
         public void Poll(bool[] wheelButtons, bool[] wheelPov, int[] wheelAxes, bool others)
         {
+            if (!GameInFront())
+            {
+                foreach (Mapping m in Mappings) if (m.Down) { Press(m.Vks, false); m.Down = false; }
+                return;
+            }
             if (wheelButtons != null && SuppressWheel && wheelKeysDown) { ReleaseWheel(true); wheelKeysDown = false; }
             if (wheelButtons != null)
             {
@@ -439,6 +444,29 @@ namespace FS25RealFFB
         }
 
         private readonly Dictionary<string, bool[]> lastButtons = new Dictionary<string, bool[]>();
+
+        internal static readonly HashSet<string> BridgeActions = new HashSet<string> { "AXIS_ACCELERATE_VEHICLE", "AXIS_BRAKE_VEHICLE", "AXIS_MOVE_SIDE_VEHICLE", "AXIS_CLUTCH_VEHICLE" };
+
+        // Keys are only pressed while FS25 is the window in front: a wheel button must never type into a browser or
+        // click this app's own buttons. Checked at most every 250 ms.
+        [System.Runtime.InteropServices.DllImport("user32.dll")] private static extern IntPtr GetForegroundWindow();
+        [System.Runtime.InteropServices.DllImport("user32.dll")] private static extern int GetWindowThreadProcessId(IntPtr h, out int pid);
+        private static int frontCheckMs = -100000;
+        private static bool frontIsGame;
+        public static bool GameInFront()
+        {
+            int now = Environment.TickCount;
+            if (unchecked(now - frontCheckMs) < 250) return frontIsGame;
+            frontCheckMs = now;
+            try
+            {
+                int pid; GetWindowThreadProcessId(GetForegroundWindow(), out pid);
+                string n = System.Diagnostics.Process.GetProcessById(pid).ProcessName;
+                frontIsGame = n.StartsWith("FarmingSimulator2025", StringComparison.OrdinalIgnoreCase);
+            }
+            catch { frontIsGame = false; }
+            return frontIsGame;
+        }
 
         // 0.18 (experimental Input Router): true = the hidden wheel is not translated to keys here.
         public bool SuppressWheel;
@@ -670,6 +698,9 @@ namespace FS25RealFFB
                     if (dev == "KB_MOUSE_DEFAULT") { if (inp.StartsWith("KEY_")) kb.Add(new string[] { inp, comp }); }
                     else { int dv, dp; if (ParsePadDevice(dev, out dv, out dp)) pads.Add(new string[] { dev, inp, comp }); }
                 }
+                // driving controls go through the mod's bridge, never as keys (ByFe: the brake pedal pressed the brake's
+                // key in any window - the browser scrolled, the app's buttons were clicked)
+                if (BridgeActions.Contains(action)) continue;
                 foreach (string[] pb in pads)
                 {
                     int v, p;
@@ -690,7 +721,11 @@ namespace FS25RealFFB
                     {
                         // pedal/patilha analogica usada como botao (ex.: embraiagem -> mudar de sentido)
                         int logical = 9 + int.Parse(mh.Groups[1].Value), ax;   // FS25: HALF_AXIS_n = axis 10+n (logical 9+n)
-                        if (map != null && map.AxisPhysical.TryGetValue(logical, out ax)) index = ax;
+                        int known = -1;
+                        foreach (KeyValuePair<string, string> kp in ButtonLearner.KnownPairs(vid, pid))
+                            if (kp.Value == pb[1] && kp.Key.StartsWith("A")) int.TryParse(kp.Key.Substring(1), out known);
+                        if (known >= 0) index = known;   // seen on the real wheel (the file's axis names are not Windows')
+                        else if (map != null && map.AxisPhysical.TryGetValue(logical, out ax)) index = ax;
                         else if (map == null) index = logical;
                         else { missing.Add(action + " (" + wheelName + " " + pb[1] + ": not in FS25's file for this wheel)"); continue; }
                         if (index < 0 || index >= Axes) continue;
