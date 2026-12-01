@@ -25,6 +25,20 @@ namespace FS25RealFFB
         public const double StaticShapeU = 150.0;    // 0.17.1: ~8 graus (unidades de eixo x10000)
         public const double CenterDampWidth = 556.0;  // 0.17.1b: ~30 graus
         public const int CenterDampCoef = 3000;
+        // 0.18 candidate (see Map and docs/CENTERING-0.18.md)
+        public const double MainSatDeg = 45.0;     // main spring reaches its force here (or later, DirectInput slope limit)
+        public const double AuxDeg = 3.0;          // helper shape width (tanh)
+        public const double AuxFullAtNm = 0.3;     // helper fades in with the centering force (none when parked)
+        public const int CenterDamp = 1000;        // minimum native damper while centering
+        public const double AuxDefaultNm = 0.16;   // helper force when the base's friction was not measured
+        public bool AuxActive { get; private set; }
+        // helper force: a bit above the measured static friction when known, otherwise the CSL DD value; never > 0.22 Nm
+        public static double AuxNm(Settings s)
+        {
+            double f = s.ProbeFrictionNm;
+            if (!double.IsNaN(f) && f > 0 && s.ProbeDevice.Length > 0 && s.ProbeDevice == s.BaseDevice) return Clamp(1.15 * f, 0.06, 0.22);
+            return AuxDefaultNm;
+        }
         private double prevPos = double.NaN, turnFac = 1.0, lastVel, velF, lastDt = 0.016, velAcc, floorNm, extraDamp, overT;
         private bool returning;
         // Regulador de regresso (0.16). Medido em simulacao com uma base calibrada pelo trace de 2026-11-08
@@ -93,27 +107,33 @@ namespace FS25RealFFB
             o.SinePeriodUs = (int)(1000000 / Math.Max(1.0, r.TextureHz));
             o.EngineMag = s.ToMag(r.EngineNm);
             o.EnginePeriodUs = (int)(1000000 / Math.Max(1.0, r.EngineHz));
-            if (!s.GearDriven && !r.Follow && o.SpringCoef >= 200 && o.SpringSat > 0 && Ok(wheelPos))
+            if (!s.GearDriven && !r.Follow && o.SpringSat > 0 && Ok(wheelPos))
             {
-                // 0.17.1: centragem ESTATICA - a forca depende so da posicao do volante (e da forca pedida pela
-                // fisica), nunca da velocidade do volante. A medicao automatica na CSL DD (2026-11-29, maos fora,
-                // valores de fabrica) mostrou a mola simples da base a regressar sem nenhuma paragem; o "volta, trava"
-                // a conduzir vinha do que a app juntava por cima com base na velocidade do volante (regulador, reforco
-                // turnFac ate 1,8x, empurrao, amortecedor so-quando-rapido). Tudo isso saiu.
-                // Forma: sat * tanh(|x| / StaticShapeU). Com o atrito medido na base (~0,13 Nm) uma mola linear parava a
-                // ~9 graus do centro; com a forma estreita (~8 graus) chega a ~1-2 graus (simulado com a base medida).
-                o.SpringCoef = 10000;
-                double x = Clamp(wheelPos, -1, 1) * 10000.0, ax = Math.Abs(x);
-                double want = o.SpringSat * Math.Tanh(ax / StaticShapeU);
-                o.SpringOffset = ax < 1 ? 0 : (int)Math.Round(Clamp(x - Math.Sign(x) * want * 10000.0 / o.SpringCoef, -10000, 10000));
-                // 0.17.1b: "no centro chega muito forte" (teste na CSL DD). Amortecimento que cresce perto do centro,
-                // em funcao so da POSICAO (nao ha decisao pela velocidade: a base aplica-o sobre a velocidade real).
-                // Com a base medida: chegada ao centro ~118 -> ~96 graus/s, passagem do centro 3,6 -> 0,5 graus (simulado).
-                if (ax < CenterDampWidth)
+                // 0.18 (candidate): NATIVE FIXED-CENTRE centering. Nothing follows the wheel and nothing depends on how
+                // fast it moves. Chosen by simulation (tools/sim/centering2.py, 217 candidates, 5 base models, latency
+                // and jitter, hands-off returns and hands-on corrections) over the 0.17.1 shape, whose force reached
+                // ~84% of its maximum 10 degrees off centre: the "hard centre" felt when driving straight.
+                //  - main spring: centre 0, linear, saturating at MainSatDeg (or later: a DirectInput spring cannot be
+                //    steeper than peak / 540 deg - hard limit, coef 10000);
+                //  - helper: a small constant force from the absolute position, sat * tanh(deg / AuxDeg), only to beat the
+                //    base's static friction (measured on the CSL DD: ~0.13-0.15 Nm). A native spring cannot be steep
+                //    enough for this. Used ONLY when the force sign of this base was measured (Measure my wheel); without
+                //    it the wheel stops a few degrees from the centre instead (safe);
+                //  - damper: native, constant, at least CenterDamp while centering. Position independent.
+                o.SpringOffset = 0;
+                o.SpringCoef = (int)Math.Min(10000.0, o.SpringSat * 10000.0 / (MainSatDeg * 10000.0 / WheelDeg));
+                if (o.SpringCoef < 1) o.SpringCoef = 1;
+                double deg = Clamp(wheelPos, -1, 1) * WheelDeg;
+                double aux = AuxNm(s) * Clamp(r.SpringNm / AuxFullAtNm, 0, 1);
+                AuxActive = aux > 0 && s.ConstSignKnown(s.BaseDevice);
+                if (AuxActive)
                 {
-                    o.DamperCoef = Math.Max(o.DamperCoef, (int)(CenterDampCoef * (1.0 - ax / CenterDampWidth)));
-                    o.DamperSat = Math.Max(o.DamperSat, o.SpringSat);
+                    double tq = -aux * Math.Tanh(deg / AuxDeg);                 // torque wanted, + = toward +axis
+                    o.ConstMag = (int)Clamp(o.ConstMag + s.ToSignedMag(tq * s.ConstSignFor(s.BaseDevice)), -10000, 10000);
+                    o.AuxNm = tq;
                 }
+                o.DamperCoef = Math.Max(o.DamperCoef, CenterDamp);
+                o.DamperSat = Math.Max(o.DamperSat, o.SpringSat);
             }
             return o;
         }

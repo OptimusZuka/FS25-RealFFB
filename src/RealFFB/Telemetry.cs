@@ -22,6 +22,9 @@ namespace FS25RealFFB
         public int RouterStatus = int.MinValue;
         public long RouterCalls, RouterRejected;
         public string WheelSeen;
+        // 0.18 (prepared): tyre lateral slip and contact force per wheel, raw from the mod ("lat,load;lat,load..."),
+        // null when the game did not give them. Logged and traced only; not used for forces until validated in game.
+        public string TyreRaw;
         public bool Active;
         public string Vehicle = "";
         public double SpeedKmh = double.NaN, MassT = double.NaN, Steer = double.NaN, MovingDir = double.NaN;
@@ -192,6 +195,7 @@ namespace FS25RealFFB
                     case "irc": { double a = Num(v); f.RouterCalls = double.IsNaN(a) ? 0 : (long)a; } break;
                     case "irx": { double a = Num(v); f.RouterRejected = double.IsNaN(a) ? 0 : (long)a; } break;
                     case "wbt": f.WheelSeen = v.Trim(); break;
+                    case "ts": f.TyreRaw = v.Trim(); break;
                 }
             }
             if (wheels != null) ParseWheels(f, wheels);

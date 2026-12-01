@@ -14,6 +14,7 @@ namespace FS25RealFFB
         public string State = "";
         public bool Follow;
         public double TorqueNm;      // so no modo torque: binario total enviado
+        public double AuxNm;         // 0.18: centering helper torque (Nm, + = toward +axis), 0 if off
         public string Adapter = "";
         public string SafetyNote = "";
 

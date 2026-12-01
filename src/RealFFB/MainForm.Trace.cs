@@ -38,7 +38,7 @@ namespace FS25RealFFB
                     try
                     {
                         traceW = new StreamWriter(AppInfo.DataFile("RealFFB_trace.csv"), true);
-                        traceW.WriteLine("ms;kmh;wheelPos;sentSteer;gameSteer;springSat;springK;springOff;damperSat;damperK;frictionSat;const;sine;active;engineOn;rpm;gain;engineMag;yawRate;latVel;wheelAngle");
+                        traceW.WriteLine("ms;kmh;wheelPos;sentSteer;gameSteer;springSat;springK;springOff;damperSat;damperK;frictionSat;const;sine;active;engineOn;rpm;gain;engineMag;yawRate;latVel;wheelAngle;springNm;auxNm;damperNm;massT;tyre");
                         traceStartMs = clock.Elapsed.TotalMilliseconds;
                         Log("Diagnostic trace ON -> RealFFB_trace.csv (stops by itself after 30 min or 50 MB)");
                     }
@@ -72,7 +72,11 @@ namespace FS25RealFFB
                     (f != null && f.Active) ? 1 : 0, (f != null && f.EngineOn) ? 1 : 0, (f != null && !double.IsNaN(f.Rpm)) ? f.Rpm : 0, o.Gain, o.EngineMag,
                     // 0.17.1: dados para calibrar um modelo de autoalinhamento (guinada rad/s, velocidade lateral m/s,
                     // angulo da roda mais virada rad). Ver docs/CENTERING-RESEARCH.md.
-                    (f != null && !double.IsNaN(f.Wy)) ? f.Wy : 0, (f != null && !double.IsNaN(f.Vx)) ? f.Vx : 0, f != null ? f.WheelSteer : 0));
+                    (f != null && !double.IsNaN(f.Wy)) ? f.Wy : 0, (f != null && !double.IsNaN(f.Vx)) ? f.Vx : 0, f != null ? f.WheelSteer : 0)
+                    // 0.18: requested centering force (Nm, from the physics - NOT measured torque), helper torque, damper,
+                    // mass, raw tyre data from the mod (lat slip,contact force per wheel; empty if the game gives none)
+                    + string.Format(c, ";{0:0.000};{1:0.000};{2:0.000};{3:0.0};{4}", o.SpringNm, o.AuxNm, o.DamperNm,
+                        (f != null && !double.IsNaN(f.MassT)) ? f.MassT : 0, f != null && f.TyreRaw != null ? f.TyreRaw : ""));
             }
             catch { }
         }

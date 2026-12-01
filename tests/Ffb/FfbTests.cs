@@ -55,6 +55,7 @@ namespace FS25RealFFB.Tests
             WheelProbeTest();
             WheelButtonImportTest();
             InputRouterTest();
+            CenteringMonitorTest();
             ContractConditionAdapter();
             ContractTorqueAdapter();
             TorqueModelLimits();
@@ -160,7 +161,19 @@ namespace FS25RealFFB.Tests
         private static double ReturnTime(double kmh, double springNm, double baseDamping, double stiction, double coulomb,
             out double overDeg, out double peakDegS, out double endDeg)
         {
-            Settings s = Dd();
+            return ReturnTime(kmh, springNm, baseDamping, stiction, coulomb, true, out overDeg, out peakDegS, out endDeg);
+        }
+
+        // measured = the base's constant-force sign is known (Measure my wheel), as on the author's CSL DD (-1)
+        private static Settings DdMeasured()
+        {
+            Settings s = Dd(); s.BaseDevice = "0EB7:0020"; s.ProbeDevice = "0EB7:0020"; s.ProbeConstSign = -1; return s;
+        }
+
+        private static double ReturnTime(double kmh, double springNm, double baseDamping, double stiction, double coulomb, bool measured,
+            out double overDeg, out double peakDegS, out double endDeg)
+        {
+            Settings s = measured ? DdMeasured() : Dd();
             DiConditionMapper m = new DiConditionMapper();
             VirtualWheel w = new VirtualWheel();
             w.Damping = baseDamping; w.Stiction = stiction; w.Coulomb = coulomb;
@@ -168,20 +181,21 @@ namespace FS25RealFFB.Tests
             ForceRequest r = Req(springNm, 0.9, 0.05, 0.02, 0, 0, 0, 0);
             r.SpeedKmh = kmh; r.MassT = 8;
             double dt = 0.001, appDt = 1.0 / 60.0, nextApp = 0, t = 0, tIn = -1;
-            int coef = 0, sat = 0, off = 0, dc = 0, ds = 0;
+            int coef = 0, sat = 0, off = 0, dc = 0, ds = 0, cm = 0;
             overDeg = 0; peakDegS = 0;
             while (t < 6.0)
             {
                 if (t >= nextApp)
                 {
                     FfbOutput o = m.Map(r, w.Pos, appDt, s);
-                    coef = o.SpringCoef; sat = o.SpringSat; off = o.SpringOffset; dc = o.DamperCoef; ds = o.DamperSat;
+                    coef = o.SpringCoef; sat = o.SpringSat; off = o.SpringOffset; dc = o.DamperCoef; ds = o.DamperSat; cm = o.ConstMag;
                     nextApp += appDt;
                 }
                 double f = coef / 10000.0 * (off - w.Pos * 10000.0);
                 f = Math.Max(-sat, Math.Min(sat, f)) / 10000.0 * s.PeakNm;
                 double dmp = Math.Min(ds / 10000.0 * s.PeakNm, Math.Abs(dc / 10000.0 * 7.5 * w.Vel));
                 f -= Math.Sign(w.Vel) * dmp;
+                f += s.ConstSignFor(s.BaseDevice) * cm / 10000.0 * s.PeakNm;   // physical torque of the constant force
                 w.Step(f, dt);
                 t += dt;
                 peakDegS = Math.Max(peakDegS, Math.Abs(w.Vel) * 540.0);
@@ -500,6 +514,31 @@ namespace FS25RealFFB.Tests
         // 0.17.1: centragem estatica (sem regulador). Volante simulado: inercia 0,35, amortecimento 3,8; e a base MEDIDA
         // na CSL DD pela medicao automatica (0,4 Nm -> 53 graus/s, 0,8 Nm -> 131 graus/s: ~0,13 Nm de atrito +
         // ~2,75 Nm por eixo/s). NAO e um teste de hardware.
+        // 0.18: the centering monitor recognises a clean return, a stop-and-go return and an unfinished one (synthetic)
+        private static void CenteringMonitorTest()
+        {
+            CenteringMonitor m = new CenteringMonitor();
+            double t = 0;
+            for (double d = 60; d > -1; d -= 1.5) { t += 1.0 / 60; m.Feed(t, d / 540.0, true); }        // 90 deg/s, straight in
+            for (int i = 0; i < 150; i++) { t += 1.0 / 60; m.Feed(t, -0.5 / 540.0, true); }
+            Ok("centering monitor: a clean return is counted, no stop-and-go", m.Returns == 1 && m.Stops == 0);
+            CenteringMonitor g = new CenteringMonitor(); t = 0;
+            for (double d = 60; d > 30; d -= 1.5) { t += 1.0 / 60; g.Feed(t, d / 540.0, true); }
+            for (int i = 0; i < 12; i++) { t += 1.0 / 60; g.Feed(t, 30 / 540.0, true); }                  // stops 200 ms at 30 deg
+            for (double d = 30; d > -1; d -= 1.5) { t += 1.0 / 60; g.Feed(t, d / 540.0, true); }
+            for (int i = 0; i < 150; i++) { t += 1.0 / 60; g.Feed(t, 0, true); }
+            Ok("centering monitor: a return that stops and goes again is counted as stop-and-go", g.Returns == 1 && g.Stops == 1);
+            CenteringMonitor u = new CenteringMonitor(); t = 0;
+            for (double d = 60; d > 8; d -= 1.5) { t += 1.0 / 60; u.Feed(t, d / 540.0, true); }
+            for (int i = 0; i < 200; i++) { t += 1.0 / 60; u.Feed(t, 8 / 540.0, true); }
+            Ok("centering monitor: a return that stays 8 deg off is unfinished, residual ~8", u.Unfinished == 1 && Math.Abs(u.ResidualSum - 8) < 1);
+            CenteringMonitor d0 = new CenteringMonitor(); t = 0;
+            for (double d = 60; d > -1; d -= 1.5) { t += 1.0 / 60; d0.Feed(t, d / 540.0, false); }
+            Ok("centering monitor: nothing counted when the vehicle does not centre", !d0.HasData);
+        }
+
+        // 0.18 candidate: native fixed-centre spring + small static-friction helper + native damper
+        // (tools/sim/centering2.py; docs/CENTERING-0.18.md). Simulated only - NOT a hardware test.
         private static void ReturnGovernorTest()
         {
             double o10, o30, o50, p10, p30, p50;
@@ -509,38 +548,51 @@ namespace FS25RealFFB.Tests
             Console.WriteLine(string.Format(System.Globalization.CultureInfo.InvariantCulture,
                 "  return to centre (simulated, 90 deg): 10 km/h {0:0.00} s, 30 km/h {1:0.00} s, 50 km/h {2:0.00} s; overshoot {3:0.0}/{4:0.0}/{5:0.0} deg",
                 t10, t30, t50, o10, o30, o50));
-            Ok("static centering: wheel reaches the centre at every speed (simulated)", t10 > 0 && t30 > 0 && t50 > 0);
-            Ok("static centering: slower with less centering force (crawling) than at speed (simulated)", t10 > t30 && t30 >= t50);
-            Ok("static centering: overshoot below 5 degrees (simulated)", o10 < 5 && o30 < 5 && o50 < 5);
+            Ok("centering 0.18: wheel reaches the centre at every speed (simulated)", t10 > 0 && t30 > 0 && t50 > 0);
+            Ok("centering 0.18: slower with less centering force than with more (simulated)", t10 >= t30 && t30 >= t50 - 0.05);
+            Ok("centering 0.18: overshoot below 3 degrees (simulated)", o10 < 3 && o30 < 3 && o50 < 3);
             double ov, pk, end;
             double tm = ReturnTime(20, 0.6, 2.75, 0.15, 0.13, out ov, out pk, out end);
             Console.WriteLine(string.Format(System.Globalization.CultureInfo.InvariantCulture,
                 "  measured CSL DD base, 0.6 Nm from 90 deg: {0:0.00} s, overshoot {1:0.0} deg, ends at {2:0.0} deg", tm, ov, end));
-            Ok("static centering: on the measured CSL DD base the wheel reaches the centre (within 2 degrees)", tm > 0 && Math.Abs(end) <= 2.0);
-            Ok("static centering: on the measured CSL DD base overshoot stays below 3 degrees", ov < 3.0);
+            Ok("centering 0.18: on the measured CSL DD base the wheel ends within 3 degrees (helper on)", Math.Abs(end) <= 3.0);
+            Ok("centering 0.18: on the measured CSL DD base overshoot stays below 3 degrees", ov < 3.0);
+            double ovU, pkU, endU;
+            ReturnTime(20, 0.6, 2.75, 0.15, 0.13, false, out ovU, out pkU, out endU);
+            Ok("centering 0.18: base never measured -> no constant force; the wheel may stop a few degrees off (safe)", Math.Abs(endU) >= Math.Abs(end) - 0.1);
 
-            // a forca depende so da posicao: o mesmo pedido na mesma posicao da o mesmo efeito, venha o volante
-            // devagar, depressa ou parado (antes o regulador/turnFac mudavam a forca com a velocidade)
-            Settings s = Dd();
+            Settings s = DdMeasured();
             ForceRequest r = Req(1.0, 0.9, 0, 0, 0, 0, 0, 0);
             r.SpeedKmh = 30;
             DiConditionMapper slow = new DiConditionMapper(), fast = new DiConditionMapper();
             FfbOutput a1 = null, b1 = null;
             for (int i = 0; i < 30; i++) a1 = slow.Map(r, 0.30 - i * 0.0005, 0.016, s);
             for (int i = 0; i < 30; i++) b1 = fast.Map(r, 0.30 - 29 * 0.0005 + (29 - i) * 0.01, 0.016, s);
-            Ok("static centering: the force does not depend on how fast the wheel moves", a1.SpringOffset == b1.SpringOffset && a1.SpringSat == b1.SpringSat);
-            // virar para FORA do centro: mesma mola
-            m0Away(s, r);
-        }
-
-        private static void m0Away(Settings s, ForceRequest r)
-        {
-            DiConditionMapper m = new DiConditionMapper();
-            m.Map(r, 0.20, 0.016, s);
-            FfbOutput away = m.Map(r, 0.21, 0.016, s);
-            double x = 0.21 * 10000.0, want = away.SpringSat * Math.Tanh(x / DiConditionMapper.StaticShapeU);
-            int expect = (int)Math.Round(x - want * 10000.0 / away.SpringCoef);
-            Ok("static centering: turning away is not braked (same spring)", Math.Abs(away.SpringOffset - expect) <= 2);
+            Ok("centering 0.18: the force does not depend on how fast the wheel moves", a1.SpringCoef == b1.SpringCoef && a1.SpringSat == b1.SpringSat && a1.ConstMag == b1.ConstMag && a1.DamperCoef == b1.DamperCoef);
+            bool fixedCentre = true;
+            for (double p = -0.9; p <= 0.9; p += 0.05) if (new DiConditionMapper().Map(r, p, 0.016, s).SpringOffset != 0) fixedCentre = false;
+            Ok("centering 0.18: the spring centre never moves (offset always 0)", fixedCentre);
+            // progressive: force at 10 deg well below the force at 60 deg (0.17.1: 84% of the maximum at 10 deg)
+            Func<double, double> force = delegate(double deg)
+            {
+                FfbOutput o = new DiConditionMapper().Map(r, deg / 540.0, 0.016, s);
+                double sp = Math.Min(o.SpringSat, o.SpringCoef / 10000.0 * deg / 540.0 * 10000.0) / 10000.0 * s.PeakNm;
+                return sp + Math.Abs(o.AuxNm);
+            };
+            Console.WriteLine(string.Format(System.Globalization.CultureInfo.InvariantCulture,
+                "  force (1 Nm request): 2 deg {0:0.00}, 5 deg {1:0.00}, 10 deg {2:0.00}, 30 deg {3:0.00}, 60 deg {4:0.00}, 90 deg {5:0.00} Nm",
+                force(2), force(5), force(10), force(30), force(60), force(90)));
+            Ok("centering 0.18: progressive - 10 deg is under 40% of the 60 deg force", force(10) < 0.4 * force(60));
+            Ok("centering 0.18: grows all the way up to the saturation (no plateau before 30 deg)", force(30) > 1.5 * force(10) && force(60) > force(30));
+            FfbOutput big = new DiConditionMapper().Map(r, 0.5, 0.016, s);
+            Ok("centering 0.18: helper never above 0.22 Nm", Math.Abs(big.AuxNm) <= 0.2201);
+            ForceRequest parked = Req(0, 0.9, 0, 0, 0, 0, 0, 0);
+            FfbOutput pk0 = new DiConditionMapper().Map(parked, 0.2, 0.016, s);
+            Ok("centering 0.18: no centering request (parked, hydrostatic) -> no helper force", pk0.AuxNm == 0 && pk0.ConstMag == 0);
+            FfbOutput un = new DiConditionMapper().Map(r, 0.2, 0.016, Dd());
+            Ok("centering 0.18: sign of the base unknown -> the helper is not used", un.AuxNm == 0 && un.ConstMag == 0);
+            FfbOutput sg = new DiConditionMapper().Map(r, 0.2, 0.016, s);
+            Ok("centering 0.18: helper pushes toward the centre (measured sign applied)", sg.AuxNm < 0 && s.ConstSignFor(s.BaseDevice) * sg.ConstMag < 0);
         }
 
         // ------------------------------------------------------------------ contrato dos adaptadores

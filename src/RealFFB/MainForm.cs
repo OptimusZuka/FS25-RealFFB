@@ -43,6 +43,9 @@ namespace FS25RealFFB
         private readonly FfbEngine engine = new FfbEngine();          // fisica (telemetria -> ForceRequest)
         private readonly FfbMixer mixer = new FfbMixer();             // 0.13: mistura e limites universais
         private readonly OscillationGuard oscGuard = new OscillationGuard();
+        private readonly CenteringMonitor centerMon = new CenteringMonitor();
+        private readonly System.Diagnostics.Stopwatch clockSec = System.Diagnostics.Stopwatch.StartNew();
+        private double centerMonLast;
         private Watchdog watchdog;
         private IFfbAdapter adapter;                                  // 0.13: traducao para o volante
         private ForceRequest lastReq = new ForceRequest();
@@ -1505,6 +1508,13 @@ namespace FS25RealFFB
             if (device.IsOpen && sendFfb && adapter != null) o = adapter.Apply(req, engine.WheelPos, dt, settings);
             else { o = new FfbOutput(); o.CopyInfo(req); }
             lastOut = o;
+            // 0.18: centering monitor (diagnostics only): returns, stop-and-go, residual, overshoot -> log every 60 s
+            centerMon.Feed(clockSec.Elapsed.TotalSeconds, engine.WheelPos, req.SpringNm > 0.05 && enableBox.Checked && device.IsOpen);
+            if (clockSec.Elapsed.TotalSeconds - centerMonLast >= 60)
+            {
+                centerMonLast = clockSec.Elapsed.TotalSeconds;
+                if (centerMon.HasData) { Log("[centering] " + centerMon.Summary() + (adapter is DiConditionAdapter ? "" : " (not the conditions adapter)")); centerMon.Reset(); }
+            }
             if (watchdog != null) watchdog.Beat(enableBox.Checked && device.IsOpen);
             Trace(f, o);
 

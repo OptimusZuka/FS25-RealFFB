@@ -21,6 +21,7 @@ namespace FS25RealFFB
         public double ProbeFrictionNm = double.NaN, ProbeDampNmPerDegS = double.NaN;
         public string ProbeSummary = "";
         // sentido a aplicar a forca constante calculada (modo torque): so inverte com medicao feita neste volante
+        public bool ConstSignKnown(string device) { return ProbeConstSign != 0 && ProbeDevice.Length > 0 && ProbeDevice == device; }
         public int ConstSignFor(string device) { return ProbeConstSign < 0 && ProbeDevice.Length > 0 && ProbeDevice == device ? -1 : 1; }
         public string OutputMode = "auto";      // 0.13: auto | conditions | torque (torque = experimental)
         public string Language = "";        // en, pt, es, fr ("" = o escolhido no instalador, senao ingles)  // VID:PID escolhido ("" = automatico)    // VID:PID do volante a que BaseNm diz respeito

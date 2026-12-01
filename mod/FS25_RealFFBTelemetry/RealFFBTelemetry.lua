@@ -522,6 +522,31 @@ function RealFFBTelemetry:buildLine()
         end
     end
     table.insert(parts, "w=" .. table.concat(wheels, ";"))
+    -- 0.18 (prepared, not used for forces yet): tyre lateral slip and contact force per wheel, from the same engine
+    -- calls the game's own VehicleDebug uses (FS22 source: getWheelShapeSlip(node, shape) -> longSlip, latSlip;
+    -- getWheelShapeContactForce(node, shape)). Physics only exists on the server (single player = server). Every call
+    -- is guarded; field "ts" is left out when anything is missing. Units/signs: to be validated in game.
+    if spec ~= nil and type(spec.wheels) == "table" and type(getWheelShapeSlip) == "function" then
+        local isServer = g_currentMission ~= nil and type(g_currentMission.getIsServer) == "function" and g_currentMission:getIsServer()
+        if isServer then
+            local ts = {}
+            for i, w in ipairs(spec.wheels) do
+                if i > 16 then break end
+                local node, shape = wheelValue(w, "node"), wheelValue(w, "wheelShape")
+                local lat, load = nil, nil
+                if node ~= nil and shape ~= nil and wheelValue(w, "wheelShapeCreated") ~= false then
+                    local ok, _, ls = pcall(getWheelShapeSlip, node, shape)
+                    if ok then lat = ls end
+                    if type(getWheelShapeContactForce) == "function" then
+                        local ok2, f = pcall(getWheelShapeContactForce, node, shape)
+                        if ok2 then load = f end
+                    end
+                end
+                table.insert(ts, fmt(lat) .. "," .. fmt(load))
+            end
+            if #ts > 0 then table.insert(parts, "ts=" .. table.concat(ts, ";")) end
+        end
+    end
     return table.concat(parts, "|")
 end
 
