@@ -12,7 +12,7 @@ HidHide hides the wheel from FS25, so that only RealFFB drives its force feedbac
 - **Buttons, D-pad, combinations, and pedals bound as commands** all work.
 - **Fallback:** if the mod does not answer (main menu, an older mod), the app presses keyboard keys instead, only while FS25 is in front. Never both at once.
 
-The option is **Buttons → Use FS25's own controls for the wheel buttons (recommended)**, on by default.
+The option is **Buttons → Use FS25's own controls (recommended)**, on by default.
 
 <p align="center"><img src="assets/input-contexts.svg" alt="One button bound to Exit vehicle and Jump: only the action of the current context runs" width="900"></p>
 

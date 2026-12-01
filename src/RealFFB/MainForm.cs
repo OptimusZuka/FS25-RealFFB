@@ -500,13 +500,13 @@ namespace FS25RealFFB
             flow.Controls.Add(Theme.Section(L.T("Wheel buttons & pedals"), W));
             Label rhint = new Label();
             rhint.Text = L.T("Your wheel's buttons, D-pad and extra pedals use the bindings you already have in FS25. Nothing to set up. If one of them does not work, use the assistant below.");
-            rhint.Width = W; rhint.Height = 40; rhint.ForeColor = Theme.Muted;
+            rhint.Width = W; rhint.Height = 58; rhint.ForeColor = Theme.Muted;
             flow.Controls.Add(rhint);
             Button learnB = Theme.Btn(L.T("Learn Buttons & Pedals"), W, 34, true);
             learnB.Click += delegate { OpenLearnAssistant(); };
             flow.Controls.Add(learnB);
             tips.SetToolTip(learnB, L.T("Only when a button or pedal does not work: the app learns which FS25 input it is. Your FS25 bindings are not changed."));
-            CheckBox routerBox = Theme.Check(L.T("Use FS25's own controls for the wheel buttons (recommended)"), settings.ButtonRouter, W);
+            CheckBox routerBox = Theme.Check(L.T("Use FS25's own controls (recommended)"), settings.ButtonRouter, W);
             routerBox.CheckedChanged += delegate
             {
                 settings.ButtonRouter = routerBox.Checked;
@@ -518,7 +518,7 @@ namespace FS25RealFFB
 
             flow.Controls.Add(Theme.Section(L.T("Buttons -> keys (optional)"), W));
             Label hint = new Label();
-            hint.Text = L.T("The wheel's buttons work by themselves: the app reads your FS25 bindings and presses the keyboard key of each action. Use this only for extra keys.");
+            hint.Text = L.T("Keyboard keys are only the fallback (main menu, older mod) and for extra keys you set up by hand, e.g. for other controllers.");
             hint.Width = W; hint.Height = 36; hint.ForeColor = Theme.Muted;
             flow.Controls.Add(hint);
             CheckBox keysBox = Theme.Check(L.T("Also translate other controllers (set up by hand)"), settings.KeysOn, W);

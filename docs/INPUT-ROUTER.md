@@ -1,6 +1,6 @@
 # Input Router (0.18): wheel buttons through FS25's own controls
 
-Status: **part of RealFFB since v0.18.0, on by default** (Buttons → *Use FS25's own controls for the wheel buttons*). Validated in game on a Fanatec CSL DD (author) and a Logitech G920 (ByFe), 30 Nov - 1 Dec 2026.
+Status: **part of RealFFB since v0.18.0, on by default** (Buttons → *Use FS25's own controls (recommended)*). Validated in game on a Fanatec CSL DD (author) and a Logitech G920 (ByFe), 30 Nov - 1 Dec 2026.
 The keyboard path (SendInput) is the automatic fallback when the mod does not answer. User guide: [BUTTONS.md](BUTTONS.md).
 
 > The sections below are the development record (tests, findings, research), kept as written at the time.

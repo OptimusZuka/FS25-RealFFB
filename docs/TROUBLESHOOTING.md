@@ -25,7 +25,7 @@ Logs are in `%APPDATA%\FS25 RealFFB\` (`RealFFB_log.txt`, `setup_log.txt`). Back
 ## The wheel's buttons don't work in the game
 
 HidHide hides the wheel from FS25, so the game no longer sees its buttons. **Since 0.18** the RealFFB mod hands them to FS25's own controls, with the bindings you already have ([how it works](BUTTONS.md)). If a button still does nothing:
-- check that **Buttons → Use FS25's own controls for the wheel buttons** is on, and that the **Real FFB Telemetry** mod in your savegame is 0.18 (with an older mod the app falls back to keyboard keys);
+- check that **Buttons → Use FS25's own controls (recommended)** is on, and that the **Real FFB Telemetry** mod in your savegame is 0.18 (with an older mod the app falls back to keyboard keys);
 - if one button or pedal does nothing or does the wrong thing: **Buttons → Learn Buttons & Pedals**, press it twice ([guide](BUTTONS.md#when-a-button-or-pedal-does-not-work-learn-buttons--pedals));
 - if the action was never bound in FS25: **Buttons → Set up the wheel buttons in FS25**, bind it in the game, then click Done.
 
