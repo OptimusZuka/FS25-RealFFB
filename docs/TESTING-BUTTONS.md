@@ -60,7 +60,7 @@ Tested by the author on a Fanatec CSL DD. All of these worked through the game, 
 ## If a button doesn't work
 
 The usual reason is that FS25 gives that button a different number from the one the app expects. This happened
-with the horn on the author's wheel. The app can **learn** the right number from the game:
+with button 26 on the author's wheel. The app can **learn** the right number from the game:
 
 1. In the app, click **"Set up the wheel buttons in FS25"**. FS25 can now see the wheel.
 2. Start FS25, load your game, and press the button that doesn't work **3 or 4 times, on its own**. You don't need to

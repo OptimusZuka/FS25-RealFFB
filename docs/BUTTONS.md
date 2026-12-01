@@ -20,7 +20,7 @@ The option is **Buttons → Use FS25's own controls (recommended)**, on by defau
 
 <p align="center"><img src="assets/learn-steps.svg" alt="Five steps: a button does nothing, open the assistant, press it twice, the app learns it, it works" width="900"></p>
 
-**Optional.** If everything works, skip this. Some wheels number an input differently in Windows and in FS25, for example the horn on a Fanatec CSL DD, or a pedal bound as a command. The assistant learns that one difference:
+**Optional.** If everything works, skip this. Some wheels number an input differently in Windows and in FS25, for example button 26 on a Fanatec CSL DD, or a pedal bound as a command. The assistant learns that one difference:
 
 1. Open the app → **Buttons → Learn Buttons & Pedals**. Force feedback turns off and the wheel becomes visible to FS25.
 2. If FS25 was open, **close it and start it again**: FS25 only detects wheels when it starts. Load your savegame and get into a vehicle.
@@ -40,7 +40,7 @@ Other messages:
 
 | Wheel | Physical | FS25 | Confirmed by |
 |---|---|---|---|
-| Fanatec CSL DD (0EB7:0020) | button 26 (horn) | BUTTON_31 | OptimusZuka, 30 Nov 2026 |
+| Fanatec CSL DD (0EB7:0020) | button 26 | BUTTON_31 | OptimusZuka, 30 Nov 2026 |
 | Logitech G920 (046D:C262) | axis 6 (clutch) | HALF_AXIS_3 | ByFe, 1 Dec 2026 |
 
 **Export report** saves a small text file on your desktop (wheel model and learned pairs, nothing else). Attach it to an [issue](https://github.com/OptimusZuka/FS25-RealFFB/issues) to have your pairs built into the next version. Nothing is sent automatically.

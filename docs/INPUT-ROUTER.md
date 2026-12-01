@@ -119,7 +119,7 @@ For FS25 these are **hypotheses**, because the field names match what the mods a
 - **FS25 always reports BUTTON_121 pressed** on this wheel. The learner ignores names that are pressed while no
   physical button is.
 - **The device file can be wrong.** The player's `inputDevicesManual\FanatecCslDD.xml` says physical 26 = BUTTON_27,
-  but the game reports BUTTON_31 for that button (the horn). Learning gives the truth. Known pairs ship with the app
+  but the game reports BUTTON_31 for that button. Learning gives the truth. Known pairs ship with the app
   (`ButtonLearner.KnownPairs`).
 
 ## Device numbering (G920, T248 and any other wheel)

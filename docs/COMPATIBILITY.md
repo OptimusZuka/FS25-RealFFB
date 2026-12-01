@@ -22,7 +22,7 @@ In the tables: ✅ works · ⚠️ problem reported · 🔧 fix included, waitin
 
 | Model | Status | Force feedback | Steering | Pedals | Clutch | Buttons | D-pad | Native input (0.18) | Last tested | Tester |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **CSL DD 8 Nm** (0EB7:0020) | ✅ Confirmed | ✅ | ✅ | ✅ | ➖ no clutch pedal on the test rig | ✅ (horn needed the built-in pair B26 → BUTTON_31) | ✅ | ✅ | 0.18 test builds, 1 Dec 2026 | OptimusZuka (author) |
+| **CSL DD 8 Nm** (0EB7:0020) | ✅ Confirmed | ✅ | ✅ | ✅ | ➖ no clutch pedal on the test rig | ✅ (button 26 needed the built-in pair B26 → BUTTON_31) | ✅ | ✅ | 0.18 test builds, 1 Dec 2026 | OptimusZuka (author) |
 
 Notes: the reference wheel for force feedback and for the bench measurements (Measure my wheel). Its built-in damping (NDP/NFR in the Fanatec menu) has a large effect on how fast the wheel returns to centre; see [FANATEC.md](FANATEC.md).
 

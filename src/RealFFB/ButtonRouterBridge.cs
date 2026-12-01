@@ -1,4 +1,4 @@
-// FS25 RealFFB - Copyright (c) 2026 OptimusZuka. All rights reserved. See LICENSE.
+﻿// FS25 RealFFB - Copyright (c) 2026 OptimusZuka. All rights reserved. See LICENSE.
 // FS25 RealFFB 0.18 (EXPERIMENTAL, off by default) - wheel buttons for the mod's Input Router.
 //
 // With the router on, the app no longer decides which keyboard key a wheel button means. It tells the mod which
@@ -180,7 +180,7 @@ namespace FS25RealFFB
 
         // Pairs already learned from the game on real wheels, shared with every owner of the same model (a pair the
         // player's own wheel teaches wins). Add new ones from the "Input router (setup)" lines of user diagnostics.
-        //   0EB7:0020 Fanatec CSL DD: horn button (physical 26) is BUTTON_31 in FS25 on Windows (seen 30 Nov 2026).
+        //   0EB7:0020 Fanatec CSL DD: physical button 26 is BUTTON_31 in FS25 on Windows (seen 30 Nov 2026).
         internal static Dictionary<string, string> KnownPairs(int vid, int pid)
         {
             Dictionary<string, string> d = new Dictionary<string, string>();

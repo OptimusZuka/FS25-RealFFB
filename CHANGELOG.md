@@ -27,12 +27,12 @@ Until now the app turned each wheel button into a keyboard key. That needed a ke
 ### Button & Pedal Learning Assistant
 ![Learn Buttons & Pedals in five steps](https://raw.githubusercontent.com/OptimusZuka/FS25-RealFFB/main/docs/assets/png/learn-steps.png)
 
-**Optional. If every button already works, you never need it.** Some wheels number their buttons differently in Windows and in FS25 (for example, the CSL DD horn, or a G920 clutch bound as a command). For those cases, open **Buttons → Learn Buttons & Pedals**:
+**Optional. If every button already works, you never need it.** Some wheels number their buttons differently in Windows and in FS25 (for example, button 26 on a CSL DD, or a G920 clutch bound as a command). For those cases, open **Buttons → Learn Buttons & Pedals**:
 1. If FS25 is open, restart it (it only looks for wheels when it starts).
 2. Press and release the input that does not work, twice.
 3. The app shows *Input detected → Press again to confirm → Mapping successfully learned*, and keeps the pair.
 
-While the window is open, the wheel is visible to FS25 and force feedback is off. **Finish** hides it again and keeps what was learned; **Cancel** keeps nothing new. You can see every learned pair, remove a wrong one, and **export a small report** to share in an issue, so the next owner of your wheel does not need to learn anything. Nothing is ever sent automatically. Pairs confirmed on real hardware ship with the app (Fanatec CSL DD horn: B26 → BUTTON_31; Logitech G920 clutch: A6 → HALF_AXIS_3).
+While the window is open, the wheel is visible to FS25 and force feedback is off. **Finish** hides it again and keeps what was learned; **Cancel** keeps nothing new. You can see every learned pair, remove a wrong one, and **export a small report** to share in an issue, so the next owner of your wheel does not need to learn anything. Nothing is ever sent automatically. Pairs confirmed on real hardware ship with the app (Fanatec CSL DD: button 26 → BUTTON_31; Logitech G920 clutch: A6 → HALF_AXIS_3).
 
 ### Force feedback improvements
 ![Requested centering force, 0.17.1 vs 0.18 beta](https://raw.githubusercontent.com/OptimusZuka/FS25-RealFFB/main/docs/assets/png/centering-curves.png)
@@ -57,7 +57,7 @@ While the window is open, the wheel is visible to FS25 and force feedback is off
 
 ### Wheel & pedal compatibility
 - **Logitech G920 confirmed:** force feedback, every button, D-pad, pedals bound as commands, clutch and vehicle switching, tested by **ByFe**.
-- **Fanatec CSL DD:** horn button and D-pad work through the native input.
+- **Fanatec CSL DD:** all bound buttons and the D-pad work through the native input (button 26 needed a built-in pair).
 - Pedals are never read from FS25's device file (its axis names are not Windows'). On the G920 that file made the brake act as the clutch.
 - The learning assistant needs two separate presses, and ignores inputs that stay pressed all the time (a phantom BUTTON_121 on the CSL DD). It reads every part of wheels that Windows shows as two devices.
 - Full list, per wheel and per feature: [Compatibility](https://github.com/OptimusZuka/FS25-RealFFB/blob/main/docs/COMPATIBILITY.md).
