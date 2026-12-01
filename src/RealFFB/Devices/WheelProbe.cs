@@ -27,6 +27,8 @@ namespace FS25RealFFB
         public double TorqueNm;
         public readonly List<double> T = new List<double>(), P = new List<double>();
         public double MeanDegS, Secs; public int Stalls; public bool Reached;
+        // 0.18: "release" trials (fixed-centre spring + constant damper, from ~300 deg, like letting go in a truck)
+        public int DamperCoef; public double FarDeg, OvershootDeg, SettleS = double.NaN, EndDeg; public int Crossings;
     }
 
     internal static class ProbeAnalysis
@@ -73,6 +75,25 @@ namespace FS25RealFFB
             tr.Stalls = stalls;
         }
 
+        // 0.18: regresso largado de longe (como largar o volante a meio de uma curva no camiao).
+        public static void AnalyzeRelease(ProbeTrial tr)
+        {
+            List<double> t = tr.T, p = tr.P;
+            if (p.Count == 0) { tr.Reached = false; return; }
+            double s0 = Math.Sign(p[0]); tr.FarDeg = Math.Abs(p[0]) * 540.0;
+            double over = 0, settle = double.NaN; int cross = 0, lastSide = (int)s0; bool reached = false;
+            for (int i = 0; i < p.Count; i++)
+            {
+                double d = p[i] * 540.0;
+                if (Math.Abs(d) < 5) { reached = true; if (double.IsNaN(settle)) settle = t[i]; }
+                else settle = double.NaN;
+                over = Math.Max(over, -s0 * d);
+                if (Math.Abs(d) > 2) { int side = Math.Sign(d); if (side != lastSide) { cross++; lastSide = side; } }
+            }
+            tr.Reached = reached; tr.OvershootDeg = over; tr.Crossings = cross; tr.SettleS = settle;
+            tr.EndDeg = Math.Abs(p[p.Count - 1]) * 540.0; tr.Secs = t[t.Count - 1];
+        }
+
         // Resistencia da base a partir de duas forcas constantes: T = atrito + c * v.
         public static bool FitResistance(ProbeTrial a1, ProbeTrial a2, out double frictionNm, out double dampNmPerDegS)
         {
@@ -114,7 +135,12 @@ namespace FS25RealFFB
             AddTrial("A2", "const", Math.Min(0.8, lim));
             AddTrial("B", "spring", Math.Min(0.6, lim * 0.75));
             AddTrial("C", "spring+damper", Math.Min(0.6, lim * 0.75));
+            foreach (int dc in new int[] { 1000, 3000, 6000 })
+            { AddTrial("R" + (Trials.Count - 3), "release", Math.Min(1.0, lim)); Trials[Trials.Count - 1].DamperCoef = dc; }
         }
+
+        private bool IsRelease { get { return trialIx < Trials.Count && Trials[trialIx].Kind == "release" && (ph == Ph.Move || ph == Ph.Trial); } }
+        public const double ReleaseTargetAxis = 300.0 / 540.0, ReleaseStartAxis = 270.0 / 540.0, ReleaseAbortAxis = 0.95, ReleaseSecs = 5.0, AuxNm = 0.16, AuxDeg = 3.0;
 
         private void AddTrial(string n, string k, double nm) { ProbeTrial t = new ProbeTrial(); t.Name = n; t.Kind = k; t.TorqueNm = nm; Trials.Add(t); }
 
@@ -141,7 +167,7 @@ namespace FS25RealFFB
             int raw;
             if (!dev.IsOpen || !dev.Poll(out raw)) { Abort("the wheel stopped answering"); return; }
             double p = raw / 10000.0, el = now - phStart;
-            if (Math.Abs(p) > AbortAxis) { Abort("the wheel turned further than expected (hands on it?)"); return; }
+            if (Math.Abs(p) > (IsRelease ? ReleaseAbortAxis : AbortAxis)) { Abort("the wheel turned further than expected (hands on it?)"); return; }
             double prevP = lastP, prevT = lastT; lastP = p; lastT = now;
             switch (ph)
             {
@@ -168,10 +194,10 @@ namespace FS25RealFFB
                         // 0.17.1: aceita onde o volante assentar acima de ~85 graus (com atrito da base a mola
                         // nunca chega exatamente ao alvo); parado = menos de 20 graus/s
                         double spd = double.IsNaN(prevP) ? 999 : Math.Abs(p - prevP) * 540.0 / Math.Max(1e-3, now - prevT);
-                        if (p >= StartAxis && spd < 20) { if (holdSince < 0) holdSince = now; } else holdSince = -1;
+                        if (p >= (Trials[trialIx].Kind == "release" ? ReleaseStartAxis : StartAxis) && spd < 20) { if (holdSince < 0) holdSince = now; } else holdSince = -1;
                     }
                     if (holdSince >= 0 && now - holdSince > 0.35) StartTrial();
-                    else if (el > 4.0) Abort("could not bring the wheel to 90 degrees (hands on it?)");
+                    else if (el > (Trials[trialIx].Kind == "release" ? 8.0 : 4.0)) Abort("could not bring the wheel to 90 degrees (hands on it?)");
                     break;
                 case Ph.Trial:
                     {
@@ -179,10 +205,15 @@ namespace FS25RealFFB
                         tr.T.Add(el); tr.P.Add(p);
                         if (tr.Kind == "const")
                             dev.SetConstant(Math.Abs(p) > EndAxis ? -ConstSign * Math.Sign(p) * s.ToMag(tr.TorqueNm) : 0);
-                        if (Math.Abs(p) <= EndAxis || el > 4.0)
+                        if (tr.Kind == "release")
+                        {
+                            double deg = p * 540.0, aux = AuxNm * Math.Abs(Math.Tanh(deg / AuxDeg));
+                            dev.SetConstant(-ConstSign * Math.Sign(p) * s.ToMag(aux));
+                        }
+                        if (tr.Kind == "release" ? el > ReleaseSecs : (Math.Abs(p) <= EndAxis || el > 4.0))
                         {
                             Zero();
-                            ProbeAnalysis.Analyze(tr);
+                            if (tr.Kind == "release") ProbeAnalysis.AnalyzeRelease(tr); else ProbeAnalysis.Analyze(tr);
                             trialIx++;
                             if (trialIx < Trials.Count) StartMove();
                             else Finish();
@@ -195,7 +226,8 @@ namespace FS25RealFFB
         private void StartMove()
         {
             Zero();
-            dev.SetSpring(10000, s.ToMag(Math.Min(1.0, 0.5 * s.ForceCapNm)), (int)Math.Round(TargetAxis * 10000));
+            bool rel = Trials[trialIx].Kind == "release";
+            dev.SetSpring(10000, s.ToMag(Math.Min(1.0, 0.5 * s.ForceCapNm)), (int)Math.Round((rel ? ReleaseTargetAxis : TargetAxis) * 10000));
             dev.SetDamper(3000, s.ToMag(Math.Min(0.6, 0.5 * s.ForceCapNm)));   // assenta sem oscilar em bases com pouco amortecimento
             Go(Ph.Move);
         }
@@ -206,6 +238,13 @@ namespace FS25RealFFB
             Zero();
             if (tr.Kind == "spring" || tr.Kind == "spring+damper") dev.SetSpring(10000, s.ToMag(tr.TorqueNm), 0);
             if (tr.Kind == "spring+damper") dev.SetDamper(HydCoef, s.ToMag(tr.TorqueNm));
+            if (tr.Kind == "release")
+            {
+                // exactly the 0.18 centering: fixed-centre spring (full force at 45 deg or the slope limit) + constant damper
+                int coef = (int)Math.Min(10000.0, s.ToMag(tr.TorqueNm) * 10000.0 / (45.0 * 10000.0 / 540.0));
+                dev.SetSpring(Math.Max(1, coef), s.ToMag(tr.TorqueNm), 0);
+                dev.SetDamper(tr.DamperCoef, s.ToMag(tr.TorqueNm));
+            }
             Go(Ph.Trial);
         }
 
@@ -225,6 +264,11 @@ namespace FS25RealFFB
             StringBuilder sb = new StringBuilder();
             sb.Append(ConstSign > 0 ? "constant force +: same direction as the axis" : ConstSign < 0 ? "constant force +: OPPOSITE to the axis" : "constant force direction: unknown");
             foreach (ProbeTrial t in Trials)
+                if (t.Kind == "release")
+                    sb.AppendFormat(ci, " | {0} release {1:0.00} Nm damper {2}: {3}", t.Name, t.TorqueNm, t.DamperCoef,
+                        t.T.Count == 0 ? "not run" : string.Format(ci, "from {0:0} deg, overshoot {1:0} deg, {2} crossing(s), {3}, ends {4:0.0} deg",
+                            t.FarDeg, t.OvershootDeg, t.Crossings, double.IsNaN(t.SettleS) ? "never settles within 5 deg" : string.Format(ci, "within 5 deg after {0:0.00} s", t.SettleS), t.EndDeg));
+                else
                 sb.AppendFormat(ci, " | {0} {1} {2:0.00} Nm: {3}", t.Name, t.Kind, t.TorqueNm,
                     t.T.Count == 0 ? "not run" : t.Reached ? string.Format(ci, "{0:0} deg/s, {1} stall(s), {2:0.00} s", t.MeanDegS, t.Stalls, t.Secs) : string.Format(ci, "did not reach 25 deg ({0:0} deg/s)", t.MeanDegS));
             if (!double.IsNaN(DampNmPerDegS)) sb.AppendFormat(ci, " | base resistance: friction {0:0.00} Nm + damping {1:0.000} Nm per deg/s", FrictionNm, DampNmPerDegS);

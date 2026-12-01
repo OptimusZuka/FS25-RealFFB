@@ -246,7 +246,7 @@ namespace FS25RealFFB.Tests
             VirtualWheel w = new VirtualWheel(); w.Damping = damping; w.Stiction = stiction; d.Wheel = w;
             WheelProbe p = new WheelProbe(d, s);
             double t = 0, dt = 0.001, next = 0;
-            while (t < 40 && !p.Finished)
+            while (t < 120 && !p.Finished)
             {
                 if (t >= next) { p.Step(t); next += 1.0 / 60.0; }
                 double f = d.SpringCoef / 10000.0 * (d.SpringOffset - w.Pos * 10000.0);
