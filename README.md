@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="../../releases"><img src="https://img.shields.io/github/v/release/OptimusZuka/fs25-realffb?include_prereleases&label=version&color=FFCC00&labelColor=111111" alt="version"></a>
+  <a href="../../releases"><img src="https://img.shields.io/github/v/release/OptimusZuka/fs25-realffb?include_prereleases&sort=semver&label=version&color=FFCC00&labelColor=111111&cacheSeconds=3600" alt="version"></a>
   <a href="../../releases"><img src="https://img.shields.io/github/downloads/OptimusZuka/fs25-realffb/total?label=downloads&color=FFCC00&labelColor=111111" alt="downloads"></a>
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-FFCC00?labelColor=111111" alt="Windows 10 and 11">
   <img src="https://img.shields.io/badge/languages-EN%20%7C%20PT%20%7C%20ES%20%7C%20FR-FFCC00?labelColor=111111" alt="languages">
