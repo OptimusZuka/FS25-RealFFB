@@ -29,7 +29,7 @@ namespace FS25RealFFB
         public const double MainSatDeg = 45.0;     // main spring reaches its force here (or later, DirectInput slope limit)
         public const double AuxDeg = 3.0;          // helper shape width (tanh)
         public const double AuxFullAtNm = 0.3;     // helper fades in with the centering force (none when parked)
-        public const int CenterDamp = 1000;        // minimum native damper while centering
+        public const int CenterDamp = 400;   // 0.18: was 1000 - heavy when turning (the CSL DD already brakes ~0.005 Nm per deg/s by itself, bench 01/12/2026)        // minimum native damper while centering
         public const double AuxDefaultNm = 0.16;   // helper force when the base's friction was not measured
         public bool AuxActive { get; private set; }
         // helper force: a bit above the measured static friction when known, otherwise the CSL DD value; never > 0.22 Nm
