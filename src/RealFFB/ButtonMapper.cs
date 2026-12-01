@@ -689,7 +689,7 @@ namespace FS25RealFFB
                     else if (mh.Success)
                     {
                         // pedal/patilha analogica usada como botao (ex.: embraiagem -> mudar de sentido)
-                        int logical = int.Parse(mh.Groups[1].Value) - 1, ax;
+                        int logical = 9 + int.Parse(mh.Groups[1].Value), ax;   // FS25: HALF_AXIS_n = axis 10+n (logical 9+n)
                         if (map != null && map.AxisPhysical.TryGetValue(logical, out ax)) index = ax;
                         else if (map == null) index = logical;
                         else { missing.Add(action + " (" + wheelName + " " + pb[1] + ": not in FS25's file for this wheel)"); continue; }

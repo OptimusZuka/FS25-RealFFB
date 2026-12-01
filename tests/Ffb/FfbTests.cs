@@ -283,7 +283,7 @@ namespace FS25RealFFB.Tests
                 + "<buttonMapping physical=\"4\" logical=\"4\" label=\"RB\" />"
                 + "<buttonMapping physical=\"30\" logical=\"17\" label=\"DP-Right\" />"
                 + "<buttonMapping physical=\"31\" logical=\"19\" label=\"DP-Left\" />"
-                + "</buttonMappings><axisMappings><axisMapping physical=\"SLIDER1\" logical=\"2\" scale=\"-1\" offset=\"1\" label=\"CLT\" /></axisMappings></inputDevice>";
+                + "</buttonMappings><axisMappings><axisMapping physical=\"SLIDER1\" logical=\"12\" scale=\"-1\" offset=\"1\" label=\"CLT\" /></axisMappings></inputDevice>";
             Fs25DeviceMap map = Fs25DeviceMap.Parse(dev);
             SortedSet<string> a = ButtonNames.Names(new List<string> { "B0", "B9" }, null, null);
             Ok("router names: a wheel without a FS25 file uses the real numbering (button 0 = BUTTON_1)", a.Count == 2 && a.Contains("BUTTON_1") && a.Contains("BUTTON_10"));
@@ -310,6 +310,7 @@ namespace FS25RealFFB.Tests
             bool two = le.Observe(new List<string> { "B3", "B4" }, new List<string> { "BUTTON_2" }) | le.Observe(new List<string> { "B3", "B4" }, new List<string> { "BUTTON_2" });
             bool none = le.Observe(new List<string> { "B5" }, new List<string>()) | le.Observe(new List<string> { "B5" }, new List<string>());
             Ok("router learning: two buttons at once, or nothing seen by the game -> nothing learned", !two && !none && le.Learned.Count == 1);
+            for (int i = 0; i < ButtonLearner.IdleFrames; i++) le.Observe(new List<string> { "A3" }, new List<string>());   // pedal misread as held
             le.Observe(new List<string> { "P1", "A3" }, new List<string> { "BUTTON_18" }); le.Observe(new List<string> { "P1", "A3" }, new List<string> { "BUTTON_18" });
             Ok("router learning: the D-pad is learned too (a pedal held at the same time is ignored)", le.Learned.ContainsKey("P1") && le.Learned["P1"] == "BUTTON_18");
             le.Observe(new List<string> { "B7" }, new List<string> { "BUTTON_1" }); le.Observe(new List<string> { "B7" }, new List<string> { "BUTTON_1" });
@@ -317,10 +318,21 @@ namespace FS25RealFFB.Tests
 
             // real case (CSL DD, 30 Nov 2026): FS25 always reports BUTTON_121 pressed; the horn is physical B26 = BUTTON_31
             ButtonLearner lr = new ButtonLearner();
-            lr.Observe(new List<string>(), new List<string> { "BUTTON_121" });
+            for (int i = 0; i < ButtonLearner.IdleFrames; i++) lr.Observe(new List<string> { "A5" }, new List<string> { "BUTTON_121" });
             lr.Observe(new List<string> { "B26", "A5" }, new List<string> { "BUTTON_31", "BUTTON_121" });
             bool got = lr.Observe(new List<string> { "B26", "A5" }, new List<string> { "BUTTON_31", "BUTTON_121" });
             Ok("router learning: an input FS25 always shows as pressed does not block learning (CSL DD horn B26 = BUTTON_31)", got && lr.Learned["B26"] == "BUTTON_31");
+            // G920 (ByFe, 1 Dec 2026): clutch bound as HALF_AXIS_3 = FS25 axis 13 (file: logical 12); Windows reports it on the slider
+            ButtonLearner lc = new ButtonLearner();
+            lc.Observe(new List<string> { "A6" }, new List<string> { "HALF_AXIS_3" });
+            bool lcl = lc.Observe(new List<string> { "A6" }, new List<string> { "HALF_AXIS_3" });
+            ButtonLearner lx = new ButtonLearner();
+            lx.Observe(new List<string> { "A6" }, new List<string> { "BUTTON_4" });
+            bool mixed = lx.Observe(new List<string> { "A6" }, new List<string> { "BUTTON_4" });
+            Ok("router learning: a pedal is learned as a FS25 half axis (G920 clutch A6 = HALF_AXIS_3), never as a button", lcl && lc.Learned["A6"] == "HALF_AXIS_3" && !mixed);
+            Ok("router names: HALF_AXIS_n is FS25's axis 10+n (file logical 12 = HALF_AXIS_3), no default for pedals",
+                ButtonNames.Names(new List<string> { "A6" }, map, null).Contains("HALF_AXIS_3") && ButtonNames.Names(new List<string> { "A2" }, null, null).Count == 0);
+            Ok("router learning: G920 clutch ships with the app", ButtonLearner.KnownPairs(0x046D, 0xC262)["A6"] == "HALF_AXIS_3");
             Ok("router learning: pairs known from real wheels ship with the app (CSL DD horn)", ButtonLearner.KnownPairs(0x0EB7, 0x0020)["B26"] == "BUTTON_31" && ButtonLearner.KnownPairs(0x046D, 0xC262).Count == 0);
             string x = ButtonBridge.Format(42, true, "044F", "B696", new string[] { "BUTTON_1", "BUTTON_5" }, new List<string> { "7+BUTTON_5", "8+BUTTON_1" }, 1, 3);
             Ok("router bridge: fixed size line with state, transitions and wheel id",
@@ -390,7 +402,7 @@ namespace FS25RealFFB.Tests
                 + "<buttonMapping physical=\"31\" logical=\"19\" label=\"DP-Left\" />"
                 + "</buttonMappings><axisMappings>"
                 + "<axisMapping physical=\"X\" logical=\"0\" scale=\"1\" offset=\"0\" label=\"STR\" />"
-                + "<axisMapping physical=\"SLIDER1\" logical=\"2\" scale=\"-1\" offset=\"1\" label=\"CLT\" />"
+                + "<axisMapping physical=\"SLIDER1\" logical=\"12\" scale=\"-1\" offset=\"1\" label=\"CLT\" />"
                 + "</axisMappings></inputDevice>";
             Fs25DeviceMap dm = Fs25DeviceMap.Parse(dev);
             Ok("FS25 device file: recognised by vendor/product id, not by others", Fs25DeviceMap.Matches(dev, 0x046D, 0xC262) && !Fs25DeviceMap.Matches(dev, 0x0EB7, 0x0020));

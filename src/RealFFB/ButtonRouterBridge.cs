@@ -67,7 +67,15 @@ namespace FS25RealFFB
             if (map == null) return d;
             foreach (KeyValuePair<int, int> kv in map.ButtonPhysical) { string k = "B" + kv.Value; if (!d.ContainsKey(k)) d[k] = "BUTTON_" + (kv.Key + 1); }
             foreach (KeyValuePair<int, int> kv in map.ButtonPov) { string k = "P" + kv.Value; if (!d.ContainsKey(k)) d[k] = "BUTTON_" + (kv.Key + 1); }
-            foreach (KeyValuePair<int, int> kv in map.AxisPhysical) { string k = "A" + kv.Value; if (!d.ContainsKey(k)) d[k] = "HALF_AXIS_" + (kv.Key + 1); }
+            // pedals: HALF_AXIS_n is FS25's axis 10+n (logical 9+n), as in the FS22 source (Input.addHalfAxisDefine). Seen on a
+            // G920: clutch bound as HALF_AXIS_3, file "RZ logical 12".
+            foreach (KeyValuePair<int, int> kv in map.AxisPhysical)
+            {
+                int half = kv.Key - 9;
+                if (half < 1 || half > 4) continue;
+                string k = "A" + kv.Value;
+                if (!d.ContainsKey(k)) d[k] = "HALF_AXIS_" + half;
+            }
             return d;
         }
 
@@ -92,11 +100,8 @@ namespace FS25RealFFB
                 if (i < 0 || i > 3 || (map != null && (map.ButtonPhysical.ContainsKey(logical) || map.ButtonPov.ContainsKey(logical)))) return null;
                 return "BUTTON_" + (logical + 1);
             }
-            if (key[0] == 'A')
-            {
-                if (map != null && map.AxisPhysical.ContainsKey(i)) return null;
-                return "HALF_AXIS_" + (i + 1);
-            }
+            // pedals have no safe default: FS25's axis numbering is not DirectInput's (G920: the file says RZ, Windows
+            // reports the clutch on the slider). Known pairs and learning cover them.
             return null;
         }
     }
@@ -111,25 +116,29 @@ namespace FS25RealFFB
         public string LastKey, LastName;
 
         // Puro (testado). true = a new pair was learned (or changed).
-        // FS25 names the game reports while NO physical button is pressed (first real test, CSL DD: BUTTON_121 is always
-        // "pressed" - a pedal or switch FS25 shows as a button). They are ignored when pairing.
-        private readonly HashSet<string> idle = new HashSet<string>();
+        // Inputs that stay "pressed" all the time are not presses: FS25 always reported BUTTON_121 on a CSL DD, and a pedal
+        // whose rest position was misread looks held. Anything seen in IdleFrames consecutive observations is ignored.
+        public const int IdleFrames = 40;
+        private readonly Dictionary<string, int> runKeys = new Dictionary<string, int>(), runNames = new Dictionary<string, int>();
+
+        private static void Run(Dictionary<string, int> run, IEnumerable<string> now)
+        {
+            Dictionary<string, int> next = new Dictionary<string, int>();
+            foreach (string x in now) { int c; run.TryGetValue(x, out c); next[x] = c + 1; }
+            run.Clear();
+            foreach (KeyValuePair<string, int> kv in next) run[kv.Key] = kv.Value;
+        }
 
         public bool Observe(List<string> keys, IList<string> fs25Names)
         {
-            List<string> btn = new List<string>();
-            foreach (string k in keys) if (k[0] == 'B' || k[0] == 'P') btn.Add(k);
             if (fs25Names == null) fs25Names = new List<string>();
-            if (btn.Count == 0)
-            {
-                idle.Clear();
-                foreach (string n in fs25Names) idle.Add(n);
-                candKey = null; candCount = 0; return false;
-            }
-            List<string> names = new List<string>();
-            foreach (string n in fs25Names) if (!idle.Contains(n)) names.Add(n);
+            Run(runKeys, keys); Run(runNames, fs25Names);
+            List<string> btn = new List<string>(), names = new List<string>();
+            foreach (string k in keys) if (runKeys[k] < IdleFrames) btn.Add(k);
+            foreach (string n in fs25Names) if (runNames[n] < IdleFrames) names.Add(n);
             if (btn.Count != 1 || names.Count != 1) { candKey = null; candCount = 0; return false; }
-            string key = btn[0], name = names[0];
+            string key = btn[0], name = names[0].TrimEnd('-', '+');
+            if ((key[0] == 'A') != name.StartsWith("HALF_AXIS_")) { candKey = null; candCount = 0; return false; }   // pedal <-> half axis only
             if (key == candKey && name == candName) candCount++;
             else { candKey = key; candName = name; candCount = 1; }
             if (candCount < 2) return false;
@@ -156,6 +165,8 @@ namespace FS25RealFFB
         {
             Dictionary<string, string> d = new Dictionary<string, string>();
             if (vid == 0x0EB7 && pid == 0x0020) d["B26"] = "BUTTON_31";
+            //   046D:C262 Logitech G920: clutch pedal (DirectInput slider, A6) is HALF_AXIS_3 (ByFe's log, 1 Dec 2026).
+            if (vid == 0x046D && pid == 0xC262) d["A6"] = "HALF_AXIS_3";
             return d;
         }
 

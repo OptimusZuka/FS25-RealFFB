@@ -465,6 +465,20 @@ function R.visiblePressed(ib, vid, pid)
             end
         end
     end
+    -- pedals bound as buttons: HALF_AXIS_1..4 (FS22 source: HALF_AXIS_n = AXIS_(10+n), value = (1 - raw) / 2,
+    -- 0 released, 1 pressed). Same read-only engine call the game uses.
+    if type(getInputAxis) == "function" and type(Input.axisIdNameToId) == "table" then
+        for _, internal in ipairs(internals) do
+            for k = 1, 4 do
+                local name = "HALF_AXIS_" .. k
+                local id = Input.axisIdNameToId[name]
+                if id ~= nil and not seen[name] then
+                    local ok, raw = pcall(getInputAxis, id, internal)
+                    if ok and type(raw) == "number" and (1 - raw) * 0.5 > 0.5 then out[#out + 1] = name; seen[name] = true end
+                end
+            end
+        end
+    end
     local s = table.concat(out, ",")
     if s ~= S.lastVis then
         S.lastVis = s
