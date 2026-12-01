@@ -363,6 +363,15 @@ function R.setState(vb, pressed)
     vb.held = pressed
 end
 
+-- the vehicle the player controls (nil on foot / unknown); FS25: g_localPlayer:getCurrentVehicle() (used by the mod too)
+function R.currentVehicle()
+    if g_localPlayer ~= nil and type(g_localPlayer.getCurrentVehicle) == "function" then
+        local ok, v = pcall(g_localPlayer.getCurrentVehicle, g_localPlayer)
+        if ok then return v end
+    end
+    return nil
+end
+
 -- One frame. eff = button set from frameInputs.
 function R.dispatch(ib, eff)
     local ctx = ib.currentContextName
@@ -434,11 +443,20 @@ function R.dispatch(ib, eff)
         return x < y
     end)
     -- 4. run them; stop as soon as the context (or the event list) changes, like the game's needUpdateAbort
+    -- Like the game, stop as soon as a callback changed the situation: the context, the controlled vehicle (switching
+    -- vehicles keeps the context name "VEHICLE" but replaces its events), or the game's own "events changed" flag
+    -- (needUpdateAbort, read only; only a change made during this loop counts).
+    local veh0 = R.currentVehicle()
+    local abort0 = ib.needUpdateAbort == true
     for _, c in ipairs(cand) do
-        if ib.currentContextName ~= ctx then
+        local why = nil
+        if ib.currentContextName ~= ctx then why = "context changed"
+        elseif R.currentVehicle() ~= veh0 then why = "vehicle changed"
+        elseif not abort0 and ib.needUpdateAbort == true then why = "the game's events changed" end
+        if why ~= nil then
             S.aborted = S.aborted + 1
             for _, vb in ipairs(S.vbs) do if vb.b.isPressed then vb.captured = true end end
-            if S.diag >= 1 then log("context changed by a callback: the rest of this frame is dropped") end
+            if S.diag >= 1 then log("%s during a callback: the rest of this frame is dropped", why) end
             break
         end
         if c.e.isActive == true and eventStillThere(ib, c.vb.action, c.e) then

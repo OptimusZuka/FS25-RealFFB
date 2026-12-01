@@ -374,6 +374,37 @@ do
         count(log, "VEHICLE:ENTER") == 1 and count(log, "PLAYER:JUMP") == 1)
 end
 
+-- 22. switching vehicles keeps the context name: the rest of the frame is still dropped (old vehicle's events)
+do
+    local ib, A, log, ev = newGame()
+    local trucks = { {}, {} }
+    g_localPlayer = { veh = trucks[1] }
+    function g_localPlayer:getCurrentVehicle() return self.veh end
+    table.insert(A.SWITCH_VEHICLE.bindings, Binding.new(WHEEL, { "BUTTON_9" }))
+    table.insert(A.HORN.bindings, Binding.new(WHEEL, { "BUTTON_9" }))
+    ev("VEHICLE", "SWITCH_VEHICLE", false, true, false, true, function() log[#log + 1] = "switch"; g_localPlayer.veh = trucks[2] end)
+    local h = ev("VEHICLE", "HORN", false, true, false, true, function() log[#log + 1] = "old horn" end)
+    h.orderValue = 5                                          -- runs after the switch in the same frame
+    start(ib)
+    frame(ib, "BUTTON_9"); frame(ib, "BUTTON_9"); frame(ib, "")
+    g_localPlayer = nil
+    ok("router: after a vehicle switch the old vehicle's remaining events are not run", count(log, "switch") == 1 and count(log, "old horn") == 0)
+end
+
+-- 23. the game's own "events changed" flag set by a callback stops the frame; a flag already set before does not block
+do
+    local ib, A, log, ev = newGame()
+    table.insert(A.HORN.bindings, Binding.new(WHEEL, { "BUTTON_5" }))
+    ev("VEHICLE", "TOGGLE_LIGHTS", false, true, false, true, function() log[#log + 1] = "lights"; ib.needUpdateAbort = true end)
+    local h = ev("VEHICLE", "HORN", false, true, false, true, function() log[#log + 1] = "horn" end)
+    h.orderValue = 5
+    start(ib)
+    frame(ib, "BUTTON_5"); frame(ib, "")
+    local first = count(log, "lights") == 1 and count(log, "horn") == 0
+    frame(ib, "BUTTON_5"); frame(ib, "")                        -- flag still true from before: not a new change
+    ok("router: needUpdateAbort raised by a callback stops the frame (and a stale flag does not block)", first and count(log, "lights") == 2)
+end
+
 ok("helpers: device id with any prefix", R.deviceMatches("1_044f-b696-x", "044F", "B696") and not R.deviceMatches(STICK, "044F", "B696"))
 ok("helpers: button inputs only", R.isButtonInput({ "BUTTON_7", "BUTTON_1" }) and R.isButtonInput({ "HALF_AXIS_3" }) and not R.isButtonInput({ "AXIS_1+" }))
 
