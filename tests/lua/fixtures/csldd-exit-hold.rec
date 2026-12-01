@@ -1,0 +1,9 @@
+# Recorded shape of the 30 Nov 2026 CSL DD test (FS25 log, "[RealFFB] rec:" format: frame context pressed-set).
+# Exit the vehicle with BUTTON_1 and keep it held across the context change, release, press again on foot.
+# Context names are the ones FS25 reported (VEHICLE, PLAYER). The game's events are stand-ins (see router_test.lua).
+[RealFFB] rec: 10 VEHICLE 
+[RealFFB] rec: 20 VEHICLE BUTTON_1
+[RealFFB] rec: 21 PLAYER BUTTON_1
+[RealFFB] rec: 40 PLAYER 
+[RealFFB] rec: 60 PLAYER BUTTON_1
+[RealFFB] rec: 61 PLAYER 

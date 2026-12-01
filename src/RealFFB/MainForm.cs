@@ -1280,6 +1280,7 @@ namespace FS25RealFFB
                     settings.PedalAxis[q] = -1;
                     UpdatePedalLabels();
                 }
+            try { ButtonMapper.GameDirHint = GameEdition.InstalledGameDir(); } catch { }
             mapper = new ButtonMapper(Log);
             mapper.Open(Handle);
             RefreshMappings();

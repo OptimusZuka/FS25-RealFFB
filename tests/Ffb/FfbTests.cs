@@ -304,30 +304,39 @@ namespace FS25RealFFB.Tests
                 keys.Count == 4 && keys.Contains("B1") && keys.Contains("P1") && keys.Contains("P2") && keys.Contains("A3") && !keys.Contains("A0"));
 
             ButtonLearner le = new ButtonLearner();
+            ButtonLearner held = new ButtonLearner();
+            held.Observe(new List<string> { "B2" }, new List<string> { "BUTTON_1" });
+            bool longPress = held.Observe(new List<string> { "B2" }, new List<string> { "BUTTON_1" }) | held.Observe(new List<string> { "B2" }, new List<string> { "BUTTON_1" });
+            Ok("router learning: one long press seen many times is not enough (needs two separate presses)", !longPress && held.Learned.Count == 0);
             bool once = le.Observe(new List<string> { "B2" }, new List<string> { "BUTTON_1" });
+            le.Observe(new List<string>(), new List<string>());
+            le.Observe(new List<string> { "B2" }, new List<string>());   // DirectInput a frame ahead of the game: ignored, nothing reset
             bool twice = le.Observe(new List<string> { "B2" }, new List<string> { "BUTTON_1" });
             Ok("router learning: one button seen twice in the game -> learned", !once && twice && le.Learned["B2"] == "BUTTON_1");
             bool two = le.Observe(new List<string> { "B3", "B4" }, new List<string> { "BUTTON_2" }) | le.Observe(new List<string> { "B3", "B4" }, new List<string> { "BUTTON_2" });
             bool none = le.Observe(new List<string> { "B5" }, new List<string>()) | le.Observe(new List<string> { "B5" }, new List<string>());
             Ok("router learning: two buttons at once, or nothing seen by the game -> nothing learned", !two && !none && le.Learned.Count == 1);
             for (int i = 0; i < ButtonLearner.IdleFrames; i++) le.Observe(new List<string> { "A3" }, new List<string>());   // pedal misread as held
-            le.Observe(new List<string> { "P1", "A3" }, new List<string> { "BUTTON_18" }); le.Observe(new List<string> { "P1", "A3" }, new List<string> { "BUTTON_18" });
+            le.Observe(new List<string> { "P1", "A3" }, new List<string> { "BUTTON_18" }); le.Observe(new List<string> { "A3" }, new List<string>()); le.Observe(new List<string> { "P1", "A3" }, new List<string> { "BUTTON_18" });
             Ok("router learning: the D-pad is learned too (a pedal held at the same time is ignored)", le.Learned.ContainsKey("P1") && le.Learned["P1"] == "BUTTON_18");
-            le.Observe(new List<string> { "B7" }, new List<string> { "BUTTON_1" }); le.Observe(new List<string> { "B7" }, new List<string> { "BUTTON_1" });
+            le.Observe(new List<string> { "B7" }, new List<string> { "BUTTON_1" }); le.Observe(new List<string> { "A3" }, new List<string>()); le.Observe(new List<string> { "B7" }, new List<string> { "BUTTON_1" });
             Ok("router learning: one FS25 name belongs to one physical button (old pair replaced)", le.Learned["B7"] == "BUTTON_1" && !le.Learned.ContainsKey("B2"));
 
             // real case (CSL DD, 30 Nov 2026): FS25 always reports BUTTON_121 pressed; the horn is physical B26 = BUTTON_31
             ButtonLearner lr = new ButtonLearner();
             for (int i = 0; i < ButtonLearner.IdleFrames; i++) lr.Observe(new List<string> { "A5" }, new List<string> { "BUTTON_121" });
             lr.Observe(new List<string> { "B26", "A5" }, new List<string> { "BUTTON_31", "BUTTON_121" });
+            lr.Observe(new List<string> { "A5" }, new List<string> { "BUTTON_121" });
             bool got = lr.Observe(new List<string> { "B26", "A5" }, new List<string> { "BUTTON_31", "BUTTON_121" });
             Ok("router learning: an input FS25 always shows as pressed does not block learning (CSL DD horn B26 = BUTTON_31)", got && lr.Learned["B26"] == "BUTTON_31");
             // G920 (ByFe, 1 Dec 2026): clutch bound as HALF_AXIS_3 = FS25 axis 13 (file: logical 12); Windows reports it on the slider
             ButtonLearner lc = new ButtonLearner();
             lc.Observe(new List<string> { "A6" }, new List<string> { "HALF_AXIS_3" });
+            lc.Observe(new List<string>(), new List<string>());
             bool lcl = lc.Observe(new List<string> { "A6" }, new List<string> { "HALF_AXIS_3" });
             ButtonLearner lx = new ButtonLearner();
             lx.Observe(new List<string> { "A6" }, new List<string> { "BUTTON_4" });
+            lx.Observe(new List<string>(), new List<string>());
             bool mixed = lx.Observe(new List<string> { "A6" }, new List<string> { "BUTTON_4" });
             Ok("router learning: a pedal is learned as a FS25 half axis (G920 clutch A6 = HALF_AXIS_3), never as a button", lcl && lc.Learned["A6"] == "HALF_AXIS_3" && !mixed);
             // ByFe: the brake also toggled the direction - the file's "RZ" is the brake in Windows; the clutch is the slider
@@ -342,6 +351,13 @@ namespace FS25RealFFB.Tests
             string x = ButtonBridge.Format(42, true, "044F", "B696", new string[] { "BUTTON_1", "BUTTON_5" }, new List<string> { "7+BUTTON_5", "8+BUTTON_1" }, 1, 3);
             Ok("router bridge: fixed size line with state, transitions and wheel id",
                 x.Length == 1024 && x.Contains("q=\"000042\"") && x.Contains("e=\"1\"") && x.Contains("v=\"044F\" p=\"B696\"") && x.Contains("n=\"BUTTON_1 BUTTON_5\"") && x.Contains("t=\"7+BUTTON_5,8+BUTTON_1\""));
+            Ok("keys: FS25 recognised by its executables (launcher and game), any folder",
+                ButtonMapper.IsGameImage(@"D:\SteamLibrary\steamapps\common\Farming Simulator 25\x64\FarmingSimulator2025Game.exe", null)
+                && ButtonMapper.IsGameImage(@"C:\Program Files\WindowsApps\GIANTS.FS25_1.0_x64__abc\FarmingSimulator2025.exe", null));
+            Ok("keys: a browser or this app never counts as the game; unknown -> no", !ButtonMapper.IsGameImage(@"C:\Program Files\Google\Chrome\Application\chrome.exe", null)
+                && !ButtonMapper.IsGameImage(@"C:\Users\x\AppData\Local\Programs\FS25 RealFFB\RealFFB.exe", null) && !ButtonMapper.IsGameImage(null, null));
+            Ok("keys: any exe inside the installed game folder counts (other editions' names)",
+                ButtonMapper.IsGameImage(@"G:\Games\FS25\x64\fs25.exe", @"G:\Games\FS25") && !ButtonMapper.IsGameImage(@"G:\Games\FS25b\x.exe", @"G:\Games\FS25"));
             Ok("router: off by default (the keyboard path stays as it was)", new Settings().ButtonRouter == false);
         }
 

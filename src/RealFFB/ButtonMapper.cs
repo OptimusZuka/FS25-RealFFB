@@ -416,6 +416,8 @@ namespace FS25RealFFB
                 return;
             }
             if (wheelButtons != null && SuppressWheel && wheelKeysDown) { ReleaseWheel(true); wheelKeysDown = false; }
+            // wheel input gone (setup mode, wheel unplugged, FS25 still holds it): its held keys are released once
+            if (wheelButtons == null && wheelKeysDown) { ReleaseWheel(false); wheelKeysDown = false; }
             if (wheelButtons != null)
             {
                 wheelKeysDown = !SuppressWheel;
@@ -451,20 +453,65 @@ namespace FS25RealFFB
         // click this app's own buttons. Checked at most every 250 ms.
         [System.Runtime.InteropServices.DllImport("user32.dll")] private static extern IntPtr GetForegroundWindow();
         [System.Runtime.InteropServices.DllImport("user32.dll")] private static extern int GetWindowThreadProcessId(IntPtr h, out int pid);
+        [System.Runtime.InteropServices.DllImport("kernel32.dll", SetLastError = true)] private static extern IntPtr OpenProcess(int access, bool inherit, int pid);
+        [System.Runtime.InteropServices.DllImport("kernel32.dll", SetLastError = true, CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
+        private static extern bool QueryFullProcessImageName(IntPtr h, int flags, System.Text.StringBuilder name, ref int size);
+        [System.Runtime.InteropServices.DllImport("kernel32.dll")] private static extern bool CloseHandle(IntPtr h);
+        private const int PROCESS_QUERY_LIMITED_INFORMATION = 0x1000;
         private static int frontCheckMs = -100000;
         private static bool frontIsGame;
+
+        // Folder of the game chosen at install (GameEdition), used to recognise the game's own executables.
+        public static string GameDirHint;
+
+        // Puro (testado). Is this executable FS25? The game's processes are FarmingSimulator2025.exe (launcher) and
+        // FarmingSimulator2025Game.exe (Steam, GIANTS, Epic; the Microsoft Store copy lives under WindowsApps with the same
+        // names as far as known - not verified on a Store install). Also accepted: any exe inside the game folder.
+        internal static bool IsGameImage(string path, string gameDir)
+        {
+            if (string.IsNullOrEmpty(path)) return false;
+            string file = System.IO.Path.GetFileNameWithoutExtension(path) ?? "";
+            if (file.Equals("FarmingSimulator2025Game", StringComparison.OrdinalIgnoreCase) || file.Equals("FarmingSimulator2025", StringComparison.OrdinalIgnoreCase)) return true;
+            if (!string.IsNullOrEmpty(gameDir))
+            {
+                string d = gameDir.TrimEnd('\\', '/') + "\\";
+                if (path.StartsWith(d, StringComparison.OrdinalIgnoreCase) && path.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) return true;
+            }
+            return false;
+        }
+
+        // Full path of the foreground window's process; null when unknown (then: no new presses).
+        private static string ForegroundImage()
+        {
+            try
+            {
+                int pid; GetWindowThreadProcessId(GetForegroundWindow(), out pid);
+                if (pid <= 0) return null;
+                IntPtr h = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, pid);
+                if (h == IntPtr.Zero) return null;
+                try
+                {
+                    System.Text.StringBuilder sb = new System.Text.StringBuilder(1024); int n = sb.Capacity;
+                    return QueryFullProcessImageName(h, 0, sb, ref n) ? sb.ToString() : null;
+                }
+                finally { CloseHandle(h); }
+            }
+            catch { return null; }
+        }
+
+        // Cached (250 ms) - used to release held keys when the game loses focus.
         public static bool GameInFront()
         {
             int now = Environment.TickCount;
             if (unchecked(now - frontCheckMs) < 250) return frontIsGame;
-            frontCheckMs = now;
-            try
-            {
-                int pid; GetWindowThreadProcessId(GetForegroundWindow(), out pid);
-                string n = System.Diagnostics.Process.GetProcessById(pid).ProcessName;
-                frontIsGame = n.StartsWith("FarmingSimulator2025", StringComparison.OrdinalIgnoreCase);
-            }
-            catch { frontIsGame = false; }
+            return GameInFrontNow();
+        }
+
+        // Uncached - used right before every new key press. In doubt (no path), false.
+        public static bool GameInFrontNow()
+        {
+            frontCheckMs = Environment.TickCount;
+            frontIsGame = IsGameImage(ForegroundImage(), GameDirHint);
             return frontIsGame;
         }
 
@@ -522,6 +569,8 @@ namespace FS25RealFFB
                     int dv = m.Sign == 0 ? Math.Abs(axis[m.Index] - bas[m.Index]) : (axis[m.Index] - bas[m.Index]) * m.Sign;   // 0 = pedal: qualquer sentido a partir do repouso
                     want = m.Down ? dv > 3500 : dv > 5000;   // histerese
                 }
+                // a NEW press is only sent after checking, right now, that FS25 is in front (no cache); releases always go
+                if (want && !m.Down && !GameInFrontNow()) continue;
                 if (want != m.Down) { Press(m.Vks, want); m.Down = want; }
             }
         }

@@ -276,6 +276,104 @@ do
     ok("router: if notifyInput does not take the input, the callback runs once per press", count(log, "VEHICLE:TOGGLE_LIGHTS") == 1)
 end
 
+-- 15. the router never changes the game's own bindings, and only hasFrameTriggered on events (reset by the game)
+do
+    local ib, A, log, ev = newGame()
+    local e = ev("VEHICLE", "TOGGLE_LIGHTS", false, true, false, true)
+    local origB = R.scalars(A.TOGGLE_LIGHTS.bindings[1])
+    local origE = R.scalars(e)
+    start(ib)
+    frame(ib, "BUTTON_5"); frame(ib, "BUTTON_5"); frame(ib, ""); frame(ib, "BUTTON_1"); frame(ib, "")
+    ok("router: the game's original bindings are never modified (copies only)", R.scalars(A.TOGGLE_LIGHTS.bindings[1]) == origB)
+    ok("router: events keep all their fields (hasFrameTriggered is reset by the game each frame)", R.scalars(e) == origE)
+end
+
+-- 16. no wheel input -> the router touches nothing (keyboard and other controllers unaffected)
+do
+    local ib, A, log, ev = newGame()
+    local e = ev("VEHICLE", "SWITCH_VEHICLE", false, true, false, true)
+    start(ib)
+    local touched = false
+    for i = 1, 10 do
+        q = q + 1; t = t + 16
+        R.ingest({ q = q, e = 1, v = "044F", p = "B696", n = "", t = "" }, t)
+        local saved = g_inputBinding; g_inputBinding = ib; R.update(t, nil); g_inputBinding = saved
+        if e.hasFrameTriggered then touched = true end
+    end
+    ok("router: with no wheel input no event is touched (Tab on the keyboard keeps working)", not touched and #log == 0)
+end
+
+-- 17. one button, three actions in different contexts: only the active one of the current context runs
+do
+    local ib, A, log, ev, setContext = newGame()
+    table.insert(A.HORN.bindings, Binding.new(WHEEL, { "BUTTON_20" }))      -- HORN: look in the cab (active)
+    table.insert(A.JUMP.bindings, Binding.new(WHEEL, { "BUTTON_20" }))      -- JUMP: on foot only
+    table.insert(A.ATTACH.bindings, Binding.new(WHEEL, { "BUTTON_20" }))    -- ATTACH: registered in the cab but inactive
+    ev("VEHICLE", "HORN", false, true, false, true)
+    ev("PLAYER", "JUMP", false, true, false, true)
+    ev("VEHICLE", "ATTACH", false, true, false, false)
+    start(ib)
+    frame(ib, "BUTTON_20"); frame(ib, "")
+    ok("router: one button with three actions -> only the active action of this context", count(log, "VEHICLE:HORN") == 1 and #log == 1)
+end
+
+-- 18. the game already ran the event this frame (keyboard): the router does not run it again
+do
+    local ib, A, log, ev = newGame()
+    local e = ev("VEHICLE", "TOGGLE_LIGHTS", false, true, false, true)
+    start(ib); R.S.paths = {}
+    q = q + 1; t = t + 16
+    R.ingest({ q = q, e = 1, v = "044F", p = "B696", n = "BUTTON_5", t = "" }, t)
+    e.hasFrameTriggered = true                              -- keyboard binding of the same action, same frame
+    local saved = g_inputBinding; g_inputBinding = ib; R.update(t, nil); g_inputBinding = saved
+    ok("router: no duplicate when the game already ran the event this frame", count(log, "VEHICLE:TOGGLE_LIGHTS") == 0 and R.S.paths.TOGGLE_LIGHTS.busy == 1)
+end
+
+-- 19. path counts: native notifyInput vs plan B
+do
+    local ib, A, log, ev = newGame()
+    ev("VEHICLE", "TOGGLE_LIGHTS", false, true, false, true)
+    start(ib); R.S.paths = {}
+    frame(ib, "BUTTON_5"); frame(ib, "")
+    local n = InputEvent.notifyInput; InputEvent.notifyInput = function() end
+    frame(ib, "BUTTON_5"); frame(ib, "")
+    InputEvent.notifyInput = n
+    local c = R.S.paths.TOGGLE_LIGHTS
+    ok("inspector: presses are counted per path (native / plan B)", c.native == 1 and c.planB == 1)
+end
+
+-- 20. incomplete or stale data from the app
+do
+    R.reset()
+    R.ingest(nil, 0); R.ingest({}, 0)
+    ok("router: incomplete messages are ignored", R.S.seq == -1)
+    R.ingest({ q = 1, v = "044F", p = "B696", n = "BUTTON_5" }, 100)
+    ok("router: a message without the on/off flag means off", R.S.enabled == false)
+end
+
+-- 21. replay of a recorded sequence (rec: lines): exit with the button held, no jump; new press on foot jumps
+do
+    local ib, A, log, ev, setContext = newGame()
+    ev("VEHICLE", "ENTER", false, true, false, true)
+    ev("PLAYER", "JUMP", false, true, false, true)
+    start(ib)
+    local lastFrame, prev = 0, ""
+    for line in io.lines(FIXTURES .. "/csldd-exit-hold.rec") do
+        local f, ctx, set = string.match(line, "rec: (%d+) (%S+) ?(%S*)")
+        if f then
+            f = tonumber(f)
+            for i = lastFrame + 1, f - 1 do frame(ib, prev) end          -- previous state held until this record
+            setContext(ctx)
+            prev = (string.gsub(set or "", ",", " "))
+            frame(ib, prev)
+            lastFrame = f
+        end
+    end
+    frame(ib, "")
+    ok("replay: recorded exit-with-held-button sequence gives one ENTER and one JUMP (the second press)",
+        count(log, "VEHICLE:ENTER") == 1 and count(log, "PLAYER:JUMP") == 1)
+end
+
 ok("helpers: device id with any prefix", R.deviceMatches("1_044f-b696-x", "044F", "B696") and not R.deviceMatches(STICK, "044F", "B696"))
 ok("helpers: button inputs only", R.isButtonInput({ "BUTTON_7", "BUTTON_1" }) and R.isButtonInput({ "HALF_AXIS_3" }) and not R.isButtonInput({ "AXIS_1+" }))
 

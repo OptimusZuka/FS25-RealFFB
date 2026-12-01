@@ -11,6 +11,7 @@ print("Lua:", lua.eval("_VERSION"))
 def run(path):
     with open(path, encoding="utf-8") as f:
         return lua.execute(f.read())
+lua.globals().FIXTURES = os.path.join(here, "fixtures")
 run(os.path.join(root, "mod", "FS25_RealFFBTelemetry", "RealFFBInputRouter.lua"))
 fails = run(os.path.join(here, "router_test.lua"))
 sys.exit(int(fails or 0))

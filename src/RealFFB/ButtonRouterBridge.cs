@@ -109,6 +109,7 @@ namespace FS25RealFFB
         public readonly Dictionary<string, string> Learned = new Dictionary<string, string>();
         private string candKey, candName;
         private int candCount;
+        private bool candReleased;
         public string LastKey, LastName;
 
         // Puro (testado). true = a new pair was learned (or changed).
@@ -132,11 +133,14 @@ namespace FS25RealFFB
             List<string> btn = new List<string>(), names = new List<string>();
             foreach (string k in keys) if (runKeys[k] < IdleFrames) btn.Add(k);
             foreach (string n in fs25Names) if (runNames[n] < IdleFrames) names.Add(n);
-            if (btn.Count != 1 || names.Count != 1) { candKey = null; candCount = 0; return false; }
+            if (btn.Count == 0 && names.Count == 0) { candReleased = true; return false; }   // both released: a press cycle ended
+            if (btn.Count != 1 || names.Count != 1) return false;                              // ambiguous frame (lag, two inputs): ignored, nothing reset
             string key = btn[0], name = names[0].TrimEnd('-', '+');
             if ((key[0] == 'A') != name.StartsWith("HALF_AXIS_")) { candKey = null; candCount = 0; return false; }   // pedal <-> half axis only
-            if (key == candKey && name == candName) candCount++;
-            else { candKey = key; candName = name; candCount = 1; }
+            // Two INDEPENDENT presses (press, release, press): one long press seen twice is not proof - DirectInput and
+            // the game's report can lag each other by a frame or two.
+            if (key == candKey && name == candName) { if (candReleased) { candCount++; candReleased = false; } }
+            else { candKey = key; candName = name; candCount = 1; candReleased = false; }
             if (candCount < 2) return false;
             string old;
             if (Learned.TryGetValue(key, out old) && old == name) return false;

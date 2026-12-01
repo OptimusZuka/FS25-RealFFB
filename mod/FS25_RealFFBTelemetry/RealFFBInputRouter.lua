@@ -278,6 +278,67 @@ local function notify(event, b)
     end)
 end
 
+-- ------------------------------------------------------------------ Input Inspector (diagnostics, read-only)
+-- Off at d=0. d>=1: one line per press and per context change, a detailed snapshot of the first PLAN_B_DETAIL
+-- plan-B cases (event flags, binding fields before/after notifyInput), per-action path counts every 60 s.
+-- d>=2 also writes "rec:" lines (context + pressed set on every change) that tests/lua/replay.py can replay.
+-- Nothing here changes game state: it only reads fields and prints.
+R.PLAN_B_DETAIL = 6
+R.WATCH = { ENTER = true, SWITCH_VEHICLE = true, SWITCH_VEHICLE_BACK = true, JUMP = true }
+
+local function scalars(t)
+    local out = {}
+    if type(t) ~= "table" then return tostring(t) end
+    for k, v in pairs(t) do
+        local tv = type(v)
+        if tv == "boolean" or tv == "number" or tv == "string" then out[#out + 1] = tostring(k) .. "=" .. tostring(v)
+        elseif tv ~= "function" then out[#out + 1] = tostring(k) .. ":" .. tv end
+    end
+    table.sort(out)
+    return table.concat(out, " ")
+end
+R.scalars = scalars
+
+local function eventFlags(e)
+    return string.format("up=%s down=%s always=%s active=%s order=%s frameTriggered=%s state=%s",
+        tostring(e.triggerUp), tostring(e.triggerDown), tostring(e.triggerAlways), tostring(e.isActive),
+        tostring(e.orderValue), tostring(e.hasFrameTriggered), type(e.callbackState))
+end
+
+-- per action: how its presses were delivered
+local function count(actionName, path)
+    S.paths = S.paths or {}
+    local c = S.paths[actionName] or { native = 0, planB = 0, none = 0, busy = 0 }
+    c[path] = c[path] + 1
+    S.paths[actionName] = c
+    S.pathsDirty = true
+end
+
+function R.pathSummary()
+    local parts = {}
+    for a, c in pairs(S.paths or {}) do
+        parts[#parts + 1] = string.format("%s native=%d planB=%d noEvent=%d busy=%d", a, c.native, c.planB, c.none, c.busy)
+    end
+    table.sort(parts)
+    return table.concat(parts, " | ")
+end
+
+-- watched actions: how many active events they have in the context just entered (Tab case)
+local function watchContext(ib, ctx)
+    if S.diag < 1 then return end
+    local parts = {}
+    for _, action in pairs(ib.actions or {}) do
+        if type(action) == "table" and R.WATCH[action.name or ""] then
+            local list = type(ib.actionEvents) == "table" and ib.actionEvents[action] or nil
+            local n, act = 0, 0
+            if type(list) == "table" then for _, e in ipairs(list) do n = n + 1; if e.isActive == true then act = act + 1 end end end
+            parts[#parts + 1] = string.format("%s %d/%d", action.name, act, n)
+        end
+    end
+    table.sort(parts)
+    log("context %s: watched actions active/registered: %s", tostring(ctx), table.concat(parts, ", "))
+end
+
 -- Press/release edges computed here (first in-game test, 30 Nov 2026: FS25's Binding:updateInput on a copy never gave a
 -- press edge, so every press looked "held across a context change"). The fields are the ones InputEvent:notifyInput
 -- reads; the rest of the copied binding (device, category...) stays the game's.
@@ -307,7 +368,16 @@ function R.dispatch(ib, eff)
     local ctx = ib.currentContextName
     local ctxChanged = S.ctx ~= nil and ctx ~= S.ctx
     if ctxChanged and S.diag >= 1 then log("context %s -> %s", tostring(S.ctx), tostring(ctx)) end
+    if (ctxChanged or S.ctx == nil) and S.diag >= 1 then watchContext(ib, ctx) end
     S.ctx = ctx
+    if S.diag >= 2 then
+        local p = {}
+        for n in pairs(eff) do p[#p + 1] = n end
+        table.sort(p)
+        local line = tostring(ctx) .. " " .. table.concat(p, ",")
+        if line ~= S.lastRec then S.lastRec = line; print(string.format("[RealFFB] rec: %d %s", S.frame or 0, line)) end
+    end
+    S.frame = (S.frame or 0) + 1
 
     -- 1. state of every binding, whatever the context (like the game: a held button has no new down flank later)
     for _, vb in ipairs(S.vbs) do
@@ -355,7 +425,7 @@ function R.dispatch(ib, eff)
                 if b.isDown and S.diag >= 1 then
                     log("%s %s: %d active event(s) in context %s", table.concat(vb.names, "+"), tostring(vb.actionName), found, tostring(ctx))
                 end
-                if found == 0 and b.isDown then S.rejected = S.rejected + 1 end
+                if found == 0 and b.isDown then S.rejected = S.rejected + 1; count(vb.actionName, "none") end
             end
         end
     end
@@ -374,10 +444,24 @@ function R.dispatch(ib, eff)
         if c.e.isActive == true and eventStillThere(ib, c.vb.action, c.e) then
             local e, b = c.e, c.vb.b
             local before = e.hasFrameTriggered == true
+            local detail = S.diag >= 1 and (S.planBDetail or 0) < R.PLAN_B_DETAIL
+            local bBefore = detail and scalars(b) or nil
             local ok, err = notify(e, b)
             S.calls = S.calls + 1
-            if not ok then log("callback of %s failed: %s", tostring(c.vb.actionName), tostring(err))
+            local edge = b.isDown or b.isUp
+            if before then
+                if edge then count(c.vb.actionName, "busy") end   -- the game (another input) already ran this event this frame
+                if S.diag >= 1 and edge then log("%s: event already triggered this frame by another input; not repeated", tostring(c.vb.actionName)) end
+            elseif not ok then log("callback of %s failed: %s", tostring(c.vb.actionName), tostring(err))
+            elseif e.hasFrameTriggered == true then
+                if edge then count(c.vb.actionName, "native") end
             elseif not before and e.hasFrameTriggered ~= true then
+                if detail and edge then
+                    S.planBDetail = (S.planBDetail or 0) + 1
+                    log("planB %s: event %s", tostring(c.vb.actionName), eventFlags(e))
+                    log("planB %s: binding before notifyInput: %s", tostring(c.vb.actionName), bBefore)
+                    log("planB %s: binding after  notifyInput: %s", tostring(c.vb.actionName), scalars(b))
+                end
                 -- the game's notifyInput ran but did not accept the input. Same rules, called directly (once per edge).
                 local want = (e.triggerUp and b.isUp) or (e.triggerDown and b.isDown and not e.triggerAlways)
                     or (e.triggerDown and e.triggerAlways and b.isPressed)
@@ -386,6 +470,7 @@ function R.dispatch(ib, eff)
                     e.hasFrameTriggered = true
                     local ok2, err2 = pcall(e.callback, e.targetObject, e.actionName, b.inputValue, e.callbackState, b.isAnalog == true, false, b.deviceCategory, b)
                     if not ok2 then log("callback of %s failed: %s", tostring(c.vb.actionName), tostring(err2)) end
+                    if edge then count(c.vb.actionName, "planB") end
                 end
             end
             if S.diag >= 1 and b.isDown then log("%s -> %s: %s", table.concat(c.vb.names, "+"), tostring(c.vb.actionName), e.hasFrameTriggered == true and "run" or "not run") end
@@ -535,6 +620,10 @@ function R.update(nowMs, path)
     local eff = R.frameInputs(nowMs)
     local ok, err = pcall(R.dispatch, ib, eff)
     if not ok then log("dispatch failed: %s", tostring(err)) end
+    if S.diag >= 1 and S.pathsDirty and nowMs >= (S.nextSummary or 0) then
+        S.nextSummary = nowMs + 60000; S.pathsDirty = false
+        print("[RealFFB] router: paths " .. R.pathSummary())   -- not counted in MAX_LOG
+    end
 end
 
 -- telemetry fields for the app
