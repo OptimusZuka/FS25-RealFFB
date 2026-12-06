@@ -161,7 +161,7 @@ namespace FS25RealFFB
             if (lastWheelTest != null) { sb.AppendLine(); sb.AppendLine(L.T("Guided test") + ": " + lastWheelTest.Summary()); }
             if (ce.Notes.Length > 0) { sb.AppendLine(); sb.AppendLine(ce.Notes); }
             DiTorqueAdapter ta = adapter as DiTorqueAdapter;
-            if (ta != null) sb.AppendLine(L.F("Computed-torque loop: {0} Hz", ta.LoopHz));
+            if (ta != null) sb.AppendLine(L.F("Computed-torque loop: {0} Hz", ta.LoopHz) + " | " + L.F("new wheel positions: {0}/s", ta.NewSampleHz));
             hwInfo.Text = sb.ToString();
             hwInfo.ForeColor = ce.Validation == ValidationLevel.Confirmed ? Theme.Text : Theme.Soft;
         }

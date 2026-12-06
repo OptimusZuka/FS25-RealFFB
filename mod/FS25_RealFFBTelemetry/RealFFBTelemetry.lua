@@ -430,7 +430,16 @@ local function applyInput(vehicle)
         local m = autoSteerMode(vehicle)
         if m ~= 0 then takeOver(vehicle, m, st.t) end
     end
-    local auto = inp.follow and autoSteerMode(vehicle) or 0
+    -- 0.19: while the GPS / an AI worker steers, the GAME has authority over the steering, whether or not the
+    -- physical wheel follows it (app option). The wheel's axis is not sent: a wheel that cannot keep up, or that
+    -- is bumped, no longer switches the GPS off. Manual steering comes back only when the game reports the
+    -- GPS / AI off. An explicit take-over (app option) is handled just above.
+    local auto = autoSteerMode(vehicle)
+    if auto ~= inp.lastAuthority then
+        print("[RealFFB] direcao: autoridade " .. (auto == 0 and "condutor" or (auto == 1 and "IA (sem entradas do volante)" or "GPS (sem direcao do volante)"))
+            .. " | seguir=" .. tostring(inp.follow) .. " assumir=" .. tostring(inp.takeover))
+        inp.lastAuthority = auto
+    end
     if auto == 1 then return end
     local cat = nil
     if InputDevice ~= nil and InputDevice.CATEGORY ~= nil then cat = InputDevice.CATEGORY.WHEEL end

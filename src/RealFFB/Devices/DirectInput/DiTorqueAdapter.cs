@@ -66,6 +66,7 @@ namespace FS25RealFFB
         private readonly Stopwatch clock = Stopwatch.StartNew();
         private double lastTorque;
         public int LoopHz { get; private set; }
+        public int NewSampleHz { get; private set; }   // 0.19: position readings that actually CHANGED per second (the real input rate)
         public int StaleStops { get; private set; }
         public bool UseSineEffects = true;
 
@@ -108,7 +109,8 @@ namespace FS25RealFFB
 
         private void Loop()
         {
-            double prevPos = double.NaN, vel = 0, prevT = clock.Elapsed.TotalSeconds;
+            double prevPos = double.NaN, vel = 0, prevT = clock.Elapsed.TotalSeconds, prevNewT = prevT;
+            int prevRaw = int.MinValue, newCount = 0;
             long lastGoodRead = clock.ElapsedMilliseconds;
             int count = 0; long hzStart = clock.ElapsedMilliseconds;
             // condicoes desligadas: neste modo a base so recebe constant force (e sine)
@@ -132,9 +134,17 @@ namespace FS25RealFFB
                 if (!stale && ok)
                 {
                     double pos = raw / 10000.0;
-                    double vNow = double.IsNaN(prevPos) ? 0 : (pos - prevPos) / dt;
-                    prevPos = pos;
-                    vel += (vNow - vel) * Math.Min(1, dt / 0.004);   // filtro ~4 ms
+                    // 0.19: the loop runs faster than the wheel reports new positions; a repeated reading is NOT
+                    // "speed 0". Speed = distance between two DIFFERENT readings / the time between them
+                    // (monotonic clock); with no new reading for 30 ms the wheel is taken as slowing down.
+                    if (raw != prevRaw)
+                    {
+                        double span = Math.Max(0.0005, t - prevNewT);
+                        double vNow = double.IsNaN(prevPos) ? 0 : (pos - prevPos) / span;
+                        vel += (vNow - vel) * Math.Min(1, span / 0.006);   // ~6 ms
+                        prevPos = pos; prevRaw = raw; prevNewT = t; newCount++;
+                    }
+                    else if (t - prevNewT > 0.03) vel *= Math.Max(0, 1 - dt / 0.03);
                     bool sineOk = UseSineEffects && sink.Caps != null && sink.Caps.Usable("Sine");
                     tq = model.Torque(r, pos, vel, s.PeakNm, s.ForceCapNm, s.GearDriven, !sineOk, t);
                 }
@@ -149,7 +159,7 @@ namespace FS25RealFFB
                     try { sink.SetConstant(s.ToSignedMag(tq * s.ConstSignFor(s.BaseDevice))); } catch { }
                 }
                 count++;
-                if (now - hzStart >= 1000) { LoopHz = count; count = 0; hzStart = now; }
+                if (now - hzStart >= 1000) { LoopHz = count; NewSampleHz = newCount; count = 0; newCount = 0; hzStart = now; }
             }
         }
 

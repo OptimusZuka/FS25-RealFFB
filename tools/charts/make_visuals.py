@@ -248,6 +248,29 @@ def diag_ffb():
     s.save("ffb-sources.svg")
 
 
+# ---------------------------------------------------------------- 0.19: conditions vs computed torque (simulation)
+def chart_torque_vs_conditions():
+    d = json.load(open(os.path.join(DATA, "torque-vs-conditions.json"), encoding="utf-8"))
+    W, H = 900, 420; s = Svg(W, H, "Simulation: condition effects vs computed torque",
+        "Simulated return from 296 degrees and mean force during small corrections, for the current condition-effects mode and a computed-torque candidate, on four bases. Only the Fanatec CSL DD model is fitted to real bench measurements; the other three are estimates.")
+    s.text(40, 36, "Simulation: condition effects (current) vs computed torque (candidate)", 18, TEXT, weight="600")
+    s.text(40, 56, "Only the CSL DD model is fitted to real bench data; the others are labelled estimates. Requested force, not measured torque.", 11.5, MUTED)
+    keys = [("conditions 0.17.1 (60 Hz app, base evaluates)", BLUE, "conditions (current)"), ("torque 500 Hz, 4 ms, W=20deg, B=0.004", ORANGE, "computed torque")]
+    y = 90
+    for base, r in d.items():
+        s.text(40, y + 14, base, 12.5, TEXT, weight="600")
+        for i, (k, c, lab) in enumerate(keys):
+            m = r[k]; t5 = m["from_296"]["t5"]; yy = y + 24 + i * 22
+            w = (t5 or 6) / 6.0 * 300
+            s.rect(250, yy, w, 16, fill=c, rx=3)
+            s.text(250 + w + 8, yy + 13, "%s s to 5° · overshoot %.0f° · stops %.1f° off" % (t5 if t5 else ">6", m["from_296"]["overshoot"], m["from_296"]["end"]), 11, SOFT)
+            s.text(240, yy + 13, lab, 11, MUTED, "end")
+            s.text(860, yy + 13, "%.2f Nm" % m["small_correction_mean_Nm"], 11, SOFT, "end")
+        y += 76
+    s.text(860, 82, "small corrections", 11, MUTED, "end")
+    s.save("torque-vs-conditions.svg")
+
+
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
-    chart_centering(); chart_probe(); chart_bumps(); diag_input(); diag_contexts(); diag_learn(); diag_ffb()
+    chart_centering(); chart_probe(); chart_bumps(); diag_input(); diag_contexts(); diag_learn(); diag_ffb(); chart_torque_vs_conditions()

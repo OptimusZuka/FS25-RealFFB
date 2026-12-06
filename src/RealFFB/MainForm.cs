@@ -478,7 +478,13 @@ namespace FS25RealFFB
             CheckBox followBox = Theme.Check(L.T("Wheel follows AI workers and GPS steering"), settings.FollowAuto, W);
             followBox.CheckedChanged += delegate { settings.FollowAuto = followBox.Checked; try { settings.Save(); } catch { } };
             flow.Controls.Add(followBox);
-            tips.SetToolTip(followBox, L.T("When an AI worker or the game's GPS steering drives, the wheel turns by itself. Hold or turn the wheel firmly to take control: the AI worker is dismissed and the GPS switched off."));
+            // 0.19: taking over from the GPS / AI by turning the wheel (advanced, off by default). Off: the game keeps the
+            // steering until its own GPS / AI key switches it off; a weak wheel lagging behind never cancels the GPS.
+            CheckBox takeBox = Theme.Check(L.T("Advanced: turning the wheel firmly takes over from GPS / AI"), settings.FollowTakeOver, W);
+            takeBox.CheckedChanged += delegate { settings.FollowTakeOver = takeBox.Checked; try { settings.Save(); } catch { } };
+            flow.Controls.Add(takeBox);
+            tips.SetToolTip(takeBox, L.T("Off (recommended): while the GPS or an AI worker steers, the game keeps the steering; switch it off with the game's own key. On: holding the wheel away from the GPS target for half a second asks the game to stop the GPS / AI."));
+            tips.SetToolTip(followBox, L.T("When an AI worker or the game's GPS steering drives, the wheel turns by itself to follow it. The game keeps the steering until you switch the GPS / AI off with its own key."));
             for (int i = 0; i < 3; i++)
             {
                 int idx = i;
@@ -848,6 +854,7 @@ namespace FS25RealFFB
                     string warn = TorqueLimits.BelowSpecWarning(settings.BaseNm, settings.HwPeakNm, settings.HwModel);
                     if (warn.Length > 0) Log("WARNING: " + warn);
                 }
+                AskTorqueIfUnknown(id, info.Model);
                 return;
             }
             double nm = settings.HwPeakNm > 0 ? settings.HwPeakNm : (info.Known ? info.PeakNm : 0);
@@ -865,6 +872,30 @@ namespace FS25RealFFB
             Log(nm > 0 ? string.Format(CultureInfo.InvariantCulture, "Wheel {0}: peak torque {1:0.0} Nm (adjust 'Wheel torque' if yours differs).", id, nm)
                        : string.Format(CultureInfo.InvariantCulture, "WARNING: unknown wheel {0}: assuming {1:0} Nm so the forces start low. Set 'Wheel torque (peak)' to the manufacturer value of YOUR base.", id, WheelCatalog.UnknownNm));
             try { settings.Save(); } catch { }
+            AskTorqueIfUnknown(id, info.Model);
+        }
+
+        // 0.19: a wheel whose peak torque is not known (not in the catalog, a USB ID shared by several models,
+        // or a maker that does not publish it) runs with an ASSUMED 20 Nm: safe, but on a 2-6 Nm base every
+        // force comes out 3-10x too weak ("the sliders change nothing", "nothing centres"). Ask ONCE per
+        // device, after the window is up; the answer goes through the existing calibration wizard.
+        private void AskTorqueIfUnknown(string id, string model)
+        {
+            if (settings.TorqueSource != "assumed" || settings.HwPeakNm > 0 || settings.TorqueAskedFor == id) return;
+            settings.TorqueAskedFor = id;
+            try { settings.Save(); } catch { }
+            string label = (model != null && model.Length > 0 ? model : L.T("this wheel")) + " (" + id + ")";
+            Log("Peak torque of " + label + " unknown: asking the user (forces stay low until it is set).");
+            MethodInvoker ask = delegate
+            {
+                DialogResult r = MessageBox.Show(this,
+                    L.F("FS25 RealFFB does not know the maximum force of {0}.\n\nUntil it is set, the app assumes a strong {1} Nm base to be safe, so on a smaller wheel every force feels very weak.\n\nChoose your wheel model, or enter its torque, now?", label, WheelCatalog.UnknownNm.ToString("0")),
+                    "FS25 RealFFB", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+                if (r == DialogResult.Yes) RunCalibration();
+                else Log("Peak torque question declined: it stays assumed. Hardware > Calibrate force sets it at any time.");
+            };
+            if (IsHandleCreated) BeginInvoke(ask);
+            else { EventHandler h = null; h = delegate { HandleCreated -= h; BeginInvoke(ask); }; HandleCreated += h; }
         }
 
         // Lista de volantes com FFB ligados. A escolha fica guardada e vale a partir da proxima abertura.
@@ -1508,10 +1539,18 @@ namespace FS25RealFFB
             if (d == null || !d.IsOpen) return null;
             string why;
             bool torque;
-            if (settings.OutputMode == "torque") { torque = true; why = "chosen in the Hardware page"; }
+            // 0.19: computed torque sends ONLY constant force. If the direction of that force on this wheel was never
+            // measured (Measure my wheel), a wrong sign turns the centering into a push AWAY from the centre (the
+            // CSL DD's constant force is inverted). So torque mode is never used with an unmeasured sign, even when
+            // it was chosen by hand: conditions are used instead and the reason is logged.
+            string id = d.OpenVid.ToString("X4") + ":" + d.OpenPid.ToString("X4");
+            bool signOk = settings.ConstSignKnown(id);
+            if (settings.OutputMode == "torque" && signOk) { torque = true; why = "chosen in the Hardware page; force direction measured"; }
+            else if (settings.OutputMode == "torque") { torque = false; why = "computed torque was chosen, but the force direction of this wheel was never measured - run Hardware > Measure my wheel first; using condition effects meanwhile"; }
             else if (settings.OutputMode == "conditions") { torque = false; why = "chosen in the Hardware page"; }
             else if (d.Caps.ConditionsUsable) { torque = false; why = "the wheel has working spring and damper effects"; }
-            else { torque = true; why = "spring/damper effects are missing or not playing on this wheel"; }
+            else if (signOk) { torque = true; why = "spring/damper effects are missing or not playing on this wheel; force direction measured"; }
+            else { torque = false; why = "spring/damper effects look unusable, but computed torque needs the force direction measured first (Hardware > Measure my wheel)"; }
             IFfbAdapter a = torque ? (IFfbAdapter)new DiTorqueAdapter(d) : new DiConditionAdapter(d);
             Log("FFB adapter: " + a.Name + " v" + a.Version + " (" + why + ")");
             return a;
@@ -1634,8 +1673,25 @@ namespace FS25RealFFB
                     (wheel != null && wheel.IsOpen) ? wheel.Axes[0] / 10000.0 : 0.0,
                     enableBox.Checked ? "on" : "OFF (" + ffbOffReason + ")", f.Session.Length > 0 ? f.Session : "?",
                     engine.EngineType.Name, f.MotorState, o.EngineNm, lastReq != null ? lastReq.EngineHz : 0));
+                // 0.19: the force chain, every 30 s, to tell apart "a slider is not applied" (vehicle profile), "the
+                // force is scaled down" (assumed peak torque), "saturated" (cap) and "silenced" (adapter / centering off).
+                // All values are what the app REQUESTS, not torque measured at the motor.
+                if (now >= nextChainLogMs)
+                {
+                    nextChainLogMs = now + 30000;
+                    double[] tu = settings.GetTuning();
+                    Log(string.Format(CultureInfo.InvariantCulture,
+                        "[chain] tuning {0} (Max {1:0.0} Nm, Center {2:0.00}, Damping {3:0.00}, Friction {4:0.00}, Bumps {5:0.00}) | peak {6:0.0} Nm ({7}) x FF {8:0}% = scale {9:0.0} Nm per 100% | cap {10:0.0} Nm | adapter {11} | centering factor {12:0.00}{13} | requested spring {14:0.00} Nm -> sat {15} ({16:0}% of the motor){17}",
+                        ProfileActive ? "of the vehicle profile '" + profileVehicle + "'" : "global", tu[0], tu[1], tu[2], tu[3], tu[4],
+                        settings.PeakNm, settings.TorqueSource.Length > 0 ? settings.TorqueSource : "-", settings.VendorFfPercent, settings.EffectivePeakNm,
+                        settings.ForceCapNm, adapter != null ? adapter.Name : "none", engine.CenterFactor,
+                        engine.CenterFactor < 0.5 ? " (centering off for this vehicle / option)" : "",
+                        o.SpringNm, o.SpringSat, o.SpringSat / 100.0,
+                        settings.TorqueSource == "assumed" ? " | NOTE: peak torque ASSUMED - every force is scaled for a 20 Nm base (Hardware > Calibrate force)" : ""));
+                }
             }
         }
+        private double nextChainLogMs;
 
         // 0.15: regista as transicoes que explicam o comportamento do FFB: telemetria perdida/recuperada, entrar e
         // sair de um veiculo, tipo de sessao e estado do motor (com as forcas do motor nesse instante).
@@ -1689,10 +1745,10 @@ namespace FS25RealFFB
         private double Pedal(int i)
         {
             int a = settings.PedalAxis[i];
-            if (a < 0 || wheel == null) return 0;
+            if (a < 0 || wheel == null || a >= wheel.TotalAxes) return 0;   // 0.19: eixo extra que nao abriu = pedal solto
             int rel = settings.PedalRel[i], full = settings.PedalFull[i];
             if (full == rel) return 0;
-            double x = (wheel.Axes[a] - rel) / (double)(full - rel);
+            double x = (wheel.AxisValue(a) - rel) / (double)(full - rel);
             x = (x - 0.04) / 0.96;     // zona morta de 4%: pedal solto = 0 (senao o FS25 trava/faz re)
             return x < 0 ? 0 : (x > 1 ? 1 : x);
         }
@@ -1704,18 +1760,20 @@ namespace FS25RealFFB
             steerOut = s < -1 ? -1 : (s > 1 ? 1 : s);
             // Todos os eixos dos pedais exatamente a 0 = pedais desligados da base: nunca enviar meio pedal ao jogo
             bool pedalsDead = true;
-            for (int k = 1; k < FfbDevice.AxisCount; k++) if (wheel.Axes[k] != 0) pedalsDead = false;
+            for (int k = 1; k < wheel.TotalAxes; k++) if (wheel.AxisValue(k) != 0) pedalsDead = false;
             if (pedalsDead) { thrOut = brkOut = cluOut = 0; }
             else { thrOut = Pedal(0); brkOut = Pedal(1); cluOut = Pedal(2); }
             bridge.Publish(settings.BridgeOn, steerOut, thrOut, brkOut, cluOut, engine.Following, engine.TakeOver);
 
             if (detectPedal >= 0)
             {
-                for (int k = 0; k < FfbDevice.AxisCount; k++)
+                int nAx = Math.Min(wheel.TotalAxes, detectBase.Length);
+                for (int k = 0; k < nAx; k++)
                 {
                     if (k == 0) continue; // o eixo X e a direcao
-                    int d = Math.Abs(wheel.Axes[k] - detectBase[k]);
-                    if (d > detectPeakDelta[k]) { detectPeakDelta[k] = d; detectPeakVal[k] = wheel.Axes[k]; }
+                    int v = wheel.AxisValue(k);
+                    int d = Math.Abs(v - detectBase[k]);
+                    if (d > detectPeakDelta[k]) { detectPeakDelta[k] = d; detectPeakVal[k] = v; }
                 }
                 if (now - detectStartMs > 3000) FinishDetect();
             }
@@ -1725,9 +1783,12 @@ namespace FS25RealFFB
         {
             if (wheel == null || !wheel.IsOpen) { Log("The wheel is not open."); return; }
             wheel.ReadState();
-            detectBase = (int[])wheel.Axes.Clone();
-            detectPeakVal = new int[FfbDevice.AxisCount];
-            detectPeakDelta = new int[FfbDevice.AxisCount];
+            // 0.19: os 8 eixos padrao e, depois, todos os que o Windows expoe (pedais fora dos tipos padrao)
+            int nAx = wheel.TotalAxes;
+            detectBase = new int[nAx];
+            for (int k = 0; k < nAx; k++) detectBase[k] = wheel.AxisValue(k);
+            detectPeakVal = new int[nAx];
+            detectPeakDelta = new int[nAx];
             detectStartMs = clock.Elapsed.TotalMilliseconds;
             detectPedal = i;
             Log("Press the " + PedalNames[i] + " all the way down now (3 s)...");
@@ -1737,7 +1798,7 @@ namespace FS25RealFFB
         {
             int i = detectPedal, best = -1, bestD = 0;
             detectPedal = -1;
-            for (int k = 1; k < FfbDevice.AxisCount; k++)
+            for (int k = 1; k < detectPeakDelta.Length; k++)
             {
                 bool used = false;
                 for (int q = 0; q < 3; q++) if (q != i && settings.PedalAxis[q] == k) used = true;
@@ -1748,7 +1809,7 @@ namespace FS25RealFFB
             settings.PedalRel[i] = detectBase[best];
             settings.PedalFull[i] = detectPeakVal[best];
             Log(string.Format("{0}: axis {1} (released {2}, full {3}). Click 'Save settings'.",
-                PedalNames[i], FfbDevice.AxisNames[best], detectBase[best], detectPeakVal[best]));
+                PedalNames[i], wheel.AxisLabel(best), detectBase[best], detectPeakVal[best]));
             UpdatePedalLabels();
         }
 
@@ -1756,7 +1817,7 @@ namespace FS25RealFFB
         {
             for (int i = 0; i < 3; i++)
                 if (pedalLabels[i] != null)
-                    pedalLabels[i].Text = settings.PedalAxis[i] < 0 ? L.T("(not set)") : L.F("axis {0}", FfbDevice.AxisNames[settings.PedalAxis[i]]);
+                    pedalLabels[i].Text = settings.PedalAxis[i] < 0 ? L.T("(not set)") : L.F("axis {0}", wheel != null ? wheel.AxisLabel(settings.PedalAxis[i]) : (settings.PedalAxis[i] < FfbDevice.AxisCount ? FfbDevice.AxisNames[settings.PedalAxis[i]] : "#" + (settings.PedalAxis[i] - FfbDevice.AxisCount + 1)));
         }
 
         private void UpdateLive(TelemetryFrame f)
@@ -1833,6 +1894,13 @@ namespace FS25RealFFB
                 StringBuilder ax = new StringBuilder("Axes:       ");
                 for (int i = 0; i < FfbDevice.AxisCount; i++) ax.Append(" " + FfbDevice.AxisNames[i] + " " + wheel.Axes[i]);
                 sb.AppendLine(ax.ToString());
+                // 0.19: todos os eixos que o Windows expoe (se os pedais nao aparecem acima, aparecem aqui)
+                if (wheel.TotalAxes > FfbDevice.AxisCount)
+                {
+                    StringBuilder all = new StringBuilder("All axes:   ");
+                    for (int i = FfbDevice.AxisCount; i < wheel.TotalAxes; i++) all.Append(" " + wheel.AxisLabel(i) + " " + wheel.AxisValue(i) + " |");
+                    sb.AppendLine(all.ToString().TrimEnd('|', ' '));
+                }
             }
             sb.AppendLine(string.Format(c, "Output:      gain {0:0%} | spring {1:0.00} Nm | damper {2:0.00} | friction {3:0.00} | bump {4:+0.00;-0.00} | texture {5:0.00} | engine {6:0.00}",
                 lastOut.Gain, lastOut.SpringNm, lastOut.DamperNm, lastOut.FrictionNm, lastOut.BumpNm, lastOut.TextureNm, lastOut.EngineNm));

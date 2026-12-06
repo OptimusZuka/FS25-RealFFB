@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" width="900" height="420" role="img" aria-labelledby="t d">
+<title id="t">Simulation: condition effects vs computed torque</title><desc id="d">Simulated return from 296 degrees and mean force during small corrections, for the current condition-effects mode and a computed-torque candidate, on four bases. Only the Fanatec CSL DD model is fitted to real bench measurements; the other three are estimates.</desc>
+<rect width="900" height="420" rx="14" fill="#111214"/>
+<text x="40.0" y="36.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="18" fill="#e8e9eb" text-anchor="start" font-weight="600">Simulation: condition effects (current) vs computed torque (candidate)</text>
+<text x="40.0" y="56.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="11.5" fill="#8b9097" text-anchor="start" font-weight="400">Only the CSL DD model is fitted to real bench data; the others are labelled estimates. Requested force, not measured torque.</text>
+<text x="40.0" y="104.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="12.5" fill="#e8e9eb" text-anchor="start" font-weight="600">Fanatec CSL DD 8 Nm (MEASURED fit)</text>
+<rect x="250.0" y="114.0" width="106.5" height="16.0" rx="3" fill="#4ea8ff"/>
+<text x="364.5" y="127.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="11" fill="#b7bbc1" text-anchor="start" font-weight="400">2.13 s to 5° · overshoot 10° · stops 1.0° off</text>
+<text x="240.0" y="127.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="11" fill="#8b9097" text-anchor="end" font-weight="400">conditions (current)</text>
+<text x="860.0" y="127.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="11" fill="#b7bbc1" text-anchor="end" font-weight="400">0.21 Nm</text>
+<rect x="250.0" y="136.0" width="166.0" height="16.0" rx="3" fill="#ff9f43"/>
+<text x="424.0" y="149.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="11" fill="#b7bbc1" text-anchor="start" font-weight="400">3.32 s to 5° · overshoot 3° · stops 2.9° off</text>
+<text x="240.0" y="149.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="11" fill="#8b9097" text-anchor="end" font-weight="400">computed torque</text>
+<text x="860.0" y="149.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="11" fill="#b7bbc1" text-anchor="end" font-weight="400">0.10 Nm</text>
+<text x="40.0" y="180.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="12.5" fill="#e8e9eb" text-anchor="start" font-weight="600">DD, low built-in damping (estimate)</text>
+<rect x="250.0" y="190.0" width="63.0" height="16.0" rx="3" fill="#4ea8ff"/>
+<text x="321.0" y="203.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="11" fill="#b7bbc1" text-anchor="start" font-weight="400">1.26 s to 5° · overshoot 102° · stops 0.2° off</text>
+<text x="240.0" y="203.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="11" fill="#8b9097" text-anchor="end" font-weight="400">conditions (current)</text>
+<text x="860.0" y="203.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="11" fill="#b7bbc1" text-anchor="end" font-weight="400">0.21 Nm</text>
+<rect x="250.0" y="212.0" width="99.0" height="16.0" rx="3" fill="#ff9f43"/>
+<text x="357.0" y="225.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="11" fill="#b7bbc1" text-anchor="start" font-weight="400">1.98 s to 5° · overshoot 22° · stops 0.7° off</text>
+<text x="240.0" y="225.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="11" fill="#8b9097" text-anchor="end" font-weight="400">computed torque</text>
+<text x="860.0" y="225.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="11" fill="#b7bbc1" text-anchor="end" font-weight="400">0.10 Nm</text>
+<text x="40.0" y="256.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="12.5" fill="#e8e9eb" text-anchor="start" font-weight="600">Belt/hybrid 2.2 Nm, e.g. T128 class (estimate)</text>
+<rect x="250.0" y="266.0" width="124.0" height="16.0" rx="3" fill="#4ea8ff"/>
+<text x="382.0" y="279.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="11" fill="#b7bbc1" text-anchor="start" font-weight="400">2.48 s to 5° · overshoot 24° · stops 0.6° off</text>
+<text x="240.0" y="279.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="11" fill="#8b9097" text-anchor="end" font-weight="400">conditions (current)</text>
+<text x="860.0" y="279.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="11" fill="#b7bbc1" text-anchor="end" font-weight="400">0.18 Nm</text>
+<rect x="250.0" y="288.0" width="181.5" height="16.0" rx="3" fill="#ff9f43"/>
+<text x="439.5" y="301.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="11" fill="#b7bbc1" text-anchor="start" font-weight="400">3.63 s to 5° · overshoot 9° · stops 3.6° off</text>
+<text x="240.0" y="301.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="11" fill="#8b9097" text-anchor="end" font-weight="400">computed torque</text>
+<text x="860.0" y="301.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="11" fill="#b7bbc1" text-anchor="end" font-weight="400">0.10 Nm</text>
+<text x="40.0" y="332.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="12.5" fill="#e8e9eb" text-anchor="start" font-weight="600">Gear 2.3 Nm, G29 class (estimate)</text>
+<rect x="250.0" y="342.0" width="151.0" height="16.0" rx="3" fill="#4ea8ff"/>
+<text x="409.0" y="355.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="11" fill="#b7bbc1" text-anchor="start" font-weight="400">3.02 s to 5° · overshoot 7° · stops 0.9° off</text>
+<text x="240.0" y="355.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="11" fill="#8b9097" text-anchor="end" font-weight="400">conditions (current)</text>
+<text x="860.0" y="355.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="11" fill="#b7bbc1" text-anchor="end" font-weight="400">0.16 Nm</text>
+<rect x="250.0" y="364.0" width="228.0" height="16.0" rx="3" fill="#ff9f43"/>
+<text x="486.0" y="377.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="11" fill="#b7bbc1" text-anchor="start" font-weight="400">4.56 s to 5° · overshoot 0° · stops 0.6° off</text>
+<text x="240.0" y="377.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="11" fill="#8b9097" text-anchor="end" font-weight="400">computed torque</text>
+<text x="860.0" y="377.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="11" fill="#b7bbc1" text-anchor="end" font-weight="400">0.08 Nm</text>
+<text x="860.0" y="82.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="11" fill="#8b9097" text-anchor="end" font-weight="400">small corrections</text>
+</svg>

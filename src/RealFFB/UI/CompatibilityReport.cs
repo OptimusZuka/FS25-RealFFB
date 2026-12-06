@@ -57,7 +57,7 @@ namespace FS25RealFFB
             sb.AppendLine("drive_profile: " + (s.GearDriven ? "gear/belt" : "direct drive"));
             sb.AppendLine("health: " + wheel.Health);
             DiTorqueAdapter ta = adapter as DiTorqueAdapter;
-            if (ta != null) sb.AppendLine("torque_loop_hz: " + ta.LoopHz + " | stale_stops: " + ta.StaleStops);
+            if (ta != null) sb.AppendLine("torque_loop_hz: " + ta.LoopHz + " | new_positions_per_s: " + ta.NewSampleHz + " | stale_stops: " + ta.StaleStops);
             sb.AppendLine("guided_test: " + (test != null && test.Steps.Count > 0 ? test.Summary() : "not run"));
             sb.AppendLine();
             sb.AppendLine("Physical result reported by the user (edit before sending):");

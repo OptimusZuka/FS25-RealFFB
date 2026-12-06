@@ -31,7 +31,7 @@ Notes: the reference wheel for force feedback and for the bench measurements (Me
 | Model | Status | Force feedback | Steering | Pedals | Clutch | Buttons | D-pad | Native input (0.18) | Last tested | Tester |
 |---|---|---|---|---|---|---|---|---|---|---|
 | **G920** (046D:C262) | ✅ Confirmed | ✅ | ✅ | ✅ | ✅ as a command (built-in pair A6 → HALF_AXIS_3) | ✅ | ✅ | ✅, incl. vehicle switching (TAB) | 0.18 test build, 1 Dec 2026 | **ByFe** |
-| **G29** | 🟡 Partially tested | ✅ | ✅ | ➖ | ➖ | ✅ through keyboard keys (0.17.0/0.17.1) | ➖ | ⚪ not tested | 0.17.1 | TheNobunaga (FFB), andersfriedrich73-oss (buttons) |
+| **G29** | ✅ Confirmed | ✅ | ✅ | ➖ | ➖ | ✅ every button (0.18.0) | ➖ | ✅ | 0.18.0, 1 Dec 2026 | TheNobunaga (FFB), andersfriedrich73-oss (buttons, 0.18) |
 | **G27** | 🟡 Partially tested | ✅ | ✅ | ➖ | ➖ | ➖ | ➖ | ⚪ not tested | before 0.17 | barbudo_nippon |
 
 Notes: turn off the centering spring in Logitech G HUB. On the G920, FS25's device file uses its own axis names; since 0.18 the app never takes pedal numbers from that file. Before, the brake could act as the clutch.
@@ -41,13 +41,15 @@ Notes: turn off the centering spring in Logitech G HUB. On the G920, FS25's devi
 | Model | Status | Force feedback | Steering | Pedals | Clutch | Buttons | D-pad | Native input (0.18) | Last tested | Tester |
 |---|---|---|---|---|---|---|---|---|---|---|
 | **T248** (Xbox/PC) | 🟠 Known issues | ➖ | ➖ | ➖ | ➖ | ⚠️ not working / mapped wrong (0.17.x); with the first native-input test build the wheel was not visible in FS25's settings during setup | ⚠️ | 🔧 not retested since the later fixes | 0.18 test build (first) | leonw0120-ux |
-| **T300 RS GT** | 🟠 Known issues | ➖ | ➖ | ➖ | ➖ | ⚠️ bindings not recognised (0.17.x, with several other USB devices connected) | ➖ | 🔧 not tested | 0.17.x | Ramza87 |
+| **T300 RS GT** (044F:B66E) | 🟠 Known issues | ⚠️ peak torque not published: assumed 20 Nm until set (0.19 asks) | ➖ | ➖ | ➖ | ⚠️ bindings still wrong with another device connected (0.18.0) | ➖ | ⚠️ | 0.18.0, 4 Dec 2026 | Ramza87 (also: wheels stop responding with the front loader selected, log needed) |
+| **T128** (shares 044F:B696 with the T248) | 🟠 Known issues | ✅ after setting 2 Nm by hand (0.19 asks for the model) | ✅ | ➖ | ➖ | ✅ | ➖ | ➖ | 0.18.0, 2 Dec 2026 | guillouxcyril67-png (black square with automatic HidHide; GPS switched off by wheel movements, fixed in the 0.19 candidate) |
 
 ### MOZA
 
 | Model | Status | Force feedback | Steering | Pedals | Clutch | Buttons | D-pad | Native input (0.18) | Last tested | Tester |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **R5** (346E:0004) | 🟠 Known issues | ✅ (fixed in 0.15: HidHide was not set up for non-Fanatec/Logitech wheels) | ✅ | ✅ | 🔧 the app read it but the game did not get it: fixed in 0.18 | ⚠️ not working (0.17.x) | ➖ | 🔧 not tested | 0.17.x | Birchmachine, Easy-EZZ, Tarasovgg, dafke1305 |
+| **R5** (346E:0004) | 🟠 Known issues | ✅ | ✅ | ✅ | 🔧 fixed in 0.18 | ✅ mostly (0.18.0) | ⚠️ rim arrows not working | 🔧 | 0.18.0, 4 Dec 2026 | Birchmachine, Easy-EZZ, Tarasovgg, dafke1305, buzzdrone8-hash (base looked off with automatic HidHide) |
+| **R5 Pro** | 🟠 Known issues | ⚠️ nothing centres / sliders change nothing: not in the catalog, assumed 20 Nm (6 Nm added in the 0.19 candidate) | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | 0.18.0, 3 Dec 2026 | Muecke74 (no log yet) |
 | **R3** | ⚪ Awaiting testing | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | – | an owner commented on KingMods; no log yet |
 
 ### CAMMUS

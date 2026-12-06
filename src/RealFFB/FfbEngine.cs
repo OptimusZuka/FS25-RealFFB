@@ -489,7 +489,11 @@ namespace FS25RealFFB
             double step = FollowSlew * dt;
             followTgt += Clamp(tgt - followTgt, -step, step);
 
-            if (!followOverride)
+            // 0.19: the game has authority over the steering while the GPS / AI drives. The wheel lagging behind the
+            // target is NOT taken as the driver holding it (a weak or mis-scaled base simply cannot keep up, and the
+            // old rule then switched the GPS off: issue #11, T128). Taking over by turning the wheel is an advanced
+            // option (FollowTakeOver); otherwise the driver uses the game's own GPS / AI key.
+            if (!followOverride && s.FollowTakeOver)
             {
                 // nos primeiros 1,5 s a forca ainda esta a subir (limite de 2,4 Nm/s): o volante pode ir
                 // atrasado sem ser o condutor a segurar

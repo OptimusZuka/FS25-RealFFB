@@ -1,0 +1,658 @@
+{
+ "Fanatec CSL DD 8 Nm (MEASURED fit)": {
+  "conditions 0.17.1 (60 Hz app, base evaluates)": {
+   "from_296": {
+    "t5": 2.13,
+    "end": 1.0,
+    "overshoot": 9.8,
+    "crossings": 0,
+    "stop_and_go": 0,
+    "energy_J": 4.865
+   },
+   "from_90": {
+    "t5": 0.86,
+    "end": 1.0,
+    "overshoot": 8.0,
+    "crossings": 0,
+    "stop_and_go": 0,
+    "energy_J": 1.347
+   },
+   "from_30": {
+    "t5": 0.43,
+    "end": 0.0,
+    "overshoot": 4.4,
+    "crossings": 0,
+    "stop_and_go": 0,
+    "energy_J": 0.34
+   },
+   "small_correction_mean_Nm": 0.213
+  },
+  "torque 500 Hz, 4 ms, W=20deg, B=0.004": {
+   "from_296": {
+    "t5": 3.32,
+    "end": 2.9,
+    "overshoot": 2.9,
+    "crossings": 0,
+    "stop_and_go": 0,
+    "energy_J": 3.078
+   },
+   "from_90": {
+    "t5": 1.17,
+    "end": 2.8,
+    "overshoot": 2.8,
+    "crossings": 0,
+    "stop_and_go": 0,
+    "energy_J": 0.855
+   },
+   "from_30": {
+    "t5": 0.56,
+    "end": 1.2,
+    "overshoot": 1.2,
+    "crossings": 0,
+    "stop_and_go": 0,
+    "energy_J": 0.205
+   },
+   "small_correction_mean_Nm": 0.096
+  },
+  "torque 250 Hz real input, 8 ms": {
+   "from_296": {
+    "t5": 3.32,
+    "end": 2.8,
+    "overshoot": 3.1,
+    "crossings": 0,
+    "stop_and_go": 0,
+    "energy_J": 3.083
+   },
+   "from_90": {
+    "t5": 1.17,
+    "end": 3.0,
+    "overshoot": 3.0,
+    "crossings": 0,
+    "stop_and_go": 0,
+    "energy_J": 0.859
+   },
+   "from_30": {
+    "t5": 0.56,
+    "end": 1.3,
+    "overshoot": 1.3,
+    "crossings": 0,
+    "stop_and_go": 0,
+    "energy_J": 0.208
+   },
+   "small_correction_mean_Nm": 0.096
+  },
+  "torque 125 Hz real input, 12 ms": {
+   "from_296": {
+    "t5": 3.32,
+    "end": 2.7,
+    "overshoot": 3.3,
+    "crossings": 0,
+    "stop_and_go": 0,
+    "energy_J": 3.089
+   },
+   "from_90": {
+    "t5": 1.16,
+    "end": 2.7,
+    "overshoot": 3.2,
+    "crossings": 0,
+    "stop_and_go": 0,
+    "energy_J": 0.866
+   },
+   "from_30": {
+    "t5": 0.56,
+    "end": 1.5,
+    "overshoot": 1.5,
+    "crossings": 0,
+    "stop_and_go": 0,
+    "energy_J": 0.211
+   },
+   "small_correction_mean_Nm": 0.096
+  },
+  "torque 60 Hz (app rate)": {
+   "from_296": {
+    "t5": 3.32,
+    "end": 2.6,
+    "overshoot": 3.5,
+    "crossings": 0,
+    "stop_and_go": 0,
+    "energy_J": 3.096
+   },
+   "from_90": {
+    "t5": 1.16,
+    "end": 2.7,
+    "overshoot": 3.4,
+    "crossings": 0,
+    "stop_and_go": 0,
+    "energy_J": 0.874
+   },
+   "from_30": {
+    "t5": 0.55,
+    "end": 1.8,
+    "overshoot": 1.8,
+    "crossings": 0,
+    "stop_and_go": 0,
+    "energy_J": 0.217
+   },
+   "small_correction_mean_Nm": 0.096
+  },
+  "torque, no damping B=0": {
+   "from_296": {
+    "t5": 2.1,
+    "end": 2.4,
+    "overshoot": 18.8,
+    "crossings": 1,
+    "stop_and_go": 0,
+    "energy_J": 5.089
+   },
+   "from_90": {
+    "t5": 0.87,
+    "end": 2.3,
+    "overshoot": 14.8,
+    "crossings": 1,
+    "stop_and_go": 0,
+    "energy_J": 1.431
+   },
+   "from_30": {
+    "t5": 0.46,
+    "end": 0.9,
+    "overshoot": 7.0,
+    "crossings": 0,
+    "stop_and_go": 0,
+    "energy_J": 0.325
+   },
+   "small_correction_mean_Nm": 0.092
+  }
+ },
+ "DD, low built-in damping (estimate)": {
+  "conditions 0.17.1 (60 Hz app, base evaluates)": {
+   "from_296": {
+    "t5": 1.26,
+    "end": 0.2,
+    "overshoot": 101.9,
+    "crossings": 2,
+    "stop_and_go": 0,
+    "energy_J": 6.497
+   },
+   "from_90": {
+    "t5": 0.65,
+    "end": 0.3,
+    "overshoot": 29.8,
+    "crossings": 1,
+    "stop_and_go": 0,
+    "energy_J": 1.605
+   },
+   "from_30": {
+    "t5": 0.36,
+    "end": 0.3,
+    "overshoot": 10.7,
+    "crossings": 1,
+    "stop_and_go": 0,
+    "energy_J": 0.378
+   },
+   "small_correction_mean_Nm": 0.214
+  },
+  "torque 500 Hz, 4 ms, W=20deg, B=0.004": {
+   "from_296": {
+    "t5": 1.98,
+    "end": 0.7,
+    "overshoot": 21.5,
+    "crossings": 1,
+    "stop_and_go": 0,
+    "energy_J": 1.826
+   },
+   "from_90": {
+    "t5": 0.82,
+    "end": 0.0,
+    "overshoot": 17.1,
+    "crossings": 1,
+    "stop_and_go": 0,
+    "energy_J": 0.711
+   },
+   "from_30": {
+    "t5": 0.44,
+    "end": 1.6,
+    "overshoot": 8.8,
+    "crossings": 0,
+    "stop_and_go": 0,
+    "energy_J": 0.197
+   },
+   "small_correction_mean_Nm": 0.096
+  },
+  "torque 250 Hz real input, 8 ms": {
+   "from_296": {
+    "t5": 1.98,
+    "end": 1.0,
+    "overshoot": 22.0,
+    "crossings": 1,
+    "stop_and_go": 0,
+    "energy_J": 1.84
+   },
+   "from_90": {
+    "t5": 0.82,
+    "end": 0.2,
+    "overshoot": 17.6,
+    "crossings": 1,
+    "stop_and_go": 0,
+    "energy_J": 0.724
+   },
+   "from_30": {
+    "t5": 0.44,
+    "end": 1.4,
+    "overshoot": 9.2,
+    "crossings": 0,
+    "stop_and_go": 0,
+    "energy_J": 0.204
+   },
+   "small_correction_mean_Nm": 0.096
+  },
+  "torque 125 Hz real input, 12 ms": {
+   "from_296": {
+    "t5": 1.98,
+    "end": 1.4,
+    "overshoot": 22.7,
+    "crossings": 1,
+    "stop_and_go": 0,
+    "energy_J": 1.86
+   },
+   "from_90": {
+    "t5": 0.82,
+    "end": 0.6,
+    "overshoot": 18.2,
+    "crossings": 1,
+    "stop_and_go": 0,
+    "energy_J": 0.743
+   },
+   "from_30": {
+    "t5": 0.44,
+    "end": 1.2,
+    "overshoot": 9.7,
+    "crossings": 1,
+    "stop_and_go": 0,
+    "energy_J": 0.213
+   },
+   "small_correction_mean_Nm": 0.096
+  },
+  "torque 60 Hz (app rate)": {
+   "from_296": {
+    "t5": 1.97,
+    "end": 1.4,
+    "overshoot": 23.2,
+    "crossings": 1,
+    "stop_and_go": 0,
+    "energy_J": 1.882
+   },
+   "from_90": {
+    "t5": 0.82,
+    "end": 1.1,
+    "overshoot": 19.2,
+    "crossings": 1,
+    "stop_and_go": 0,
+    "energy_J": 0.773
+   },
+   "from_30": {
+    "t5": 0.43,
+    "end": 0.9,
+    "overshoot": 10.4,
+    "crossings": 1,
+    "stop_and_go": 0,
+    "energy_J": 0.23
+   },
+   "small_correction_mean_Nm": 0.097
+  },
+  "torque, no damping B=0": {
+   "from_296": {
+    "t5": 1.24,
+    "end": 23.8,
+    "overshoot": 139.1,
+    "crossings": 2,
+    "stop_and_go": 0,
+    "energy_J": 9.423
+   },
+   "from_90": {
+    "t5": 0.65,
+    "end": 0.0,
+    "overshoot": 55.4,
+    "crossings": 3,
+    "stop_and_go": 0,
+    "energy_J": 3.041
+   },
+   "from_30": {
+    "t5": 0.38,
+    "end": 1.8,
+    "overshoot": 20.9,
+    "crossings": 2,
+    "stop_and_go": 0,
+    "energy_J": 0.619
+   },
+   "small_correction_mean_Nm": 0.093
+  }
+ },
+ "Belt/hybrid 2.2 Nm, e.g. T128 class (estimate)": {
+  "conditions 0.17.1 (60 Hz app, base evaluates)": {
+   "from_296": {
+    "t5": 2.48,
+    "end": 0.6,
+    "overshoot": 23.9,
+    "crossings": 1,
+    "stop_and_go": 0,
+    "energy_J": 5.148
+   },
+   "from_90": {
+    "t5": 1.14,
+    "end": 1.8,
+    "overshoot": 14.0,
+    "crossings": 1,
+    "stop_and_go": 0,
+    "energy_J": 1.459
+   },
+   "from_30": {
+    "t5": 0.59,
+    "end": 0.1,
+    "overshoot": 6.2,
+    "crossings": 0,
+    "stop_and_go": 0,
+    "energy_J": 0.38
+   },
+   "small_correction_mean_Nm": 0.178
+  },
+  "torque 500 Hz, 4 ms, W=20deg, B=0.004": {
+   "from_296": {
+    "t5": 3.63,
+    "end": 3.6,
+    "overshoot": 9.1,
+    "crossings": 0,
+    "stop_and_go": 0,
+    "energy_J": 3.214
+   },
+   "from_90": {
+    "t5": 1.41,
+    "end": 4.1,
+    "overshoot": 7.6,
+    "crossings": 0,
+    "stop_and_go": 0,
+    "energy_J": 0.938
+   },
+   "from_30": {
+    "t5": 0.75,
+    "end": 2.2,
+    "overshoot": 2.2,
+    "crossings": 0,
+    "stop_and_go": 0,
+    "energy_J": 0.226
+   },
+   "small_correction_mean_Nm": 0.095
+  },
+  "torque 250 Hz real input, 8 ms": {
+   "from_296": {
+    "t5": 3.63,
+    "end": 3.5,
+    "overshoot": 9.3,
+    "crossings": 0,
+    "stop_and_go": 0,
+    "energy_J": 3.221
+   },
+   "from_90": {
+    "t5": 1.42,
+    "end": 4.0,
+    "overshoot": 7.8,
+    "crossings": 0,
+    "stop_and_go": 0,
+    "energy_J": 0.944
+   },
+   "from_30": {
+    "t5": 0.75,
+    "end": 2.4,
+    "overshoot": 2.4,
+    "crossings": 0,
+    "stop_and_go": 0,
+    "energy_J": 0.229
+   },
+   "small_correction_mean_Nm": 0.094
+  },
+  "torque 125 Hz real input, 12 ms": {
+   "from_296": {
+    "t5": 3.63,
+    "end": 3.3,
+    "overshoot": 9.6,
+    "crossings": 0,
+    "stop_and_go": 0,
+    "energy_J": 3.229
+   },
+   "from_90": {
+    "t5": 1.41,
+    "end": 3.8,
+    "overshoot": 8.2,
+    "crossings": 0,
+    "stop_and_go": 0,
+    "energy_J": 0.953
+   },
+   "from_30": {
+    "t5": 0.75,
+    "end": 2.6,
+    "overshoot": 2.6,
+    "crossings": 0,
+    "stop_and_go": 0,
+    "energy_J": 0.231
+   },
+   "small_correction_mean_Nm": 0.095
+  },
+  "torque 60 Hz (app rate)": {
+   "from_296": {
+    "t5": 3.63,
+    "end": 3.1,
+    "overshoot": 9.9,
+    "crossings": 0,
+    "stop_and_go": 0,
+    "energy_J": 3.239
+   },
+   "from_90": {
+    "t5": 1.41,
+    "end": 3.7,
+    "overshoot": 8.5,
+    "crossings": 0,
+    "stop_and_go": 0,
+    "energy_J": 0.962
+   },
+   "from_30": {
+    "t5": 0.75,
+    "end": 2.9,
+    "overshoot": 2.9,
+    "crossings": 0,
+    "stop_and_go": 0,
+    "energy_J": 0.236
+   },
+   "small_correction_mean_Nm": 0.095
+  },
+  "torque, no damping B=0": {
+   "from_296": {
+    "t5": 2.48,
+    "end": 2.0,
+    "overshoot": 36.8,
+    "crossings": 1,
+    "stop_and_go": 0,
+    "energy_J": 5.407
+   },
+   "from_90": {
+    "t5": 1.15,
+    "end": 4.3,
+    "overshoot": 21.9,
+    "crossings": 1,
+    "stop_and_go": 0,
+    "energy_J": 1.523
+   },
+   "from_30": {
+    "t5": 0.66,
+    "end": 3.5,
+    "overshoot": 7.6,
+    "crossings": 0,
+    "stop_and_go": 0,
+    "energy_J": 0.322
+   },
+   "small_correction_mean_Nm": 0.091
+  }
+ },
+ "Gear 2.3 Nm, G29 class (estimate)": {
+  "conditions 0.17.1 (60 Hz app, base evaluates)": {
+   "from_296": {
+    "t5": 3.02,
+    "end": 0.9,
+    "overshoot": 7.0,
+    "crossings": 0,
+    "stop_and_go": 0,
+    "energy_J": 4.965
+   },
+   "from_90": {
+    "t5": 1.2,
+    "end": 1.3,
+    "overshoot": 5.8,
+    "crossings": 0,
+    "stop_and_go": 0,
+    "energy_J": 1.385
+   },
+   "from_30": {
+    "t5": 0.59,
+    "end": 2.8,
+    "overshoot": 2.8,
+    "crossings": 0,
+    "stop_and_go": 0,
+    "energy_J": 0.353
+   },
+   "small_correction_mean_Nm": 0.161
+  },
+  "torque 500 Hz, 4 ms, W=20deg, B=0.004": {
+   "from_296": {
+    "t5": 4.56,
+    "end": 0.6,
+    "overshoot": 0.0,
+    "crossings": 0,
+    "stop_and_go": 0,
+    "energy_J": 3.576
+   },
+   "from_90": {
+    "t5": 1.62,
+    "end": 0.6,
+    "overshoot": 0.0,
+    "crossings": 0,
+    "stop_and_go": 0,
+    "energy_J": 0.988
+   },
+   "from_30": {
+    "t5": 0.83,
+    "end": 2.4,
+    "overshoot": 0.0,
+    "crossings": 0,
+    "stop_and_go": 0,
+    "energy_J": 0.237
+   },
+   "small_correction_mean_Nm": 0.084
+  },
+  "torque 250 Hz real input, 8 ms": {
+   "from_296": {
+    "t5": 4.56,
+    "end": 0.5,
+    "overshoot": 0.0,
+    "crossings": 0,
+    "stop_and_go": 0,
+    "energy_J": 3.579
+   },
+   "from_90": {
+    "t5": 1.62,
+    "end": 0.5,
+    "overshoot": 0.0,
+    "crossings": 0,
+    "stop_and_go": 0,
+    "energy_J": 0.991
+   },
+   "from_30": {
+    "t5": 0.82,
+    "end": 2.3,
+    "overshoot": 0.0,
+    "crossings": 0,
+    "stop_and_go": 0,
+    "energy_J": 0.239
+   },
+   "small_correction_mean_Nm": 0.084
+  },
+  "torque 125 Hz real input, 12 ms": {
+   "from_296": {
+    "t5": 4.56,
+    "end": 0.3,
+    "overshoot": 0.0,
+    "crossings": 0,
+    "stop_and_go": 0,
+    "energy_J": 3.582
+   },
+   "from_90": {
+    "t5": 1.62,
+    "end": 0.3,
+    "overshoot": 0.0,
+    "crossings": 0,
+    "stop_and_go": 0,
+    "energy_J": 0.994
+   },
+   "from_30": {
+    "t5": 0.82,
+    "end": 2.1,
+    "overshoot": 0.0,
+    "crossings": 0,
+    "stop_and_go": 0,
+    "energy_J": 0.241
+   },
+   "small_correction_mean_Nm": 0.084
+  },
+  "torque 60 Hz (app rate)": {
+   "from_296": {
+    "t5": 4.55,
+    "end": 0.1,
+    "overshoot": 0.0,
+    "crossings": 0,
+    "stop_and_go": 0,
+    "energy_J": 3.588
+   },
+   "from_90": {
+    "t5": 1.61,
+    "end": 0.1,
+    "overshoot": 0.0,
+    "crossings": 0,
+    "stop_and_go": 0,
+    "energy_J": 0.999
+   },
+   "from_30": {
+    "t5": 0.81,
+    "end": 1.9,
+    "overshoot": 0.0,
+    "crossings": 0,
+    "stop_and_go": 0,
+    "energy_J": 0.244
+   },
+   "small_correction_mean_Nm": 0.084
+  },
+  "torque, no damping B=0": {
+   "from_296": {
+    "t5": 3.02,
+    "end": 4.1,
+    "overshoot": 11.0,
+    "crossings": 0,
+    "stop_and_go": 0,
+    "energy_J": 4.982
+   },
+   "from_90": {
+    "t5": 1.22,
+    "end": 5.1,
+    "overshoot": 8.5,
+    "crossings": 0,
+    "stop_and_go": 0,
+    "energy_J": 1.359
+   },
+   "from_30": {
+    "t5": 0.67,
+    "end": 1.8,
+    "overshoot": 1.8,
+    "crossings": 0,
+    "stop_and_go": 0,
+    "energy_J": 0.302
+   },
+   "small_correction_mean_Nm": 0.082
+  }
+ }
+}

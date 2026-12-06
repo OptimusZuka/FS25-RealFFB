@@ -290,6 +290,8 @@ namespace FS25RealFFB
             LogEffectStatus();
             ProbeCapabilities();
             SetupRaw();
+            // 0.19: segunda ligacao so de leitura com todos os eixos (pedais que nao encaixam nos tipos padrao)
+            allAxes.Open(di, g, hwnd, log);
             // 0.13: basta a constant force (sem efeitos de condicao usa-se o modo de binario calculado)
             return fx[SlotConst] != null;
         }
@@ -556,6 +558,7 @@ namespace FS25RealFFB
         private void ReleaseDevice()
         {
             ReleaseRaw();
+            allAxes.Release();
             try
             {
                 for (int i = 0; i < fx.Length; i++)
@@ -645,6 +648,23 @@ namespace FS25RealFFB
         private readonly int[] axes = new int[AxisCount];
         private readonly bool[] buttons = new bool[ButtonCount];
         public int[] Axes { get { return axes; } }
+
+        // 0.19: eixos extra (todos os que o Windows expoe), depois dos 8 padrao. Indices 0..7 = padrao,
+        // 8.. = lista completa. Os pedais gravados com um indice extra so funcionam se a lista abrir.
+        private readonly AllAxesReader allAxes = new AllAxesReader();
+        public int TotalAxes { get { return AxisCount + allAxes.Count; } }
+        public int AxisValue(int i)
+        {
+            if (i >= 0 && i < AxisCount) return axes[i];
+            int k = i - AxisCount;
+            return (k >= 0 && k < allAxes.Count) ? allAxes.Values[k] : 0;
+        }
+        public string AxisLabel(int i)
+        {
+            if (i >= 0 && i < AxisCount) return AxisNames[i];
+            int k = i - AxisCount;
+            return (k >= 0 && k < allAxes.Count) ? "#" + (k + 1) + " " + allAxes.Names[k] : "?";
+        }
         public bool[] Buttons { get { return buttons; } }
         // 0.17.2: D-pad em 4 direcoes (cima, direita, baixo, esquerda); diagonais acendem as duas
         public bool[] PovDirs { get { return povDirs; } }
@@ -676,6 +696,7 @@ namespace FS25RealFFB
             Marshal.WriteInt32(stateBuf, PovOffset, -1);   // sem D-pad: fica "centrado" (nao "cima")
             if (dev.GetDeviceState(StateSize, stateBuf) < 0) { dev.Acquire(); return false; }
             for (int i = 0; i < AxisCount; i++) axes[i] = Marshal.ReadInt32(stateBuf, i * 4);
+            allAxes.Read();
             for (int j = 0; j < ButtonCount; j++) buttons[j] = (Marshal.ReadByte(stateBuf, AxisCount * 4 + j) & 0x80) != 0;
             PovToDirs(povCount > 0 ? Marshal.ReadInt32(stateBuf, PovOffset) : -1, povDirs);
             return true;
@@ -718,6 +739,7 @@ namespace FS25RealFFB
         {
             EmergencyStop();
             ReleaseRaw();
+            allAxes.Release();
             try
             {
                 if (dev != null) dev.SendForceFeedbackCommand(DI.DISFFC_RESET);

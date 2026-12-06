@@ -14,6 +14,8 @@ namespace FS25RealFFB
         public string PreferredWheel = "";
         public string PreferredInstance = "";   // 0.13: GUID de instancia do volante escolhido (duas bases iguais)
         public double VendorFfPercent = 100;    // 0.13: "FF %" no software/menu do fabricante (calibracao)
+        public string TorqueAskedFor = "";      // 0.19: device (VVVV:PPPP) for which the "unknown torque" question was already shown
+        public bool FollowTakeOver = false;     // 0.19: turning the wheel firmly takes over from GPS/AI (advanced; off = the game keeps authority)
         public string TorqueSource = "";        // 0.13: de onde vem BaseNm: catalog | user | assumed
         // 0.17.1: resultado da medicao automatica do volante (WheelProbe), so vale para ProbeDevice
         public string ProbeDevice = "";
@@ -154,6 +156,8 @@ namespace FS25RealFFB
             sb.AppendLine("PreferredInstance=" + PreferredInstance);
             sb.AppendLine("VendorFfPercent=" + VendorFfPercent.ToString(c));
             sb.AppendLine("TorqueSource=" + TorqueSource);
+            sb.AppendLine("TorqueAskedFor=" + TorqueAskedFor);
+            sb.AppendLine("FollowTakeOver=" + (FollowTakeOver ? "1" : "0"));
             sb.AppendLine("EngineStart=" + EngineStart.ToString(c));
             sb.AppendLine("UserModel=" + UserModel);
             sb.AppendLine("UserModelDevice=" + UserModelDevice);
@@ -231,6 +235,8 @@ namespace FS25RealFFB
                         case "PreferredInstance": s.PreferredInstance = v; break;
                         case "VendorFfPercent": if (isNum) s.VendorFfPercent = Math.Max(10, Math.Min(100, d)); break;
                         case "TorqueSource": s.TorqueSource = v; break;
+                        case "TorqueAskedFor": s.TorqueAskedFor = v; break;
+                        case "FollowTakeOver": s.FollowTakeOver = v == "1"; break;
                         case "ProbeDevice": s.ProbeDevice = v; break;
                         case "ProbeConstSign": if (isNum) s.ProbeConstSign = d > 0 ? 1 : d < 0 ? -1 : 0; break;
                         case "ProbeFrictionNm": if (isNum) s.ProbeFrictionNm = d; break;

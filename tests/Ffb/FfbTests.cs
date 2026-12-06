@@ -57,6 +57,7 @@ namespace FS25RealFFB.Tests
             InputRouterTest();
             CenteringMonitorTest();
             CenteringModeTest();
+            GpsAuthorityTest();
             ContractConditionAdapter();
             ContractTorqueAdapter();
             TorqueModelLimits();
@@ -541,6 +542,27 @@ namespace FS25RealFFB.Tests
 
         // 0.18 candidate: native fixed-centre spring + small static-friction helper + native damper
         // (tools/sim/centering2.py; docs/CENTERING-0.18.md). Simulated only - NOT a hardware test.
+        // 0.19: a wheel that cannot keep up with the GPS (weak base, wrong peak) must NOT cancel the GPS
+        private static void GpsAuthorityTest()
+        {
+            Settings s = Dd(); s.FollowAuto = true;
+            TelemetryFrame f = Veh("T", "TRACTORSM", 3, 900, true);
+            f.SpeedKmh = 10; f.Vz = 2.8; f.Auto = 2; f.Steer = -0.4;        // GPS steering hard to one side
+            FfbEngine e = new FfbEngine(); e.WheelPos = 0;                  // the wheel stays at 0: it cannot follow
+            bool took = false, followed = false;
+            for (double t = 0; t < 5; t += 0.01) { e.Update(f, 10, true, 0.01, s); took |= e.TakeOver; followed |= e.Following; }
+            Ok("gps: a wheel that cannot follow never takes over by default (game keeps authority)", !took && followed);
+            s.FollowTakeOver = true;
+            FfbEngine e2 = new FfbEngine(); e2.WheelPos = 0; took = false;
+            for (double t = 0; t < 5; t += 0.01) { e2.Update(f, 10, true, 0.01, s); took |= e2.TakeOver; }
+            Ok("gps: with the advanced option, holding the wheel away from the target takes over", took);
+            Ok("gps: take-over by the wheel is off for a new install", !new Settings().FollowTakeOver);
+            s.FollowTakeOver = false; s.FollowAuto = false;
+            FfbEngine e3 = new FfbEngine(); e3.WheelPos = 0.3; ForceRequest r3 = null;
+            for (double t = 0; t < 1; t += 0.01) r3 = e3.Update(f, 10, true, 0.01, s);
+            Ok("gps: with 'follow' off the wheel is not driven and nothing takes over", !e3.Following && !e3.TakeOver && !r3.Follow);
+        }
+
         // 0.18.0: the 0.17.1 centering stays the default; the 0.18 centering is the beta option (Settings.NewCentering)
         private static void CenteringModeTest()
         {
@@ -808,7 +830,10 @@ namespace FS25RealFFB.Tests
                 Ok("moza: " + names[i] + " = " + nm[i] + " Nm (by device name)", e.Known && e.PeakNm == nm[i] && e.IdentifiedBy == "name" && e.CeilingNm == nm[i]);
             }
             Ok("moza: R21 marked as sustained rating", DeviceCatalog.Find(0x346E, 0x7FFF, "MOZA R21 Ultra Base").Sustained);
-            Ok("moza: R5 Pro (6 Nm, not in the catalog) is NOT taken for an R5", DeviceCatalog.Find(0x346E, 0x7FFE, "MOZA R5 Pro Base").CeilingNm == 0);
+            Ok("moza: R5 Pro by device name = 6 Nm, never taken for an R5", DeviceCatalog.Find(0x346E, 0x7FFE, "MOZA R5 Pro Base").CeilingNm == 6 && DeviceCatalog.Find(0x346E, 0x7FFE, "MOZA R5 Base").CeilingNm == 5.5);
+            CatalogEntry b696 = DeviceCatalog.Find(0x044F, 0xB696, "Thrustmaster Advance Racer");
+            Ok("thrustmaster: 044F:B696 (T248 / T128) is identified but gets NO torque (shared ID, not published)", b696.Known && b696.CeilingNm == 0 && !WheelCatalog.Find(0x044F, 0xB696).Known);
+            Ok("thrustmaster: T300 RS identified, no torque assumed", DeviceCatalog.Find(0x044F, 0xB66E).Known && DeviceCatalog.Find(0x044F, 0xB66E).CeilingNm == 0);
             Ok("moza: R12 is not matched by the R1x of another name", DeviceCatalog.Find(0x346E, 0x7FFD, "MOZA R12 Base").PeakNm == 12);
             Ok("moza: stalk is not a wheel base model", DeviceCatalog.Find(0x346E, 0x0024, "MOZA Multi-function Stalk").CeilingNm == 0);
             Ok("moza: a model token without the brand is not identified", DeviceCatalog.Find(0x1234, 0x5678, "R9 Base").CeilingNm == 0);
