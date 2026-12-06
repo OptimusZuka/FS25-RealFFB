@@ -1,5 +1,33 @@
 # Changelog
 
+## [0.19.0] - 2026-12-06 (beta)
+
+### Overview
+A reliability update built from your reports: pedals that the app could not see now work, wheels with unknown torque are no longer weak, the GPS keeps driving when you touch the wheel, and your pedals are released if the wheel stops answering. Force feedback itself is unchanged.
+
+### What's new
+- **Every pedal axis is read.** Some wheels report their pedals in a way the app did not read (Logitech MOMO Racing: Windows saw the pedals move, RealFFB did not). The app now also reads every axis Windows reports for the wheel, through a second read-only connection that never touches force feedback. Confirmed on a **Logitech MOMO Racing** by **Navigator64**. Existing setups keep their pedals: standard axes are always preferred.
+- **Invert per pedal** and **brake response** (Sensitive / Linear / Progressive / Very progressive) on the Steering & pedals page. Linear is the default and behaves exactly as before.
+- **Unknown wheel torque:** if your wheel's peak torque is not known, the app now asks once and offers to calibrate, instead of silently assuming 20 Nm (which made forces several times too weak on 2-6 Nm wheels). New catalog entries: Moza R5 Pro (6 Nm), Thrustmaster T248/T128 and T300 RS (recognised; calibrate for torque).
+- **GPS and AI workers keep the steering.** Moving the wheel no longer switches the game's GPS off. Taking over by turning the wheel is now an advanced option, off by default.
+- **Changing wheel button bindings is easier to find.** On the Buttons page, *Set up the wheel buttons in FS25* is now at the top with a short explanation: while RealFFB runs, FS25 cannot see the wheel, so changes made directly in FS25's Controls menu do not stick.
+
+### Safety
+- **Pedals are released if the wheel stops answering** (unplugged, powered off, read error): throttle, brake and clutch go to 0 at once, instead of the last value being repeated to the game. If the app itself stops updating, the bridge to the game releases the pedals on its own after 0.3 s.
+- **No phantom pedal values.** A pedal whose axis does not exist or cannot be read gives 0%, never "half pressed".
+- **Detect** never assigns the steering axis or an axis already used by another pedal, and is cancelled if the wheel changes during detection. The pedal being detected is not sent to the game.
+- Force-mode safety: the computed-torque mode is only used once the force direction has been measured on your wheel.
+
+### Diagnostics
+- The log lists every axis Windows reports for your wheel, and which standard axes exist.
+- A force-chain summary every 30 s (peak torque and where it came from, limits, centering force).
+- **Vehicle switching (Tab) diagnostics** in the game log, read-only. It found the cause of a case where Tab only worked once: see Known issues.
+
+### Notes
+- If you used a 0.19 test build and a pedal shows **"axis not found: click Detect"**, click Detect for that pedal once.
+- Combined pedals (throttle and brake on one axis) are not supported.
+- The installer is still **not digitally signed**: see below.
+
 ## [0.18.0] - 2026-12-01 (beta)
 
 ### Overview

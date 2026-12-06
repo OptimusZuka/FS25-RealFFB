@@ -1,6 +1,8 @@
-# Known issues (v0.18.0)
+# Known issues (v0.19.0)
 
 ## Vehicle switching (TAB)
+**Tab works once on foot, then never inside a vehicle?** Check your bindings. If one wheel button is bound both to *Switch vehicle* and to another action that exists inside vehicles (for example *Look left/right* on the D-pad), FS25 drops *Switch vehicle* inside vehicles entirely, so even the Tab key does nothing there. On foot there is no conflict, which is why the first Tab works. Fix: remove that button from one of the two actions. Found with the 0.19 Tab diagnostics on a Fanatec CSL DD (D-pad button 20 bound to both).
+
 A fix has been implemented for an issue where switching vehicles using the TAB key could stop working. Although the fix has been confirmed in testing, we are continuing to investigate and monitor potential occurrences across different setups.
 
 *Background:* when a button switched vehicle, the rest of that frame's input was still processed for the old vehicle. The input router now stops the frame as soon as the controlled vehicle changes, or when the game asks to stop (`needUpdateAbort`). Confirmed on a Logitech G920 by ByFe. If TAB still fails for you, please send `RealFFB_log.txt` (see [REPORTING-BUGS.md](REPORTING-BUGS.md)).

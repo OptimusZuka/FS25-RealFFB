@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <a href="../../releases/tag/v0.18.0"><b>⬇ Download v0.18.0 (beta)</b></a> ·
+  <a href="../../releases/tag/v0.19.0"><b>⬇ Download v0.19.0 (beta)</b></a> ·
   <a href="https://optimuszuka.itch.io/fs25-realffb">🎮 Also on itch.io</a> ·
   <a href="docs/INSTALL.md">Installation guide</a> ·
   <a href="docs/COMPATIBILITY.md">Supported wheels</a> ·
@@ -49,6 +49,16 @@ Farming Simulator 25 supports steering wheels, but its force feedback is almost 
   <img src="docs/screenshot-app.png" alt="FS25 RealFFB: settings, live commands and forces" width="900">
   <br><sub>Real screenshot of the v0.15.1 interface: settings on the left, live commands and forces on the right. Captured automatically on GitHub's build server, with no wheel and no game, which is why it shows "HidHide is not installed" and "NOT OPEN".</sub>
 </p>
+
+## New in 0.19
+
+- **Every pedal axis is read:** pedals the app could not see now work (confirmed on a Logitech MOMO Racing). New per-pedal **Invert** and **Brake response**.
+- **Unknown wheel torque:** the app asks once and offers to calibrate, instead of assuming 20 Nm.
+- **The GPS keeps driving** when you touch the wheel; taking over with the wheel is an advanced option.
+- **Safety:** pedals are released at once if the wheel stops answering.
+- **Changing button bindings** is now at the top of the Buttons page, with an explanation.
+
+Full notes: [CHANGELOG](CHANGELOG.md) · Known issues: [KNOWN-ISSUES.md](docs/KNOWN-ISSUES.md)
 
 ## New in 0.18
 
@@ -123,7 +133,7 @@ Own a wheel that is not confirmed yet? Open the app → **Hardware** → **Measu
 
 ## Install
 
-1. Open the **[latest release (v0.18.0)](../../releases/tag/v0.18.0)** and download `FS25_RealFFB_Setup_0.18.0.exe`.
+1. Open the **[latest release (v0.19.0)](../../releases/tag/v0.19.0)** and download `FS25_RealFFB_Setup_0.19.0.exe`.
    You can also download the same installer from [itch.io](https://optimuszuka.itch.io/fs25-realffb).
 2. Run it and follow the steps. The installer finds the game, installs HidHide and sets up your wheel by itself. Then unplug and replug the wheel's USB cable once.
 3. Open the **FS25 RealFFB** shortcut. It starts the app and the game.
