@@ -271,6 +271,36 @@ def chart_torque_vs_conditions():
     s.save("torque-vs-conditions.svg")
 
 
+def diag_pedals():
+    W, H = 900, 470; s = Svg(W, H, "How FS25 RealFFB 0.19 reads your pedals",
+        "The wheel's standard axes are read exactly as in 0.18. New in 0.19: a second, read-only connection reads every axis Windows reports, for wheels whose pedals were invisible before (Logitech MOMO Racing). Detect prefers the standard axes and never picks the steering axis or an axis another pedal uses. A missing or unreadable axis gives 0 percent. If the wheel stops answering, the pedals sent to the game drop to 0 at once.")
+    s.arrowdefs([MUTED, YEL, GREEN])
+    s.text(40, 40, "How 0.19 reads your pedals", 19, TEXT, weight="600")
+    s.text(40, 62, "Same pedals as 0.18 when they already worked; pedals that were invisible now appear. Force feedback is not touched.", 12, MUTED)
+    s.box(40, 110, 170, 70, "Wheel", "pedals, steering", MUTED)
+    s.box(270, 88, 270, 54, "Standard axes (as in 0.18)", "X Y Z Rx Ry Rz, 2 sliders", MUTED)
+    s.box(270, 152, 270, 54, "Every axis Windows reports", "NEW: read-only, no effects", YEL)
+    s.line(210, 135, 264, 115, MUTED, 2, arrow=True)
+    s.line(210, 155, 264, 179, YEL, 2, arrow=True)
+    s.box(600, 110, 260, 70, "Detect", "standard axes first", GREEN)
+    s.line(540, 115, 594, 135, MUTED, 2, arrow=True)
+    s.line(540, 179, 594, 157, YEL, 2, arrow=True)
+    s.text(600, 200, "✓ never the steering axis", 12, SOFT)
+    s.text(600, 218, "✓ never an axis another pedal uses", 12, SOFT)
+    s.text(600, 236, "✓ cancelled if the wheel changes", 12, SOFT)
+    s.text(40, 280, "EACH PEDAL", 13, YEL, weight="600")
+    s.box(40, 296, 250, 62, "Calibration", "released / fully pressed", MUTED)
+    s.box(325, 296, 250, 62, "Invert · Brake response", "NEW options, Linear = as before", YEL)
+    s.box(610, 296, 250, 62, "Value sent to FS25", "0 … 100 %", GREEN)
+    s.line(290, 327, 319, 327, MUTED, 2, arrow=True)
+    s.line(575, 327, 604, 327, YEL, 2, arrow=True)
+    s.text(40, 392, "SAFETY", 13, GREEN, weight="600")
+    s.text(40, 414, "✓ An axis that does not exist or cannot be read gives 0 %, never \"half pressed\" (the MOMO showed a phantom 48 % before).", 12, SOFT)
+    s.text(40, 434, "✓ Wheel unplugged, switched off or not answering: throttle, brake and clutch drop to 0 at once.", 12, SOFT)
+    s.text(40, 454, "✓ If the app itself stops updating, the bridge to the game releases the pedals on its own after 0.3 s.", 12, SOFT)
+    s.save("pedals-0.19.svg")
+
+
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
-    chart_centering(); chart_probe(); chart_bumps(); diag_input(); diag_contexts(); diag_learn(); diag_ffb(); chart_torque_vs_conditions()
+    chart_centering(); chart_probe(); chart_bumps(); diag_input(); diag_contexts(); diag_learn(); diag_ffb(); chart_torque_vs_conditions(); diag_pedals()

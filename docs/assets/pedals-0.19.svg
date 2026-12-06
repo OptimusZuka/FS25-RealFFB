@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 470" width="900" height="470" role="img" aria-labelledby="t d">
+<title id="t">How FS25 RealFFB 0.19 reads your pedals</title><desc id="d">The wheel's standard axes are read exactly as in 0.18. New in 0.19: a second, read-only connection reads every axis Windows reports, for wheels whose pedals were invisible before (Logitech MOMO Racing). Detect prefers the standard axes and never picks the steering axis or an axis another pedal uses. A missing or unreadable axis gives 0 percent. If the wheel stops answering, the pedals sent to the game drop to 0 at once.</desc>
+<rect width="900" height="470" rx="14" fill="#111214"/>
+<defs><marker id="a8b9097" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8b9097"/></marker><marker id="affcc00" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ffcc00"/></marker><marker id="a4ade80" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4ade80"/></marker></defs>
+<text x="40.0" y="40.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="19" fill="#e8e9eb" text-anchor="start" font-weight="600">How 0.19 reads your pedals</text>
+<text x="40.0" y="62.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="12" fill="#8b9097" text-anchor="start" font-weight="400">Same pedals as 0.18 when they already worked; pedals that were invisible now appear. Force feedback is not touched.</text>
+<rect x="40.0" y="110.0" width="170.0" height="70.0" rx="10" fill="#1c1f23" stroke="#8b9097" stroke-width="1.5"/>
+<text x="125.0" y="141.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="14" fill="#e8e9eb" text-anchor="middle" font-weight="600">Wheel</text>
+<text x="125.0" y="160.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="11.5" fill="#b7bbc1" text-anchor="middle" font-weight="400">pedals, steering</text>
+<rect x="270.0" y="88.0" width="270.0" height="54.0" rx="10" fill="#1c1f23" stroke="#8b9097" stroke-width="1.5"/>
+<text x="405.0" y="111.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="14" fill="#e8e9eb" text-anchor="middle" font-weight="600">Standard axes (as in 0.18)</text>
+<text x="405.0" y="130.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="11.5" fill="#b7bbc1" text-anchor="middle" font-weight="400">X Y Z Rx Ry Rz, 2 sliders</text>
+<rect x="270.0" y="152.0" width="270.0" height="54.0" rx="10" fill="#1c1f23" stroke="#ffcc00" stroke-width="1.5"/>
+<text x="405.0" y="175.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="14" fill="#e8e9eb" text-anchor="middle" font-weight="600">Every axis Windows reports</text>
+<text x="405.0" y="194.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="11.5" fill="#b7bbc1" text-anchor="middle" font-weight="400">NEW: read-only, no effects</text>
+<line x1="210.0" y1="135.0" x2="264.0" y2="115.0" stroke="#8b9097" stroke-width="2" marker-end="url(#a8b9097)"/>
+<line x1="210.0" y1="155.0" x2="264.0" y2="179.0" stroke="#ffcc00" stroke-width="2" marker-end="url(#affcc00)"/>
+<rect x="600.0" y="110.0" width="260.0" height="70.0" rx="10" fill="#1c1f23" stroke="#4ade80" stroke-width="1.5"/>
+<text x="730.0" y="141.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="14" fill="#e8e9eb" text-anchor="middle" font-weight="600">Detect</text>
+<text x="730.0" y="160.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="11.5" fill="#b7bbc1" text-anchor="middle" font-weight="400">standard axes first</text>
+<line x1="540.0" y1="115.0" x2="594.0" y2="135.0" stroke="#8b9097" stroke-width="2" marker-end="url(#a8b9097)"/>
+<line x1="540.0" y1="179.0" x2="594.0" y2="157.0" stroke="#ffcc00" stroke-width="2" marker-end="url(#affcc00)"/>
+<text x="600.0" y="200.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="12" fill="#b7bbc1" text-anchor="start" font-weight="400">✓ never the steering axis</text>
+<text x="600.0" y="218.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="12" fill="#b7bbc1" text-anchor="start" font-weight="400">✓ never an axis another pedal uses</text>
+<text x="600.0" y="236.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="12" fill="#b7bbc1" text-anchor="start" font-weight="400">✓ cancelled if the wheel changes</text>
+<text x="40.0" y="280.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="13" fill="#ffcc00" text-anchor="start" font-weight="600">EACH PEDAL</text>
+<rect x="40.0" y="296.0" width="250.0" height="62.0" rx="10" fill="#1c1f23" stroke="#8b9097" stroke-width="1.5"/>
+<text x="165.0" y="323.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="14" fill="#e8e9eb" text-anchor="middle" font-weight="600">Calibration</text>
+<text x="165.0" y="342.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="11.5" fill="#b7bbc1" text-anchor="middle" font-weight="400">released / fully pressed</text>
+<rect x="325.0" y="296.0" width="250.0" height="62.0" rx="10" fill="#1c1f23" stroke="#ffcc00" stroke-width="1.5"/>
+<text x="450.0" y="323.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="14" fill="#e8e9eb" text-anchor="middle" font-weight="600">Invert · Brake response</text>
+<text x="450.0" y="342.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="11.5" fill="#b7bbc1" text-anchor="middle" font-weight="400">NEW options, Linear = as before</text>
+<rect x="610.0" y="296.0" width="250.0" height="62.0" rx="10" fill="#1c1f23" stroke="#4ade80" stroke-width="1.5"/>
+<text x="735.0" y="323.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="14" fill="#e8e9eb" text-anchor="middle" font-weight="600">Value sent to FS25</text>
+<text x="735.0" y="342.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="11.5" fill="#b7bbc1" text-anchor="middle" font-weight="400">0 … 100 %</text>
+<line x1="290.0" y1="327.0" x2="319.0" y2="327.0" stroke="#8b9097" stroke-width="2" marker-end="url(#a8b9097)"/>
+<line x1="575.0" y1="327.0" x2="604.0" y2="327.0" stroke="#ffcc00" stroke-width="2" marker-end="url(#affcc00)"/>
+<text x="40.0" y="392.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="13" fill="#4ade80" text-anchor="start" font-weight="600">SAFETY</text>
+<text x="40.0" y="414.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="12" fill="#b7bbc1" text-anchor="start" font-weight="400">✓ An axis that does not exist or cannot be read gives 0 %, never "half pressed" (the MOMO showed a phantom 48 % before).</text>
+<text x="40.0" y="434.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="12" fill="#b7bbc1" text-anchor="start" font-weight="400">✓ Wheel unplugged, switched off or not answering: throttle, brake and clutch drop to 0 at once.</text>
+<text x="40.0" y="454.0" font-family="Segoe UI, Inter, -apple-system, Helvetica, Arial, sans-serif" font-size="12" fill="#b7bbc1" text-anchor="start" font-weight="400">✓ If the app itself stops updating, the bridge to the game releases the pedals on its own after 0.3 s.</text>
+</svg>

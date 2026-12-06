@@ -324,6 +324,16 @@ namespace FS25RealFFB
                 Theme.NavActive(nb, i == 0);
                 nav.Controls.Add(nb);
             }
+            // README screenshots (CI only): "--page N" opens the app on page N (0 = Force feedback)
+            {
+                string[] cmdArgs = Environment.GetCommandLineArgs();
+                for (int ai = 0; ai + 1 < cmdArgs.Length; ai++)
+                {
+                    int startPage;
+                    if (cmdArgs[ai] != "--page" || !int.TryParse(cmdArgs[ai + 1], out startPage) || startPage <= 0 || startPage >= pages.Length) continue;
+                    for (int pk = 0; pk < pages.Length; pk++) { pages[pk].Visible = pk == startPage; Theme.NavActive(navBtns[pk], pk == startPage); }
+                }
+            }
 
             updateBtn = Theme.Btn("", W, 36, true);
             updateBtn.Visible = false;

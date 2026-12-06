@@ -56,29 +56,26 @@ jobs:
           [W]::MoveWindow($h, 0, 0, 1280, 820, $true) | Out-Null
           Start-Sleep -Seconds 3
           Shot $h "ui-screenshot.png"
-          # 0.19: one capture per page (left menu buttons, found by name)
-          function Page($name, $file) {
-            try {
-              $root = [System.Windows.Automation.AutomationElement]::FromHandle($h)
-              $c1 = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty, $name)
-              $c2 = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ControlTypeProperty, [System.Windows.Automation.ControlType]::Button)
-              $btn = $root.FindFirst([System.Windows.Automation.TreeScope]::Descendants, (New-Object System.Windows.Automation.AndCondition($c1, $c2)))
-              if ($btn -eq $null) { Write-Host "Page button not found: $name"; return }
-              $ip = $null
-              if ($btn.TryGetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern, [ref]$ip)) { $ip.Invoke() }
-              else {
-                Add-Type -AssemblyName System.Windows.Forms
-                $btn.SetFocus(); Start-Sleep -Milliseconds 300
-                [System.Windows.Forms.SendKeys]::SendWait(" ")
-              }
-              Start-Sleep -Seconds 3
-              Shot $h $file
-            } catch { Write-Host "Capture of $name failed: $_" }
-          }
-          Page "Steering and pedals" "ui-pedals.png"
-          Page "Buttons" "ui-buttons.png"
-          Page "Hardware" "ui-hardware.png"
           Stop-Process -Id $p.Id -Force
+          Start-Sleep -Seconds 2
+          # 0.19: one capture per page, the app opened with "--page N"
+          function Page($n, $file) {
+            try {
+              $q = Start-Process -FilePath dist\app\RealFFB.exe -ArgumentList '--page', "$n" -PassThru
+              Start-Sleep -Seconds 10
+              $q.Refresh()
+              $hh = $q.MainWindowHandle
+              [W]::MoveWindow($hh, 0, 0, 1280, 820, $true) | Out-Null
+              Start-Sleep -Seconds 3
+              Shot $hh $file
+              Stop-Process -Id $q.Id -Force
+              Start-Sleep -Seconds 2
+            } catch { Write-Host "Capture of page $n failed: $_" }
+          }
+          Page 1 "ui-pedals.png"
+          Page 3 "ui-buttons.png"
+          Page 5 "ui-hardware.png"
+
       - name: Commit the screenshot to the 'screenshot' branch
         shell: pwsh
         run: |
