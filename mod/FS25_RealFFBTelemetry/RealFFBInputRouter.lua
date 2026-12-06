@@ -605,8 +605,72 @@ local function readFile(path)
     return f
 end
 
+-- ------------------------------------------------------------------ 0.19: Tab watch (diagnostics, read-only)
+-- Report: Tab (keyboard) or the wheel switches vehicle once, then a second press does nothing. On every keyboard
+-- Tab press (first TABWATCH_MAX per session) this writes, before and 0.6 s after, what the game has for
+-- SWITCH_VEHICLE: the controlled vehicle, the context, every binding's state, every event's flags and the router's
+-- copies. Nothing is changed. Always on (cheap: one key check per frame).
+R.TABWATCH_MAX = 8
+local TW = { was = false, n = 0, pending = nil }
+
+local function findAction(ib, name)
+    for _, a in pairs(ib.actions or {}) do if type(a) == "table" and a.name == name then return a end end
+    return nil
+end
+
+local function tabSnapshot(ib)
+    local parts = {}
+    local v = R.currentVehicle()
+    parts[#parts + 1] = "vehicle=" .. tostring(v ~= nil and (v.configFileName or v.id or "?") or "on-foot")
+    parts[#parts + 1] = "ctx=" .. tostring(ib.currentContextName)
+    local a = findAction(ib, "SWITCH_VEHICLE")
+    if a == nil then parts[#parts + 1] = "SWITCH_VEHICLE=missing"; return table.concat(parts, " | ") end
+    for i, b in pairs(a.bindings or {}) do
+        if type(b) == "table" then
+            parts[#parts + 1] = string.format("bind%s[%s %s] pressed=%s down=%s wasUp=%s active=%s ft=%s ctxDown=%s",
+                tostring(i), tostring(b.deviceId), table.concat(b.axisNames or {}, "+"), tostring(b.isPressed), tostring(b.isDownFlank or b.isDown),
+                tostring(b.wasUp), tostring(b.isActive), tostring(b.hasFrameTriggered), tostring(b.recievedDownFlankInCurrentContext))
+        end
+    end
+    local list = type(ib.actionEvents) == "table" and ib.actionEvents[a] or nil
+    if type(list) ~= "table" then parts[#parts + 1] = "events=none"
+    else
+        for i, e in ipairs(list) do
+            if type(e) == "table" then
+                parts[#parts + 1] = string.format("event%d active=%s down=%s up=%s always=%s ft=%s", i, tostring(e.isActive),
+                    tostring(e.triggerDown), tostring(e.triggerUp), tostring(e.triggerAlways), tostring(e.hasFrameTriggered))
+            end
+        end
+    end
+    for _, vb in ipairs(S.vbs or {}) do
+        if vb.actionName == "SWITCH_VEHICLE" or vb.actionName == "SWITCH_VEHICLE_BACK" then
+            parts[#parts + 1] = string.format("router %s %s held=%s captured=%s", tostring(vb.actionName), table.concat(vb.names, "+"), tostring(vb.held), tostring(vb.captured))
+        end
+    end
+    parts[#parts + 1] = "router-aborts=" .. tostring(S.aborted)
+    return table.concat(parts, " | ")
+end
+
+function R.tabWatch(nowMs)
+    local ib = g_inputBinding
+    if type(ib) ~= "table" or Input == nil or type(Input.isKeyPressed) ~= "function" or Input.KEY_tab == nil then return end
+    local down = Input.isKeyPressed(Input.KEY_tab) == true
+    if TW.pending ~= nil and nowMs >= TW.pending.at then
+        local v = R.currentVehicle()
+        print(string.format("[RealFFB] tabwatch #%d after: switched=%s | %s", TW.pending.n, tostring(v ~= TW.pending.veh), tabSnapshot(ib)))
+        TW.pending = nil
+    end
+    if down and not TW.was and TW.n < R.TABWATCH_MAX then
+        TW.n = TW.n + 1
+        print(string.format("[RealFFB] tabwatch #%d before: %s", TW.n, tabSnapshot(ib)))
+        TW.pending = { at = nowMs + 600, veh = R.currentVehicle(), n = TW.n }
+    end
+    TW.was = down
+end
+
 -- called by RealFFBTelemetry:update every frame (never on a dedicated server)
 function R.update(nowMs, path)
+    pcall(R.tabWatch, nowMs)
     local f = readFile(path)
     if f ~= nil then R.ingest(f, nowMs) end
     local ib = g_inputBinding
