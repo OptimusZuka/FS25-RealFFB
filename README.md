@@ -47,7 +47,7 @@ Farming Simulator 25 supports steering wheels, but its force feedback is almost 
 
 <p align="center">
   <img src="docs/screenshot-app.png" alt="FS25 RealFFB: settings, live commands and forces" width="900">
-  <br><sub>Real screenshot of the v0.15.1 interface: settings on the left, live commands and forces on the right. Captured automatically on GitHub's build server, with no wheel and no game, which is why it shows "HidHide is not installed" and "NOT OPEN".</sub>
+  <br><sub>Real screenshot of the v0.19 interface: settings on the left, live commands and forces on the right. Captured automatically on GitHub's build server, with no wheel and no game, which is why it shows "NOT OPEN" and 0 Nm.</sub>
 </p>
 
 ## New in 0.19
@@ -58,7 +58,18 @@ Farming Simulator 25 supports steering wheels, but its force feedback is almost 
 - **Safety:** pedals are released at once if the wheel stops answering.
 - **Changing button bindings** is now at the top of the Buttons page, with an explanation.
 
-Full notes: [CHANGELOG](CHANGELOG.md) · Known issues: [KNOWN-ISSUES.md](docs/KNOWN-ISSUES.md)
+<p align="center">
+  <img src="docs/assets/pedals-0.19.svg" alt="How 0.19 reads your pedals: standard axes as before, plus every axis Windows reports; Detect prefers the standard axes; a missing axis gives 0 percent; pedals drop to 0 if the wheel stops answering" width="900">
+</p>
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/images/screenshot-pedals.png" alt="Steering and pedals page: Detect, Invert per pedal and Brake response"><br><sub><b>Steering and pedals:</b> Detect each pedal, Invert, Brake response.</sub></td>
+    <td width="50%"><img src="docs/images/screenshot-buttons.png" alt="Buttons page: how to change a binding, and Set up the wheel buttons in FS25 at the top"><br><sub><b>Buttons:</b> changing a binding is now the first thing on the page.</sub></td>
+  </tr>
+</table>
+
+Full notes: [CHANGELOG](CHANGELOG.md) · Known issues: [KNOWN-ISSUES.md](docs/KNOWN-ISSUES.md) · Wheels tested: [COMPATIBILITY.md](docs/COMPATIBILITY.md)
 
 ## New in 0.18
 
@@ -119,10 +130,10 @@ FS25 RealFFB talks to the wheel through standard **DirectInput** force feedback,
 
 | Status | Wheels |
 |---|---|
-| ✅ **Confirmed working** | Fanatec **CSL DD 8 Nm** · Logitech **G920** (incl. native button input) |
-| 🟡 **Partially tested** (force feedback confirmed) | Logitech **G29** · Logitech **G27** · MOZA **R5** (button reports open) |
-| 🟠 **Known issues** (reports open) | Thrustmaster **T248**, **T300 RS GT** (buttons) · CAMMUS **C5** (no force feedback yet) |
-| 📄 **Profile only, not tested yet** | Fanatec GT DD Pro, Podium, ClubSport, CSL Elite · Logitech G923, G PRO, G25 · Thrustmaster T150 to T818 · MOZA R3, R9 to R21 · Simucube 2 · Simagic · Asetek, VRS |
+| ✅ **Confirmed working** | Fanatec **CSL DD 8 Nm** · Logitech **G920** (incl. native button input) · Logitech **G29** · Logitech **MOMO Racing** (0.19) · MOZA **R5 Pro** |
+| 🟡 **Partially tested** (force feedback confirmed) | Logitech **G27** |
+| 🟠 **Known issues** (reports open) | MOZA **R5** (rim arrows) · MOZA **R12** (no details yet) · Thrustmaster **T128**, **T248**, **T300 RS GT** · CAMMUS **C5** (no force feedback yet) |
+| 📄 **Profile only, not tested yet** | Fanatec GT DD Pro, Podium, ClubSport, CSL Elite · Logitech G923, G PRO, G25, Driving Force GT · Thrustmaster T150 to T818 · MOZA R3, R9, R16, R21 · Simucube 2 · Simagic · Asetek, VRS |
 | ❌ **Not supported** | Logitech TRUEFORCE (proprietary SDK; normal force feedback still works) |
 
 Per wheel and per feature (force feedback, pedals, clutch, buttons, D-pad, native input), with testers: **[Compatibility](docs/COMPATIBILITY.md)**.
