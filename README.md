@@ -46,8 +46,8 @@ Farming Simulator 25 supports steering wheels, but its force feedback is almost 
 **FS25 RealFFB** creates the force feedback outside the game. A small mod reads what your vehicle is doing every frame, and a Windows app turns that into real forces at your wheel, the way racing sims and truck simulators do it.
 
 <p align="center">
-  <img src="docs/screenshot-app.png" alt="FS25 RealFFB: settings, live commands and forces" width="900">
-  <br><sub>Real screenshot of the v0.19 interface: settings on the left, live commands and forces on the right. Captured automatically on GitHub's build server, with no wheel and no game, which is why it shows "NOT OPEN" and 0 Nm.</sub>
+  <img src="docs/images/screenshot-main-0.19.png" alt="FS25 RealFFB 0.19: settings, live commands and forces" width="900">
+  <br><sub>Real screenshot of the v0.19 interface: settings on the left, live commands and forces on the right. Captured automatically on GitHub's build server, with no wheel and no game, which is why it shows "HidHide is not installed", "NOT OPEN" and 0 Nm.</sub>
 </p>
 
 ## New in 0.19
