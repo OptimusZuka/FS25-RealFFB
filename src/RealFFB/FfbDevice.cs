@@ -559,6 +559,7 @@ namespace FS25RealFFB
         {
             ReleaseRaw();
             allAxes.Release();
+            mainReadOk = false;
             try
             {
                 for (int i = 0; i < fx.Length; i++)
@@ -649,21 +650,34 @@ namespace FS25RealFFB
         private readonly bool[] buttons = new bool[ButtonCount];
         public int[] Axes { get { return axes; } }
 
-        // 0.19: eixos extra (todos os que o Windows expoe), depois dos 8 padrao. Indices 0..7 = padrao,
-        // 8.. = lista completa. Os pedais gravados com um indice extra so funcionam se a lista abrir.
+        // 0.19: eixos extra (todos os eixos absolutos que o Windows expoe), depois dos 8 padrao.
+        // Indices 0..7 = padrao (formato da 0.18, sem mudancas); 8.. = lista completa (AllAxesReader).
         private readonly AllAxesReader allAxes = new AllAxesReader();
+        private volatile bool mainReadOk;
         public int TotalAxes { get { return AxisCount + allAxes.Count; } }
-        public int AxisValue(int i)
+        public AllAxesReader.Info Extra { get { return allAxes.Axes; } }
+
+        // Valor de um eixo e se a leitura e valida (falha de leitura, dados velhos ou eixo inexistente = false).
+        public bool TryAxis(int i, out int value)
         {
-            if (i >= 0 && i < AxisCount) return axes[i];
-            int k = i - AxisCount;
-            return (k >= 0 && k < allAxes.Count) ? allAxes.Values[k] : 0;
+            value = 0;
+            if (i >= 0 && i < AxisCount) { if (!mainReadOk) return false; value = axes[i]; return true; }
+            return allAxes.TryGet(i - AxisCount, out value);
         }
+
         public string AxisLabel(int i)
         {
             if (i >= 0 && i < AxisCount) return AxisNames[i];
+            AllAxesReader.Info inf = allAxes.Axes;
             int k = i - AxisCount;
-            return (k >= 0 && k < allAxes.Count) ? "#" + (k + 1) + " " + allAxes.Names[k] : "?";
+            return (k >= 0 && k < inf.Count) ? "#" + (k + 1) + " " + inf.Names[k] : "#" + (k + 1) + " ?";
+        }
+
+        public string ExtraKey(int i)
+        {
+            AllAxesReader.Info inf = allAxes.Axes;
+            int k = i - AxisCount;
+            return (k >= 0 && k < inf.Count) ? inf.Keys[k] : "";
         }
         public bool[] Buttons { get { return buttons; } }
         // 0.17.2: D-pad em 4 direcoes (cima, direita, baixo, esquerda); diagonais acendem as duas
@@ -691,10 +705,11 @@ namespace FS25RealFFB
 
         private bool ReadStateCore()
         {
-            if (dev == null) return false;
+            if (dev == null) { mainReadOk = false; return false; }
             dev.Poll();
             Marshal.WriteInt32(stateBuf, PovOffset, -1);   // sem D-pad: fica "centrado" (nao "cima")
-            if (dev.GetDeviceState(StateSize, stateBuf) < 0) { dev.Acquire(); return false; }
+            if (dev.GetDeviceState(StateSize, stateBuf) < 0) { mainReadOk = false; dev.Acquire(); allAxes.Read(); return false; }
+            mainReadOk = true;
             for (int i = 0; i < AxisCount; i++) axes[i] = Marshal.ReadInt32(stateBuf, i * 4);
             allAxes.Read();
             for (int j = 0; j < ButtonCount; j++) buttons[j] = (Marshal.ReadByte(stateBuf, AxisCount * 4 + j) & 0x80) != 0;
@@ -740,6 +755,7 @@ namespace FS25RealFFB
             EmergencyStop();
             ReleaseRaw();
             allAxes.Release();
+            mainReadOk = false;
             try
             {
                 if (dev != null) dev.SendForceFeedbackCommand(DI.DISFFC_RESET);

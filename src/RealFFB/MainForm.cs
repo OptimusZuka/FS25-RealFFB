@@ -82,6 +82,7 @@ namespace FS25RealFFB
         private double detectStartMs;
         private int[] detectBase, detectPeakVal, detectPeakDelta;
         private readonly Label[] pedalLabels = new Label[3];
+        private readonly CheckBox[] pedalInvBoxes = new CheckBox[3];
         private static readonly string[] PedalNames = { "Throttle", "Brake", "Clutch" };
         private long bridgeServedLast;
         private double bridgeRate;
@@ -495,10 +496,37 @@ namespace FS25RealFFB
                 det.Click += delegate { StartDetect(idx); };
                 Label lab = new Label(); lab.AutoSize = true; lab.Padding = new Padding(8, 10, 0, 0); lab.ForeColor = Theme.Muted;
                 pedalLabels[i] = lab;
-                row.Controls.Add(det); row.Controls.Add(lab);
+                // 0.19: inverter o pedal sem voltar a detetar (pedido na issue #14)
+                CheckBox inv = new CheckBox(); inv.Text = L.T("Invert"); inv.AutoSize = true; inv.ForeColor = Theme.Soft;
+                inv.Margin = new Padding(8, 8, 0, 0); inv.Checked = settings.PedalInvert[i];
+                inv.CheckedChanged += delegate { settings.PedalInvert[idx] = inv.Checked; try { settings.Save(); } catch { } };
+                pedalInvBoxes[i] = inv;
+                tips.SetToolTip(inv, L.T("Use it if this pedal reads full when released. Detect normally does this by itself."));
+                row.Controls.Add(det); row.Controls.Add(inv); row.Controls.Add(lab);
                 flow.Controls.Add(row);
             }
             UpdatePedalLabels();
+            // 0.19: resposta do travao (pedido na issue #13)
+            {
+                FlowLayoutPanel row = new FlowLayoutPanel();
+                row.FlowDirection = FlowDirection.LeftToRight; row.Width = W; row.Height = 38; row.WrapContents = false;
+                row.Margin = new Padding(0);
+                Label bl = new Label(); bl.Text = L.T("Brake response"); bl.AutoSize = true; bl.Padding = new Padding(0, 9, 8, 0); bl.ForeColor = Theme.Soft;
+                ComboBox bc = new ComboBox(); bc.DropDownStyle = ComboBoxStyle.DropDownList; bc.Width = 230;
+                bc.BackColor = Theme.Card; bc.ForeColor = Theme.Text; bc.FlatStyle = FlatStyle.Flat;
+                bc.Items.Add(L.T("Sensitive")); bc.Items.Add(L.T("Linear (default)")); bc.Items.Add(L.T("Progressive")); bc.Items.Add(L.T("Very progressive"));
+                bc.SelectedIndex = PedalMath.CurveIndex(settings.BrakeCurve);
+                bc.SelectedIndexChanged += delegate
+                {
+                    int ix = bc.SelectedIndex;
+                    if (ix < 0 || ix >= PedalMath.BrakeCurves.Length) return;
+                    settings.BrakeCurve = PedalMath.BrakeCurves[ix];
+                    try { settings.Save(); } catch { }
+                };
+                tips.SetToolTip(bc, L.T("Progressive: the first part of the pedal brakes gently, for fine control. Sensitive: the brake bites early."));
+                row.Controls.Add(bl); row.Controls.Add(bc);
+                flow.Controls.Add(row);
+            }
 
             flow = pages[3];
             // 0.18: wheel buttons go through FS25's own controls (Input Router). Nothing to set up; the assistant is
@@ -508,7 +536,16 @@ namespace FS25RealFFB
             rhint.Text = L.T("Your wheel's buttons, D-pad and extra pedals use the bindings you already have in FS25. Nothing to set up. If one of them does not work, use the assistant below.");
             rhint.Width = W; rhint.Height = 58; rhint.ForeColor = Theme.Muted;
             flow.Controls.Add(rhint);
-            Button learnB = Theme.Btn(L.T("Learn Buttons & Pedals"), W, 34, true);
+            // 0.19: mudar as atribuicoes. Relatos (KingMods, FR): mudavam no menu do FS25 com o volante escondido, nada
+            // pegava e parecia que "a app retoma sempre o controlo". O botao certo estava escondido la em baixo.
+            Label chint = new Label();
+            chint.Text = L.T("To change a binding: while RealFFB runs, FS25 cannot see the wheel (that is how the force feedback works), so changes in FS25's Controls menu do not stick. Use this button: it shows the wheel to FS25 while you bind, then hides it again.");
+            chint.Width = W; chint.Height = 58; chint.ForeColor = Theme.Yellow;
+            flow.Controls.Add(chint);
+            Button setupB = Theme.Btn(L.T("Set up the wheel buttons in FS25"), W, 34, true);
+            setupB.Click += delegate { ToggleWheelSetup(setupB); };
+            flow.Controls.Add(setupB);
+            Button learnB = Theme.Btn(L.T("Learn Buttons & Pedals"), W, 34, false);
             learnB.Click += delegate { OpenLearnAssistant(); };
             flow.Controls.Add(learnB);
             tips.SetToolTip(learnB, L.T("Only when a button or pedal does not work: the app learns which FS25 input it is. Your FS25 bindings are not changed."));
@@ -547,9 +584,6 @@ namespace FS25RealFFB
             flow.Controls.Add(impB);
             // 0.17: quem nunca atribuiu os botoes do volante no FS25 (o jogo nunca o viu, esta escondido):
             // mostra o volante ao jogo uns minutos, a pessoa atribui no menu do FS25, e a app esconde e importa.
-            Button setupB = Theme.Btn(L.T("Set up the wheel buttons in FS25"), W, 30, false);
-            setupB.Click += delegate { ToggleWheelSetup(setupB); };
-            flow.Controls.Add(setupB);
             mapList = new ListBox(); mapList.Width = W; mapList.Height = 170;
             mapList.HorizontalScrollbar = true;   // 0.17.2: nomes longos (ex. "Logitech G920 Driving Force Racing Wheel") ficavam cortados
             mapList.BackColor = Theme.Card; mapList.ForeColor = Theme.Text; mapList.BorderStyle = BorderStyle.None;
@@ -1742,36 +1776,83 @@ namespace FS25RealFFB
         }
 
         // ------------------------------------------------------------------ ponte de comandos
-        private double Pedal(int i)
+        // 0.19: eixo real do pedal. Padrao (0..7): o indice guardado, como na 0.18. Extra (8..): procurado pela
+        // identidade guardada (tipo, instancia, uso HID); se nao houver exatamente um igual, o pedal fica desligado
+        // (le 0) com aviso, nunca ligado a outro eixo.
+        private readonly bool[] pedalMissingLogged = new bool[3];
+        private int PedalAxisNow(int i)
         {
             int a = settings.PedalAxis[i];
-            if (a < 0 || wheel == null || a >= wheel.TotalAxes) return 0;   // 0.19: eixo extra que nao abriu = pedal solto
-            int rel = settings.PedalRel[i], full = settings.PedalFull[i];
-            if (full == rel) return 0;
-            double x = (wheel.AxisValue(a) - rel) / (double)(full - rel);
-            x = (x - 0.04) / 0.96;     // zona morta de 4%: pedal solto = 0 (senao o FS25 trava/faz re)
-            return x < 0 ? 0 : (x > 1 ? 1 : x);
+            if (a < 0 || wheel == null) return -1;
+            if (a < FfbDevice.AxisCount) return a;
+            AllAxesReader.Info inf = wheel.Extra;
+            int k = PedalMath.ResolveKey(settings.PedalKey[i], inf.Keys);
+            if (k < 0)
+            {
+                if (!pedalMissingLogged[i] && inf.Count > 0)
+                {
+                    pedalMissingLogged[i] = true;
+                    Log(PedalNames[i] + ": its axis was not found on this wheel (driver or wheel changed?). The pedal is off until you click Detect again.");
+                }
+                return -1;
+            }
+            pedalMissingLogged[i] = false;
+            return FfbDevice.AxisCount + k;
+        }
+
+        private double Pedal(int i)
+        {
+            int a = PedalAxisNow(i);
+            if (a < 0) return 0;
+            int v;
+            bool ok = wheel.TryAxis(a, out v);   // leitura invalida / dados velhos = pedal solto, nunca meio pedal
+            return PedalMath.Normalize(ok, v, settings.PedalRel[i], settings.PedalFull[i], settings.PedalInvert[i],
+                i == 1 ? settings.BrakeCurve : 1.0);   // a curva so se aplica ao travao
+        }
+
+        // 0.19: o volante deixou de responder (leitura falhada, desligado). A ponte repete o ultimo comando para o
+        // jogo (batimento), por isso os pedais tem de ir a 0 explicitamente: nunca acelerar/travar sozinho.
+        private double inputFailSince = -1;
+        private bool pedalsPublished;
+        private void InputsLost(double now, string why)
+        {
+            if (detectPedal >= 0) { detectPedal = -1; Log("Detect cancelled: " + why + ". Nothing was changed."); }
+            if (inputFailSince < 0) inputFailSince = now;
+            if (now - inputFailSince < 250 || !pedalsPublished) return;
+            pedalsPublished = false;
+            thrOut = brkOut = cluOut = 0;
+            bridge.Publish(settings.BridgeOn, steerOut, 0, 0, 0, engine.Following, engine.TakeOver);
+            Log("Wheel input lost (" + why + "): pedals released.");
         }
 
         private void UpdateInputs(double now)
         {
-            if (wheel == null || !wheel.IsOpen || !wheel.ReadState()) return;
+            if (wheel == null || !wheel.IsOpen) { InputsLost(now, "the wheel is not open"); return; }
+            if (!wheel.ReadState()) { InputsLost(now, "read failed"); return; }
+            inputFailSince = -1;
             double s = wheel.Axes[0] / 10000.0 * settings.SteerSens * (settings.SteerInvert ? -1 : 1);
             steerOut = s < -1 ? -1 : (s > 1 ? 1 : s);
-            // Todos os eixos dos pedais exatamente a 0 = pedais desligados da base: nunca enviar meio pedal ao jogo
-            bool pedalsDead = true;
-            for (int k = 1; k < wheel.TotalAxes; k++) if (wheel.AxisValue(k) != 0) pedalsDead = false;
-            if (pedalsDead) { thrOut = brkOut = cluOut = 0; }
+            // Pedais desligados da base (todos os eixos padrao a 0, como na 0.18; os extra so contam se tiverem um
+            // pedal): nunca enviar meio pedal ao jogo
+            List<int> mapped = new List<int>();
+            for (int q = 0; q < 3; q++)
+            {
+                int a = PedalAxisNow(q), v;
+                if (a >= FfbDevice.AxisCount && wheel.TryAxis(a, out v)) mapped.Add(v);
+            }
+            if (PedalMath.PedalsDead(wheel.Axes, mapped.ToArray())) { thrOut = brkOut = cluOut = 0; }
             else { thrOut = Pedal(0); brkOut = Pedal(1); cluOut = Pedal(2); }
             bridge.Publish(settings.BridgeOn, steerOut, thrOut, brkOut, cluOut, engine.Following, engine.TakeOver);
+            pedalsPublished = true;
 
             if (detectPedal >= 0)
             {
                 int nAx = Math.Min(wheel.TotalAxes, detectBase.Length);
-                for (int k = 0; k < nAx; k++)
+                if (wheel.TotalAxes != detectBase.Length) { detectPedal = -1; Log("Detect cancelled: the wheel changed. Nothing was changed."); return; }
+                for (int k = 1; k < nAx; k++)   // o eixo 0 (X) e a direcao
                 {
-                    if (k == 0) continue; // o eixo X e a direcao
-                    int v = wheel.AxisValue(k);
+                    int v;
+                    if (!detectValid[k] || !wheel.TryAxis(k, out v)) { detectValid[k] = false; continue; }
                     int d = Math.Abs(v - detectBase[k]);
                     if (d > detectPeakDelta[k]) { detectPeakDelta[k] = d; detectPeakVal[k] = v; }
                 }
@@ -1779,14 +1860,17 @@ namespace FS25RealFFB
             }
         }
 
+        private bool[] detectValid;
+
         private void StartDetect(int i)
         {
             if (wheel == null || !wheel.IsOpen) { Log("The wheel is not open."); return; }
-            wheel.ReadState();
-            // 0.19: os 8 eixos padrao e, depois, todos os que o Windows expoe (pedais fora dos tipos padrao)
+            if (!wheel.ReadState()) { Log("The wheel did not answer. Try again."); return; }
+            // 0.19: os 8 eixos padrao e, depois, todos os eixos absolutos que o Windows expoe
             int nAx = wheel.TotalAxes;
             detectBase = new int[nAx];
-            for (int k = 0; k < nAx; k++) detectBase[k] = wheel.AxisValue(k);
+            detectValid = new bool[nAx];
+            for (int k = 0; k < nAx; k++) { int v; detectValid[k] = wheel.TryAxis(k, out v); detectBase[k] = v; }
             detectPeakVal = new int[nAx];
             detectPeakDelta = new int[nAx];
             detectStartMs = clock.Elapsed.TotalMilliseconds;
@@ -1796,18 +1880,39 @@ namespace FS25RealFFB
 
         private void FinishDetect()
         {
-            int i = detectPedal, best = -1, bestD = 0;
+            int i = detectPedal;
             detectPedal = -1;
-            for (int k = 1; k < detectPeakDelta.Length; k++)
+            int n = detectPeakDelta.Length;
+            AllAxesReader.Info inf = wheel != null ? wheel.Extra : null;
+            bool[] eligible = new bool[n];
+            for (int k = 1; k < n; k++)
             {
+                if (!detectValid[k]) continue;
                 bool used = false;
-                for (int q = 0; q < 3; q++) if (q != i && settings.PedalAxis[q] == k) used = true;
-                if (!used && detectPeakDelta[k] > bestD) { bestD = detectPeakDelta[k]; best = k; }
+                for (int q = 0; q < 3; q++)
+                {
+                    if (q == i) continue;
+                    int other = PedalAxisNow(q);
+                    if (other == k) used = true;
+                }
+                if (used) continue;
+                if (k >= FfbDevice.AxisCount)
+                {
+                    int e = k - FfbDevice.AxisCount;
+                    if (inf == null || e >= inf.Count || inf.Steering[e] || !inf.Usable[e]) continue;   // nunca a direcao
+                }
+                eligible[k] = true;
             }
-            if (best < 0 || bestD < 2000) { Log(PedalNames[i] + ": no movement detected. Try again."); return; }
+            int best = PedalMath.ChooseAxis(detectPeakDelta, FfbDevice.AxisCount, eligible);
+            if (best < 0) { Log(PedalNames[i] + ": no movement detected. Try again."); return; }   // nada muda (nem a inversao)
             settings.PedalAxis[i] = best;
+            settings.PedalKey[i] = best >= FfbDevice.AxisCount ? wheel.ExtraKey(best) : "";
             settings.PedalRel[i] = detectBase[best];
             settings.PedalFull[i] = detectPeakVal[best];
+            // o Detetar ja grava o sentido certo: uma inversao antiga inverteria duas vezes
+            settings.PedalInvert[i] = false;
+            if (pedalInvBoxes[i] != null) pedalInvBoxes[i].Checked = false;
+            pedalMissingLogged[i] = false;
             Log(string.Format("{0}: axis {1} (released {2}, full {3}). Click 'Save settings'.",
                 PedalNames[i], wheel.AxisLabel(best), detectBase[best], detectPeakVal[best]));
             UpdatePedalLabels();
@@ -1816,8 +1921,15 @@ namespace FS25RealFFB
         private void UpdatePedalLabels()
         {
             for (int i = 0; i < 3; i++)
-                if (pedalLabels[i] != null)
-                    pedalLabels[i].Text = settings.PedalAxis[i] < 0 ? L.T("(not set)") : L.F("axis {0}", wheel != null ? wheel.AxisLabel(settings.PedalAxis[i]) : (settings.PedalAxis[i] < FfbDevice.AxisCount ? FfbDevice.AxisNames[settings.PedalAxis[i]] : "#" + (settings.PedalAxis[i] - FfbDevice.AxisCount + 1)));
+            {
+                if (pedalLabels[i] == null) continue;
+                int a = settings.PedalAxis[i];
+                string name;
+                if (a < 0) name = null;
+                else if (a < FfbDevice.AxisCount) name = FfbDevice.AxisNames[a];
+                else { int now = PedalAxisNow(i); name = now >= 0 ? wheel.AxisLabel(now) : "?"; }
+                pedalLabels[i].Text = name == null ? L.T("(not set)") : L.F("axis {0}", name);
+            }
         }
 
         private void UpdateLive(TelemetryFrame f)
@@ -1895,10 +2007,15 @@ namespace FS25RealFFB
                 for (int i = 0; i < FfbDevice.AxisCount; i++) ax.Append(" " + FfbDevice.AxisNames[i] + " " + wheel.Axes[i]);
                 sb.AppendLine(ax.ToString());
                 // 0.19: todos os eixos que o Windows expoe (se os pedais nao aparecem acima, aparecem aqui)
-                if (wheel.TotalAxes > FfbDevice.AxisCount)
+                AllAxesReader.Info inf = wheel.Extra;
+                if (inf.Count > 0)
                 {
                     StringBuilder all = new StringBuilder("All axes:   ");
-                    for (int i = FfbDevice.AxisCount; i < wheel.TotalAxes; i++) all.Append(" " + wheel.AxisLabel(i) + " " + wheel.AxisValue(i) + " |");
+                    for (int e = 0; e < inf.Count; e++)
+                    {
+                        int v; bool ok = wheel.TryAxis(FfbDevice.AxisCount + e, out v);
+                        all.Append(" " + wheel.AxisLabel(FfbDevice.AxisCount + e) + (inf.Steering[e] ? " (steering)" : "") + " " + (ok ? v.ToString() : "--") + " |");
+                    }
                     sb.AppendLine(all.ToString().TrimEnd('|', ' '));
                 }
             }

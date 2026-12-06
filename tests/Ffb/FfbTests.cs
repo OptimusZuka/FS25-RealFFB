@@ -58,6 +58,7 @@ namespace FS25RealFFB.Tests
             CenteringMonitorTest();
             CenteringModeTest();
             GpsAuthorityTest();
+            PedalSafetyTest();
             ContractConditionAdapter();
             ContractTorqueAdapter();
             TorqueModelLimits();
@@ -543,6 +544,93 @@ namespace FS25RealFFB.Tests
         // 0.18 candidate: native fixed-centre spring + small static-friction helper + native damper
         // (tools/sim/centering2.py; docs/CENTERING-0.18.md). Simulated only - NOT a hardware test.
         // 0.19: a wheel that cannot keep up with the GPS (weak base, wrong peak) must NOT cancel the GPS
+        // 0.19: pedais (issue #14 MOMO, #13 curva do travao) e leitor de todos os eixos
+        private static void PedalSafetyTest()
+        {
+            // linear = conta da 0.18
+            double old = Math.Max(0, Math.Min(1, ((5000 - 0) / 10000.0 - 0.04) / 0.96));
+            Ok("pedal: linear igual a 0.18", Math.Abs(PedalMath.Normalize(true, 5000, 0, 10000, false, 1.0) - old) < 1e-12);
+            Ok("pedal: solto = 0", PedalMath.Normalize(true, 0, 0, 10000, false, 1.0) == 0);
+            Ok("pedal: a fundo = 1", PedalMath.Normalize(true, 10000, 0, 10000, false, 1.0) == 1);
+            // leitura invalida nunca da pedal (nem a fundo, nem meio)
+            Ok("pedal: leitura invalida com acelerador a fundo = 0", PedalMath.Normalize(false, 10000, 0, 10000, false, 1.0) == 0);
+            Ok("pedal: leitura invalida com travao a fundo = 0", PedalMath.Normalize(false, -10000, 10000, -10000, false, 1.6) == 0);
+            Ok("pedal: eixo parado a 0 com calibracao -10000..10000 e leitura invalida = 0", PedalMath.Normalize(false, 0, -10000, 10000, false, 1.0) == 0);
+            Ok("pedal: calibracao vazia = 0", PedalMath.Normalize(true, 5000, 3000, 3000, false, 1.0) == 0);
+            // inversao = trocar solto/a fundo
+            Ok("pedal: invertido solto (le a fundo) = 0", PedalMath.Normalize(true, 10000, 0, 10000, true, 1.0) == 0);
+            Ok("pedal: invertido a fundo = 1", PedalMath.Normalize(true, 0, 0, 10000, true, 1.0) == 1);
+            // curvas: 0 -> 0, 1 -> 1, monotonas, nunca NaN
+            bool curvesOk = true;
+            foreach (double c in new double[] { 0.7, 1.0, 1.6, 2.2, double.NaN, double.PositiveInfinity, -5, 99 })
+            {
+                double prev = -1;
+                for (int v = -10000; v <= 10000; v += 250)
+                {
+                    double y = PedalMath.Normalize(true, v, -10000, 10000, false, c);
+                    if (double.IsNaN(y) || y < 0 || y > 1 || y < prev) curvesOk = false;
+                    prev = y;
+                }
+                if (PedalMath.Normalize(true, -10000, -10000, 10000, false, c) != 0 || PedalMath.Normalize(true, 10000, -10000, 10000, false, c) != 1) curvesOk = false;
+            }
+            Ok("travao: todas as curvas monotonas, 0 e 100%, sem NaN", curvesOk);
+            Ok("travao: progressiva trava menos a meio", PedalMath.Normalize(true, 5000, 0, 10000, false, 1.6) < PedalMath.Normalize(true, 5000, 0, 10000, false, 1.0));
+            Ok("travao: curva corrompida volta ao linear", PedalMath.SafeCurve(double.NaN) == 1.0 && PedalMath.SafeCurve(50) == 3.0 && PedalMath.CurveIndex(double.NaN) == 1);
+            Ok("travao: indice das curvas", PedalMath.CurveIndex(0.7) == 0 && PedalMath.CurveIndex(1.6) == 2 && PedalMath.CurveIndex(2.2) == 3);
+
+            // pedais desligados: protecao da 0.18; direcao a mexer nao a desliga
+            int[] std = { 7000, 0, 0, 0, 0, 0, 0, 0 };
+            Ok("pedais desligados: direcao a mexer (padrao)", PedalMath.PedalsDead(std, new int[0]));
+            Ok("pedais desligados: sem eixos extra atribuidos", PedalMath.PedalsDead(std, null));
+            Ok("pedais ligados: eixo extra atribuido a mexer", !PedalMath.PedalsDead(std, new int[] { -4000 }));
+            Ok("pedais ligados: um eixo padrao fora de 0", !PedalMath.PedalsDead(new int[] { 0, 0, 0, 0, 0, 0, -10000, 0 }, null));
+
+            // duplicados: o formato principal ja le X, Y, Z, Rx, Ry, Rz e 2 sliders (por ordem de instancia)
+            Guid[] t = { PedalMath.StandardTypes[0], PedalMath.StandardTypes[1], PedalMath.StandardTypes[1], Guid.Empty, PedalMath.StandardTypes[6], PedalMath.StandardTypes[6], PedalMath.StandardTypes[6] };
+            bool[] dup, steer;
+            PedalMath.MarkDuplicates(t, out dup, out steer);
+            Ok("eixos: X e a direcao", steer[0] && dup[0] && !steer[1]);
+            Ok("eixos: 1.o Y duplicado, 2.o Y extra", dup[1] && !dup[2]);
+            Ok("eixos: tipo desconhecido e extra", !dup[3]);
+            Ok("eixos: 2 sliders duplicados, o 3.o extra", dup[4] && dup[5] && !dup[6]);
+
+            // Detetar: padrao primeiro (CSL DD igual), extra so se nenhum padrao mexer; nunca abaixo do minimo
+            bool[] all = new bool[12]; for (int k = 0; k < 12; k++) all[k] = true;
+            int[] dStd = new int[12]; dStd[1] = 9000; dStd[9] = 9500;
+            Ok("detetar: padrao ganha ao extra", PedalMath.ChooseAxis(dStd, 8, all) == 1);
+            int[] dExt = new int[12]; dExt[6] = 300; dExt[10] = 12000;
+            Ok("detetar: extra quando nenhum padrao mexe", PedalMath.ChooseAxis(dExt, 8, all) == 10);
+            bool[] noSteer = (bool[])all.Clone(); noSteer[10] = false;
+            Ok("detetar: eixo nao elegivel (direcao/invalido) ignorado", PedalMath.ChooseAxis(dExt, 8, noSteer) == -1);
+            Ok("detetar: sem movimento = nada", PedalMath.ChooseAxis(new int[12], 8, all) == -1);
+            int[] dTie = new int[12]; dTie[2] = 8000; dTie[3] = 8000;
+            Ok("detetar: empate escolhe o indice mais baixo (como na 0.18)", PedalMath.ChooseAxis(dTie, 8, all) == 2);
+
+            // identidade dos eixos extra: ordem diferente encontra o mesmo; ambiguo ou desaparecido = desligado
+            string ka = PedalMath.AxisKey(Guid.Empty, 3, 1, 0x32, 0), kb = PedalMath.AxisKey(Guid.Empty, 4, 1, 0x35, 0);
+            Ok("identidade: ordem de enumeracao mudou", PedalMath.ResolveKey(kb, new string[] { kb, ka }) == 0 && PedalMath.ResolveKey(kb, new string[] { ka, kb }) == 1);
+            Ok("identidade: eixo desaparecido", PedalMath.ResolveKey(kb, new string[] { ka }) == -1);
+            Ok("identidade: ambigua nao adivinha", PedalMath.ResolveKey(ka, new string[] { ka, ka }) == -1);
+            Ok("identidade: vazia", PedalMath.ResolveKey("", new string[] { "" }) == -1);
+
+            // intervalos reais do driver
+            int sc;
+            Ok("intervalo: 0..1023 a meio = 0", PedalMath.Scale(511, 0, 1023, out sc) && Math.Abs(sc) <= 10);
+            Ok("intervalo: extremos", PedalMath.Scale(0, 0, 255, out sc) && sc == -10000 && PedalMath.Scale(255, 0, 255, out sc) && sc == 10000);
+            Ok("intervalo: invalido recusado", !PedalMath.Scale(5, 7, 7, out sc) && !PedalMath.Scale(5, 10, 0, out sc));
+            Ok("intervalo: sem overflow", PedalMath.Scale(int.MaxValue, int.MinValue, int.MaxValue, out sc) && sc == 10000);
+
+            // definicoes: 0.18 sem as chaves novas; 0.19 ida e volta; valores corrompidos
+            Settings s18 = Settings.FromLines(new string[] { "Pedal0=6;0;-10000", "Pedal1=5;10000;-10000" });
+            Ok("definicoes 0.18: pedais iguais, sem inversao, travao linear", s18.PedalAxis[0] == 6 && s18.PedalFull[1] == -10000 && !s18.PedalInvert[0] && !s18.PedalInvert[1] && s18.BrakeCurve == 1.0 && s18.PedalKey[0] == "");
+            Settings w = new Settings();
+            w.PedalAxis[1] = 9; w.PedalKey[1] = kb; w.PedalInvert[2] = true; w.BrakeCurve = 1.6;
+            Settings r = Settings.FromLines(w.ToText().Split('\n'));
+            Ok("definicoes 0.19: ida e volta", r.PedalAxis[1] == 9 && r.PedalKey[1] == kb && r.PedalInvert[2] && !r.PedalInvert[1] && Math.Abs(r.BrakeCurve - 1.6) < 1e-9);
+            Settings bad = Settings.FromLines(new string[] { "BrakeCurve=NaN", "PedalInvert=x;1", "PedalKey0=" });
+            Ok("definicoes corrompidas: valores seguros", bad.BrakeCurve == 1.0 && !bad.PedalInvert[0] && bad.PedalInvert[1] && bad.PedalKey[0] == "");
+        }
+
         private static void GpsAuthorityTest()
         {
             Settings s = Dd(); s.FollowAuto = true;

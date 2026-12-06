@@ -60,6 +60,9 @@ namespace FS25RealFFB
         public int[] PedalAxis = { -1, -1, -1 };       // acelerador, travao, embraiagem (-1 = nenhum)
         public int[] PedalRel = { 0, 0, 0 };           // valor com o pedal solto
         public int[] PedalFull = { 10000, 10000, 10000 }; // valor com o pedal a fundo
+        public string[] PedalKey = { "", "", "" };   // 0.19: identidade do eixo extra (indices >= 8); vazio nos eixos padrao
+        public bool[] PedalInvert = { false, false, false };   // 0.19: inverter o sentido (troca solto / a fundo)
+        public double BrakeCurve = 1.0;   // 0.19: resposta do travao (expoente: <1 sensivel, 1 linear, >1 progressivo)
 
         // 0.15: pico do HARDWARE do modelo identificado (catalogo). Definido ao abrir o volante, nunca gravado.
         // 0 = modelo nao identificado (sem teto verificado).
@@ -195,6 +198,9 @@ namespace FS25RealFFB
             sb.AppendLine("RealisticCentering=" + (RealisticCentering ? "1" : "0"));
             for (int i = 0; i < 3; i++)
                 sb.AppendLine("Pedal" + i + "=" + PedalAxis[i] + ";" + PedalRel[i] + ";" + PedalFull[i]);
+            for (int i = 0; i < 3; i++) if (PedalAxis[i] >= 8 && !string.IsNullOrEmpty(PedalKey[i])) sb.AppendLine("PedalKey" + i + "=" + PedalKey[i]);
+            sb.AppendLine("PedalInvert=" + (PedalInvert[0] ? 1 : 0) + ";" + (PedalInvert[1] ? 1 : 0) + ";" + (PedalInvert[2] ? 1 : 0));
+            sb.AppendLine("BrakeCurve=" + BrakeCurve.ToString(System.Globalization.CultureInfo.InvariantCulture));
             return sb.ToString();
         }
 
@@ -267,6 +273,16 @@ namespace FS25RealFFB
                         case "SteerInvert": s.SteerInvert = v == "1"; break;
                         case "FollowAuto": s.FollowAuto = v == "1"; break;
                         case "RealisticCentering": s.RealisticCentering = v == "1"; break;
+                        case "PedalInvert":
+                            {
+                                string[] q = v.Split(';');
+                                for (int pi = 0; pi < 3 && pi < q.Length; pi++) s.PedalInvert[pi] = q[pi].Trim() == "1";
+                                break;
+                            }
+                        case "BrakeCurve": if (isNum) s.BrakeCurve = PedalMath.SafeCurve(d); break;
+                        case "PedalKey0": s.PedalKey[0] = v.Trim(); break;
+                        case "PedalKey1": s.PedalKey[1] = v.Trim(); break;
+                        case "PedalKey2": s.PedalKey[2] = v.Trim(); break;
                         case "Pedal0": case "Pedal1": case "Pedal2":
                             {
                                 int idx = k[5] - '0';
