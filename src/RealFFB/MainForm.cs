@@ -550,7 +550,7 @@ namespace FS25RealFFB
             // pegava e parecia que "a app retoma sempre o controlo". O botao certo estava escondido la em baixo.
             Label chint = new Label();
             chint.Text = L.T("To change a binding: while RealFFB runs, FS25 cannot see the wheel (that is how the force feedback works), so changes in FS25's Controls menu do not stick. Use this button: it shows the wheel to FS25 while you bind, then hides it again.");
-            chint.Width = W; chint.Height = 80; chint.ForeColor = Theme.Yellow; chint.UseMnemonic = false;
+            chint.Width = W; chint.Height = 100; chint.ForeColor = Theme.Yellow; chint.UseMnemonic = false;
             flow.Controls.Add(chint);
             Button setupB = Theme.Btn(L.T("Set up the wheel buttons in FS25"), W, 34, true);
             setupB.Click += delegate { ToggleWheelSetup(setupB); };
