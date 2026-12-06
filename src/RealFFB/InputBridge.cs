@@ -43,6 +43,9 @@ namespace FS25RealFFB
         private Thread worker;
         private volatile bool running;
         private bool curActive; private double curS, curT, curB, curC; private bool curF, curO;
+        // 0.19: hora do ultimo Publish (leitura do volante). O batimento repetia o ultimo comando para sempre se a
+        // leitura parasse (thread da janela bloqueada, volante perdido): sem comandos novos, os pedais vao a 0.
+        private int lastPublishTick = Environment.TickCount;   // protegido por gate, junto com os comandos
         private bool lastActive; private double lastS = double.NaN, lastT, lastB, lastC; private bool lastF, lastO;
         private const int MinGapMs = 16, HeartbeatMs = 200;
 
@@ -75,7 +78,7 @@ namespace FS25RealFFB
         // takeOver = o condutor segurou o volante: o mod dispensa a IA / desliga o GPS (0.11.1)
         public void Publish(bool active, double steer, double throttle, double brake, double clutch, bool follow, bool takeOver)
         {
-            lock (gate) { curActive = active; curS = steer; curT = throttle; curB = brake; curC = clutch; curF = follow; curO = takeOver; }
+            lock (gate) { curActive = active; curS = steer; curT = throttle; curB = brake; curC = clutch; curF = follow; curO = takeOver; lastPublishTick = Environment.TickCount; }
             if (worker == null) { Write(active, steer, throttle, brake, clutch, follow, takeOver); return; }
             wake.Set();
         }
@@ -86,15 +89,17 @@ namespace FS25RealFFB
             {
                 wake.WaitOne(HeartbeatMs);
                 if (!running) break;
-                bool a; double s, th, b, c; bool fo, ov;
-                lock (gate) { a = curActive; s = curS; th = curT; b = curB; c = curC; fo = curF; ov = curO; }
+                bool a; double s, th, b, c; bool fo, ov; int pub;
+                lock (gate) { a = curActive; s = curS; th = curT; b = curB; c = curC; fo = curF; ov = curO; pub = lastPublishTick; }
                 int now = Environment.TickCount;
+                if (PedalMath.BridgeStale(now, pub, PedalMath.BridgeStaleMs)) { th = b = c = 0; ov = false; }   // a direcao fica
                 int since = now - lastWriteMs;
                 bool changed = a != lastActive || fo != lastF || ov != lastO || double.IsNaN(lastS) || Math.Abs(s - lastS) > 0.0002
                     || Math.Abs(th - lastT) > 0.002 || Math.Abs(b - lastB) > 0.002 || Math.Abs(c - lastC) > 0.002;
                 if (!changed && since < HeartbeatMs) continue;
                 if (since < MinGapMs) { Thread.Sleep(MinGapMs - since); }
-                lock (gate) { a = curActive; s = curS; th = curT; b = curB; c = curC; fo = curF; ov = curO; }
+                lock (gate) { a = curActive; s = curS; th = curT; b = curB; c = curC; fo = curF; ov = curO; pub = lastPublishTick; }
+                if (PedalMath.BridgeStale(Environment.TickCount, pub, PedalMath.BridgeStaleMs)) { th = b = c = 0; ov = false; }
                 Write(a, s, th, b, c, fo, ov);
             }
         }

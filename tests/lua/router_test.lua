@@ -408,5 +408,64 @@ end
 ok("helpers: device id with any prefix", R.deviceMatches("1_044f-b696-x", "044F", "B696") and not R.deviceMatches(STICK, "044F", "B696"))
 ok("helpers: button inputs only", R.isButtonInput({ "BUTTON_7", "BUTTON_1" }) and R.isButtonInput({ "HALF_AXIS_3" }) and not R.isButtonInput({ "AXIS_1+" }))
 
+-- 0.19: Tab watch (diagnostics only)
+do
+    local lines = {}
+    local realPrint = print
+    local function capture(f)
+        lines = {}
+        print = function(x) lines[#lines + 1] = tostring(x) end
+        local good, e = pcall(f)
+        print = realPrint
+        if not good then realPrint("ERROR in test: " .. tostring(e)) end
+    end
+    local function has(pat) local n = 0; for _, l in ipairs(lines) do if string.find(l, pat, 1, true) then n = n + 1 end end; return n end
+    local KEYS = {}
+    local function key(on) KEYS[9] = on end
+
+    Input = { KEY_tab = 9, isKeyPressed = function(k) return KEYS[k] == true end }
+    local ib, A, _, _, setContext = newGame()
+    R.tabReset(); start(ib)
+    capture(function()
+        key(true); frame(ib, ""); key(false); frame(ib, "")
+        for i = 1, 10 do frame(ib, "") end                       -- second press 192 ms after the first
+        key(true); frame(ib, ""); key(false)
+        for i = 1, 50 do frame(ib, "") end
+    end)
+    ok("tabwatch: two presses under 600 ms apart are both recorded", has("#1 press (keyboard Tab)") == 1 and has("#2 press (keyboard Tab)") == 1)
+    ok("tabwatch: every press gets next frame, 100 ms and 600 ms captures", has("#1 next frame") == 1 and has("#1 100 ms") == 1 and has("#1 600 ms") == 1
+        and has("#2 next frame") == 1 and has("#2 100 ms") == 1 and has("#2 600 ms") == 1)
+    ok("tabwatch: missing events and actions are reported, not an error", has("SWITCH_VEHICLE.events=none") > 0 and has("SWITCH_VEHICLE_BACK=missing") > 0 and has("failed") == 0)
+
+    capture(function() key(true); frame(ib, ""); key(false); setContext("PLAYER"); frame(ib, ""); for i = 1, 5 do frame(ib, "") end end)
+    ok("tabwatch: a context change after an attempt is recorded", has("context VEHICLE -> PLAYER") == 1)
+    setContext("VEHICLE")
+
+    R.tabReset()
+    capture(function() for i = 1, 10 do key(true); frame(ib, ""); key(false); frame(ib, "") end end)
+    ok("tabwatch: at most 8 attempts per session", has(" press (") == 8)
+
+    -- a wheel button (D-pad) bound to SWITCH_VEHICLE
+    local ib3, A3, log3, ev3 = newGame()
+    table.insert(A3.SWITCH_VEHICLE.bindings, Binding.new(WHEEL, { "BUTTON_9" }))
+    ev3("VEHICLE", "SWITCH_VEHICLE", false, true, false, true)
+    R.tabReset(); start(ib3)
+    capture(function() frame(ib3, "BUTTON_9"); frame(ib3, ""); for i = 1, 40 do frame(ib3, "") end end)
+    ok("tabwatch: a wheel button bound to SWITCH_VEHICLE is recorded", has("press (wheel BUTTON_9 -> SWITCH_VEHICLE)") == 1)
+    ok("tabwatch: how the router ran it and the release are recorded", has("router: SWITCH_VEHICLE ran via") >= 1 and has("released") >= 1)
+    ok("tabwatch: the router still runs the action", count(log3, "VEHICLE:SWITCH_VEHICLE") == 1)
+
+    -- an internal failure never stops the router
+    local ib4, A4, log4, ev4 = newGame()
+    ev4("VEHICLE", "TOGGLE_LIGHTS", false, true, false, true)
+    R.tabReset(); start(ib4)
+    Input = { KEY_tab = 9, isKeyPressed = function() error("boom") end }
+    capture(function() frame(ib4, "BUTTON_5"); frame(ib4, ""); frame(ib4, "BUTTON_5"); frame(ib4, "") end)
+    ok("tabwatch: an internal failure is logged once and the router keeps working", has("tabwatch failed") == 1 and count(log4, "VEHICLE:TOGGLE_LIGHTS") == 2)
+    Input = nil
+    R.tabReset()
+    ok("tabwatch: firstDefined keeps false", R.firstDefined(false, true) == false and R.firstDefined(nil, true) == true and R.firstDefined(nil, nil) == nil)
+end
+
 print(string.format("%d lua tests, %d failures", passes + fails, fails))
 return fails

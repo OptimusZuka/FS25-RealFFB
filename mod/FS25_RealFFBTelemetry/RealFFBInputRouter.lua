@@ -307,6 +307,7 @@ end
 
 -- per action: how its presses were delivered
 local function count(actionName, path)
+    if actionName == "SWITCH_VEHICLE" or actionName == "SWITCH_VEHICLE_BACK" then pcall(R.tabNote, "%s ran via %s", tostring(actionName), tostring(path)) end
     S.paths = S.paths or {}
     local c = S.paths[actionName] or { native = 0, planB = 0, none = 0, busy = 0 }
     c[path] = c[path] + 1
@@ -394,6 +395,10 @@ function R.dispatch(ib, eff)
         for _, n in ipairs(vb.names) do if not eff[n] then all = false; break end end
         R.setState(vb, all)
         if vb.b.isDown then vb.pressCtx = ctx; vb.captured = false end
+        if (vb.b.isDown or vb.b.isUp) and (vb.actionName == "SWITCH_VEHICLE" or vb.actionName == "SWITCH_VEHICLE_BACK") then
+            if vb.b.isDown then pcall(R.tabAttempt, "wheel " .. table.concat(vb.names, "+") .. " -> " .. tostring(vb.actionName), R.nowMs)
+            else pcall(R.tabNote, "%s %s released (ctx %s)", table.concat(vb.names, "+"), tostring(vb.actionName), tostring(ctx)) end
+        end
         if vb.b.isPressed and vb.pressCtx ~= ctx and not vb.captured then
             vb.captured = true; S.captures = S.captures + 1
             if S.diag >= 1 then log("%s held across a context change: ignored until released", vb.actionName) end
@@ -455,6 +460,7 @@ function R.dispatch(ib, eff)
         elseif not abort0 and ib.needUpdateAbort == true then why = "the game's events changed" end
         if why ~= nil then
             S.aborted = S.aborted + 1
+            pcall(R.tabNote, "frame dropped: %s", tostring(why))
             for _, vb in ipairs(S.vbs) do if vb.b.isPressed then vb.captured = true end end
             if S.diag >= 1 then log("%s during a callback: the rest of this frame is dropped", why) end
             break
@@ -606,71 +612,161 @@ local function readFile(path)
 end
 
 -- ------------------------------------------------------------------ 0.19: Tab watch (diagnostics, read-only)
--- Report: Tab (keyboard) or the wheel switches vehicle once, then a second press does nothing. On every keyboard
--- Tab press (first TABWATCH_MAX per session) this writes, before and 0.6 s after, what the game has for
--- SWITCH_VEHICLE: the controlled vehicle, the context, every binding's state, every event's flags and the router's
--- copies. Nothing is changed. Always on (cheap: one key check per frame).
+-- Report: Tab (keyboard) or the wheel switches vehicle once, then a second press does nothing.
+-- For the first TABWATCH_MAX attempts per session (keyboard Tab, or a routed wheel button bound to SWITCH_VEHICLE /
+-- SWITCH_VEHICLE_BACK) it writes what the game has for SWITCH_VEHICLE at the press frame, on the next frame, after
+-- ~100 ms and after ~600 ms: vehicle, context, every binding's flags, every event's flags, the router's copies, how
+-- the router ran it (native / planB / busy / none / aborted) and every context or vehicle change in the 2 s after.
+-- Nothing is changed. Limitation: the mod runs after the game's own input update, so the "press" snapshot is taken
+-- in the same frame but after the game already handled a keyboard Tab.
 R.TABWATCH_MAX = 8
-local TW = { was = false, n = 0, pending = nil }
+R.TABWATCH_QUEUE = 24
+local TW = { was = false, n = 0, pending = {}, frame = 0, watchUntil = -1, lastCtx = nil, lastVeh = nil, errLogged = false }
+R.TW = TW
+
+local function str(x)
+    if x == nil then return "nil" end
+    local ok, s = pcall(tostring, x)
+    return ok and s or "?"
+end
+
+local function join(t, sep)
+    if type(t) ~= "table" then return str(t) end
+    local out = {}
+    for _, v in pairs(t) do out[#out + 1] = str(v) end
+    return table.concat(out, sep or "+")
+end
+
+-- first argument that is not nil (keeps false: "x ~= nil and x or y" would turn false into y)
+local function firstDefined(a, b)
+    if a ~= nil then return a end
+    return b
+end
+R.firstDefined = firstDefined
+
+local function vehName(v)
+    if v == nil then return "on-foot" end
+    if type(v) ~= "table" then return str(v) end
+    return str(v.configFileName or v.id or v)
+end
 
 local function findAction(ib, name)
-    for _, a in pairs(ib.actions or {}) do if type(a) == "table" and a.name == name then return a end end
+    if type(ib.actions) ~= "table" then return nil end
+    for _, a in pairs(ib.actions) do if type(a) == "table" and a.name == name then return a end end
     return nil
+end
+
+local function actionSnapshot(ib, name, parts)
+    local a = findAction(ib, name)
+    if a == nil then parts[#parts + 1] = name .. "=missing"; return end
+    local nb = 0
+    if type(a.bindings) == "table" then
+        for i, b in pairs(a.bindings) do
+            if type(b) == "table" then
+                nb = nb + 1
+                parts[#parts + 1] = string.format("%s.bind%s[%s %s] pressed=%s down=%s up=%s wasUp=%s active=%s shadowed=%s ft=%s ctxDown=%s",
+                    name, str(i), str(b.deviceId), join(b.axisNames), str(b.isPressed), str(firstDefined(b.isDownFlank, b.isDown)),
+                    str(firstDefined(b.isUpFlank, b.isUp)), str(b.wasUp), str(b.isActive), str(b.isShadowed), str(b.hasFrameTriggered),
+                    str(b.recievedDownFlankInCurrentContext))
+            end
+        end
+    end
+    if nb == 0 then parts[#parts + 1] = name .. ".bindings=none" end
+    local list = type(ib.actionEvents) == "table" and ib.actionEvents[a] or nil
+    if type(list) ~= "table" then parts[#parts + 1] = name .. ".events=none"; return end
+    local ne = 0
+    for i, e in pairs(list) do   -- pairs, not ipairs: a hole in the list would hide the events after it
+        if type(e) == "table" then
+            ne = ne + 1
+            parts[#parts + 1] = string.format("%s.event%s[%s] active=%s down=%s up=%s always=%s ft=%s order=%s target=%s", name, str(i), str(e),
+                str(e.isActive), str(e.triggerDown), str(e.triggerUp), str(e.triggerAlways), str(e.hasFrameTriggered), str(e.orderValue), str(e.targetObject))
+        end
+    end
+    if ne == 0 then parts[#parts + 1] = name .. ".events=empty" end
 end
 
 local function tabSnapshot(ib)
     local parts = {}
-    local v = R.currentVehicle()
-    parts[#parts + 1] = "vehicle=" .. tostring(v ~= nil and (v.configFileName or v.id or "?") or "on-foot")
-    parts[#parts + 1] = "ctx=" .. tostring(ib.currentContextName)
-    local a = findAction(ib, "SWITCH_VEHICLE")
-    if a == nil then parts[#parts + 1] = "SWITCH_VEHICLE=missing"; return table.concat(parts, " | ") end
-    for i, b in pairs(a.bindings or {}) do
-        if type(b) == "table" then
-            parts[#parts + 1] = string.format("bind%s[%s %s] pressed=%s down=%s wasUp=%s active=%s ft=%s ctxDown=%s",
-                tostring(i), tostring(b.deviceId), table.concat(b.axisNames or {}, "+"), tostring(b.isPressed), tostring(b.isDownFlank or b.isDown),
-                tostring(b.wasUp), tostring(b.isActive), tostring(b.hasFrameTriggered), tostring(b.recievedDownFlankInCurrentContext))
-        end
-    end
-    local list = type(ib.actionEvents) == "table" and ib.actionEvents[a] or nil
-    if type(list) ~= "table" then parts[#parts + 1] = "events=none"
-    else
-        for i, e in ipairs(list) do
-            if type(e) == "table" then
-                parts[#parts + 1] = string.format("event%d active=%s down=%s up=%s always=%s ft=%s", i, tostring(e.isActive),
-                    tostring(e.triggerDown), tostring(e.triggerUp), tostring(e.triggerAlways), tostring(e.hasFrameTriggered))
-            end
-        end
-    end
+    parts[#parts + 1] = "vehicle=" .. vehName(R.currentVehicle())
+    parts[#parts + 1] = "ctx=" .. str(ib.currentContextName)
+    parts[#parts + 1] = "needUpdateAbort=" .. str(ib.needUpdateAbort)
+    actionSnapshot(ib, "SWITCH_VEHICLE", parts)
+    actionSnapshot(ib, "SWITCH_VEHICLE_BACK", parts)
     for _, vb in ipairs(S.vbs or {}) do
         if vb.actionName == "SWITCH_VEHICLE" or vb.actionName == "SWITCH_VEHICLE_BACK" then
-            parts[#parts + 1] = string.format("router %s %s held=%s captured=%s", tostring(vb.actionName), table.concat(vb.names, "+"), tostring(vb.held), tostring(vb.captured))
+            parts[#parts + 1] = string.format("router %s %s held=%s captured=%s pressCtx=%s", str(vb.actionName), join(vb.names), str(vb.held), str(vb.captured), str(vb.pressCtx))
         end
     end
-    parts[#parts + 1] = "router-aborts=" .. tostring(S.aborted)
+    parts[#parts + 1] = "router-aborts=" .. str(S.aborted) .. " router-frame=" .. str(S.frame)
     return table.concat(parts, " | ")
+end
+
+local function twPrint(s) print("[RealFFB] tabwatch " .. s) end
+
+-- a vehicle-switch attempt (keyboard Tab or a routed wheel button)
+function R.tabAttempt(source, nowMs)
+    local ib = g_inputBinding
+    if type(ib) ~= "table" or TW.n >= R.TABWATCH_MAX then return end
+    TW.n = TW.n + 1
+    local n = TW.n
+    twPrint(string.format("#%d press (%s) t=%d frame=%d: %s", n, str(source), math.floor(nowMs or 0), TW.frame, tabSnapshot(ib)))
+    local veh = R.currentVehicle()
+    local q = TW.pending
+    q[#q + 1] = { n = n, veh = veh, label = "next frame", frame = TW.frame + 1 }
+    q[#q + 1] = { n = n, veh = veh, label = "100 ms", at = (nowMs or 0) + 100 }
+    q[#q + 1] = { n = n, veh = veh, label = "600 ms", at = (nowMs or 0) + 600 }
+    while #q > R.TABWATCH_QUEUE do table.remove(q, 1) end   -- bounded: the oldest go first
+    TW.watchUntil = (nowMs or 0) + 2000
+end
+
+-- router hooks (only while a watched attempt is recent)
+function R.tabNote(fmt, ...)
+    if TW.n == 0 or (R.nowMs or 0) > TW.watchUntil then return end   -- only in the 2 s after a watched attempt
+    local ok, s = pcall(string.format, fmt, ...)
+    twPrint("router: " .. (ok and s or str(fmt)))
 end
 
 function R.tabWatch(nowMs)
     local ib = g_inputBinding
-    if type(ib) ~= "table" or Input == nil or type(Input.isKeyPressed) ~= "function" or Input.KEY_tab == nil then return end
+    if type(ib) ~= "table" then return end
+    TW.frame = TW.frame + 1
+    -- pending captures (a second press never replaces the first: each has its own entries)
+    local keep = {}
+    for _, p in ipairs(TW.pending) do
+        local due = (p.frame ~= nil and TW.frame >= p.frame) or (p.at ~= nil and nowMs >= p.at)
+        if due then
+            local v = R.currentVehicle()
+            twPrint(string.format("#%d %s: switched=%s | %s", p.n, p.label, str(v ~= p.veh), tabSnapshot(ib)))
+        else keep[#keep + 1] = p end
+    end
+    TW.pending = keep
+    -- context / vehicle changes in the 2 s after an attempt
+    local ctx, veh = ib.currentContextName, R.currentVehicle()
+    if nowMs <= TW.watchUntil then
+        if TW.lastCtx ~= nil and ctx ~= TW.lastCtx then twPrint("context " .. str(TW.lastCtx) .. " -> " .. str(ctx) .. " frame=" .. TW.frame) end
+        if veh ~= TW.lastVeh then twPrint("vehicle " .. vehName(TW.lastVeh) .. " -> " .. vehName(veh) .. " frame=" .. TW.frame) end
+    end
+    TW.lastCtx = ctx; TW.lastVeh = veh
+    -- keyboard Tab
+    if Input == nil or type(Input.isKeyPressed) ~= "function" or Input.KEY_tab == nil then return end
     local down = Input.isKeyPressed(Input.KEY_tab) == true
-    if TW.pending ~= nil and nowMs >= TW.pending.at then
-        local v = R.currentVehicle()
-        print(string.format("[RealFFB] tabwatch #%d after: switched=%s | %s", TW.pending.n, tostring(v ~= TW.pending.veh), tabSnapshot(ib)))
-        TW.pending = nil
-    end
-    if down and not TW.was and TW.n < R.TABWATCH_MAX then
-        TW.n = TW.n + 1
-        print(string.format("[RealFFB] tabwatch #%d before: %s", TW.n, tabSnapshot(ib)))
-        TW.pending = { at = nowMs + 600, veh = R.currentVehicle(), n = TW.n }
-    end
+    if down and not TW.was then R.tabAttempt("keyboard Tab", nowMs) end
     TW.was = down
+end
+
+function R.tabReset()
+    TW.was = false; TW.n = 0; TW.pending = {}; TW.frame = 0; TW.watchUntil = -1; TW.lastCtx = nil; TW.lastVeh = nil; TW.errLogged = false
+end
+
+local function tabWatchSafe(nowMs)
+    local ok, err = pcall(R.tabWatch, nowMs)
+    if not ok and not TW.errLogged then TW.errLogged = true; twPrint("failed (diagnostics only, the game is not affected): " .. str(err)) end
 end
 
 -- called by RealFFBTelemetry:update every frame (never on a dedicated server)
 function R.update(nowMs, path)
-    pcall(R.tabWatch, nowMs)
+    R.nowMs = nowMs
+    tabWatchSafe(nowMs)
     local f = readFile(path)
     if f ~= nil then R.ingest(f, nowMs) end
     local ib = g_inputBinding

@@ -629,6 +629,77 @@ namespace FS25RealFFB.Tests
             Ok("definicoes 0.19: ida e volta", r.PedalAxis[1] == 9 && r.PedalKey[1] == kb && r.PedalInvert[2] && !r.PedalInvert[1] && Math.Abs(r.BrakeCurve - 1.6) < 1e-9);
             Settings bad = Settings.FromLines(new string[] { "BrakeCurve=NaN", "PedalInvert=x;1", "PedalKey0=" });
             Ok("definicoes corrompidas: valores seguros", bad.BrakeCurve == 1.0 && !bad.PedalInvert[0] && bad.PedalInvert[1] && bad.PedalKey[0] == "");
+
+            // 0.19 (2.a revisao)
+            Ok("pedal: leitura invalida com inversao = 0", PedalMath.Normalize(false, 0, 0, 10000, true, 1.0) == 0);
+            Ok("pedal: calibracao descendente (solto +10000, a fundo -10000)", PedalMath.Normalize(true, -10000, 10000, -10000, false, 1.0) == 1
+                && PedalMath.Normalize(true, 10000, 10000, -10000, false, 1.0) == 0 && Math.Abs(PedalMath.Normalize(true, 0, 10000, -10000, false, 1.0) - (0.5 - 0.04) / 0.96) < 1e-9);
+            Ok("pedal: calibracao com intervalo minusculo = 0", PedalMath.Normalize(true, 150, 0, 150, false, 1.0) == 0 && PedalMath.Normalize(true, -100, 0, -150, true, 1.0) == 0);
+            Ok("pedal: limites inteiros sem overflow", PedalMath.Normalize(true, int.MaxValue, int.MinValue, int.MaxValue, false, 1.0) == 1
+                && PedalMath.Normalize(true, int.MinValue, int.MinValue, int.MaxValue, false, 2.2) == 0);
+
+            // eixos elegiveis no Detetar (n = 8 padrao + 4 extra)
+            bool[] val = new bool[12]; for (int k = 0; k < 12; k++) val[k] = true;
+            int[] dupOf = { 0, 2, -1, 3 };            // extra 8 = direcao (X), 9 = copia de Y(2)... (indices padrao)
+            bool[] st = { true, false, false, false };
+            bool[] e0 = PedalMath.Eligible(12, 8, val, dupOf, st, new int[] { -1, -1 });
+            Ok("detetar: direcao nunca (padrao 0 e a sua copia)", !e0[0] && !e0[8]);
+            Ok("detetar: livres sao elegiveis", e0[1] && e0[2] && e0[9] && e0[10] && e0[11]);
+            bool[] e1 = PedalMath.Eligible(12, 8, val, dupOf, st, new int[] { 2, -1 });
+            Ok("detetar: copia de um eixo padrao ja usado nao pode", !e1[2] && !e1[9] && e1[10]);
+            bool[] e2 = PedalMath.Eligible(12, 8, val, dupOf, st, new int[] { 11, -1 });
+            Ok("detetar: eixo padrao cujo extra ja esta usado nao pode", !e2[3] && !e2[11] && e2[2]);
+            bool[] badVal = (bool[])val.Clone(); badVal[10] = false;
+            Ok("detetar: eixo invalido nao e elegivel", !PedalMath.Eligible(12, 8, badVal, dupOf, st, new int[] { -1, -1 })[10]);
+            int[] dLimit = new int[12]; dLimit[10] = PedalMath.DetectMinDelta - 1;
+            Ok("detetar: abaixo do minimo nada; no minimo escolhe", PedalMath.ChooseAxis(dLimit, 8, e0) == -1 && PedalMath.ChooseAxis(new int[] { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, PedalMath.DetectMinDelta, 0 }, 8, e0) == 10);
+
+            // copias exatas pelos objetos do formato principal (GetObjectInfo); sem eles, regra por tipo
+            int[] stdT = { 0x00000102, 0x00000202, 0, 0, 0, 0x00000502, 0, 0 };   // X inst 1, Y inst 2, Rz inst 5
+            int[] dw = { 0x00000102, 0x00000902, 0x00000202, 0x00000502 };
+            Guid[] gt = { PedalMath.StandardTypes[0], Guid.Empty, PedalMath.StandardTypes[1], PedalMath.StandardTypes[5] };
+            int[] dx = PedalMath.DuplicateOf(gt, dw, stdT);
+            Ok("eixos: copia exata pela instancia", dx[0] == 0 && dx[1] == -1 && dx[2] == 1 && dx[3] == 5);
+            int[] dh = PedalMath.DuplicateOf(gt, dw, new int[8]);
+            Ok("eixos: sem objetos do formato principal usa o tipo", dh[0] == 0 && dh[1] == -1 && dh[2] == 1 && dh[3] == 5);
+
+            // a identidade inclui o volante: a calibracao de outro volante nunca e reutilizada
+            string keyMomo = "046D:CA03|" + ka, keyT = "044F:B696|" + ka;
+            Ok("identidade: outro volante com o mesmo eixo nao serve", PedalMath.ResolveKey(keyMomo, new string[] { keyT }) == -1 && PedalMath.ResolveKey(keyMomo, new string[] { keyT, keyMomo }) == 1);
+
+            // ponte: comandos velhos nunca ficam
+            Ok("ponte: comandos recentes passam", !PedalMath.BridgeStale(1000, 900, PedalMath.BridgeStaleMs));
+            Ok("ponte: leitura parada ha mais de 300 ms = pedais a 0", PedalMath.BridgeStale(1000, 600, PedalMath.BridgeStaleMs));
+            Ok("ponte: volta do contador do Windows", PedalMath.BridgeStale(int.MinValue + 500, int.MaxValue - 100, PedalMath.BridgeStaleMs)
+                && !PedalMath.BridgeStale(int.MinValue + 50, int.MaxValue - 100, PedalMath.BridgeStaleMs));
+
+            // ligacao secundaria que nunca abriu (ou ja libertada): nada e valido, libertar duas vezes e seguro
+            AllAxesReader none = new AllAxesReader();
+            int nv;
+            bool noneOk = !none.TryGet(0, out nv) && none.Count == 0;
+            none.Release(); none.Release(); none.Read();
+            Ok("eixos extra: sem ligacao nada e valido e libertar e idempotente", noneOk && !none.TryGet(0, out nv));
+
+            // 0.19 (3.a revisao): GetObjectInfo parcial. So "nao encontrado" esconde um eixo; outros erros = desconhecido = 0.18
+            int NF = PedalMath.DIERR_OBJECTNOTFOUND, EF = unchecked((int)0x80004005);
+            bool[] av = PedalMath.StandardAvailability(new int[] { 0, 0, NF, NF, NF, 0, NF, NF });
+            Ok("eixos padrao: os que nao existem ficam indisponiveis", av[0] && av[1] && !av[2] && av[5] && !av[6]);
+            bool[] avp = PedalMath.StandardAvailability(new int[] { 0, EF, NF, 0, EF, NF, 0, 0 });
+            Ok("eixos padrao: resposta parcial (erro desconhecido = disponivel)", avp[1] && avp[4] && !avp[2] && !avp[5] && avp[3]);
+            bool[] avx = PedalMath.StandardAvailability(new int[] { EF, NF, NF, NF, NF, NF, NF, NF });
+            bool allTrue = true; foreach (bool b in avx) if (!b) allTrue = false;
+            Ok("eixos padrao: sem a direcao nao se confia nas respostas (todos como na 0.18)", allTrue);
+            bool[] avn = PedalMath.StandardAvailability(new int[] { NF, NF, NF, NF, NF, NF, NF, NF });
+            allTrue = true; foreach (bool b in avn) if (!b) allTrue = false;
+            Ok("eixos padrao: driver que diz 'nao encontrado' para tudo = 0.18", allTrue);
+
+            // chaves das builds de teste
+            string mig;
+            string[] now19 = { "046D:CA03|" + ka, "046D:CA03|" + kb };
+            Ok("chaves: as da 0.19 resolvem sem migrar", PedalMath.ResolveKeyMigrating(now19[1], now19, out mig) == 1 && mig == null);
+            Ok("chaves: as da 2.a build (sem volante) migram se forem unicas", PedalMath.ResolveKeyMigrating(kb, now19, out mig) == 1 && mig == now19[1]);
+            Ok("chaves: migracao ambigua nao adivinha", PedalMath.ResolveKeyMigrating(ka, new string[] { "046D:CA03|" + ka, "046D:CA04|" + ka }, out mig) == -1 && mig == null);
+            Ok("chaves: as da 1.a build (vazias) nao se adivinham", PedalMath.ResolveKeyMigrating("", now19, out mig) == -1 && mig == null);
         }
 
         private static void GpsAuthorityTest()

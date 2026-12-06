@@ -291,7 +291,9 @@ namespace FS25RealFFB
             ProbeCapabilities();
             SetupRaw();
             // 0.19: segunda ligacao so de leitura com todos os eixos (pedais que nao encaixam nos tipos padrao)
-            allAxes.Open(di, g, hwnd, log);
+            ProbeStandardAxes();
+            allAxes.Open(di, g, hwnd, log, Vid(inst).ToString("X4") + ":" + Pid(inst).ToString("X4"), stdTypes);
+            generation++;
             // 0.13: basta a constant force (sem efeitos de condicao usa-se o modo de binario calculado)
             return fx[SlotConst] != null;
         }
@@ -654,6 +656,43 @@ namespace FS25RealFFB
         // Indices 0..7 = padrao (formato da 0.18, sem mudancas); 8.. = lista completa (AllAxesReader).
         private readonly AllAxesReader allAxes = new AllAxesReader();
         private volatile bool mainReadOk;
+        // 0.19: que eixos padrao existem mesmo (GetObjectInfo por offset no formato principal, so leitura). Sem
+        // resposta para nenhum eixo (driver que nao implementa) = todos disponiveis, como na 0.18.
+        private readonly bool[] stdAvail = { true, true, true, true, true, true, true, true };
+        private readonly int[] stdTypes = new int[AxisCount];   // dwType do objeto em cada offset (0 = nenhum)
+        private int generation;
+        public int Generation { get { return generation; } }   // muda a cada abertura do volante
+        public bool StandardAvailable(int i) { return i >= 0 && i < AxisCount && stdAvail[i]; }
+
+        private void ProbeStandardAxes()
+        {
+            int[] hrs = new int[AxisCount];
+            int[] types = new int[AxisCount];
+            IntPtr p = Marshal.AllocHGlobal(576);
+            try
+            {
+                for (int i = 0; i < AxisCount; i++)
+                {
+                    for (int b = 0; b < 576; b += 4) Marshal.WriteInt32(p, b, 0);
+                    Marshal.WriteInt32(p, 0, 576);   // sizeof(DIDEVICEOBJECTINSTANCEW), DirectInput 8
+                    int hr;
+                    try { hr = dev.GetObjectInfo(p, i * 4, DI.DIPH_BYOFFSET); } catch { hr = unchecked((int)0x80004005); }   // E_FAIL = desconhecido
+                    hrs[i] = hr;
+                    if (hr >= 0) types[i] = Marshal.ReadInt32(p, 24);
+                }
+            }
+            finally { Marshal.FreeHGlobal(p); }
+            bool[] avail = PedalMath.StandardAvailability(hrs);
+            bool fallback = hrs[0] < 0;
+            System.Text.StringBuilder sb = new System.Text.StringBuilder();
+            for (int i = 0; i < AxisCount; i++)
+            {
+                stdAvail[i] = avail[i];
+                stdTypes[i] = (!fallback && hrs[i] >= 0) ? types[i] : 0;   // sem tipos fiaveis: copias pela regra por tipo
+                sb.Append(i == 0 ? "" : " ").Append(AxisNames[i]).Append(hrs[i] >= 0 ? "" : hrs[i] == PedalMath.DIERR_OBJECTNOTFOUND ? "(absent)" : "(unknown " + DI.Hr(hrs[i]) + ")");
+            }
+            log("[axes] standard axes: " + sb + (fallback ? " -> driver gives no object info; all 8 read as in 0.18" : ""));
+        }
         public int TotalAxes { get { return AxisCount + allAxes.Count; } }
         public AllAxesReader.Info Extra { get { return allAxes.Axes; } }
 
@@ -661,7 +700,7 @@ namespace FS25RealFFB
         public bool TryAxis(int i, out int value)
         {
             value = 0;
-            if (i >= 0 && i < AxisCount) { if (!mainReadOk) return false; value = axes[i]; return true; }
+            if (i >= 0 && i < AxisCount) { if (!mainReadOk || !stdAvail[i]) return false; value = axes[i]; return true; }
             return allAxes.TryGet(i - AxisCount, out value);
         }
 
@@ -709,8 +748,8 @@ namespace FS25RealFFB
             dev.Poll();
             Marshal.WriteInt32(stateBuf, PovOffset, -1);   // sem D-pad: fica "centrado" (nao "cima")
             if (dev.GetDeviceState(StateSize, stateBuf) < 0) { mainReadOk = false; dev.Acquire(); allAxes.Read(); return false; }
-            mainReadOk = true;
             for (int i = 0; i < AxisCount; i++) axes[i] = Marshal.ReadInt32(stateBuf, i * 4);
+            mainReadOk = true;   // so depois de os valores estarem copiados
             allAxes.Read();
             for (int j = 0; j < ButtonCount; j++) buttons[j] = (Marshal.ReadByte(stateBuf, AxisCount * 4 + j) & 0x80) != 0;
             PovToDirs(povCount > 0 ? Marshal.ReadInt32(stateBuf, PovOffset) : -1, povDirs);

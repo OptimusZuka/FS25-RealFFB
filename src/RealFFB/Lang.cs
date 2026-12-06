@@ -92,6 +92,7 @@ namespace FS25RealFFB
             "STOP (Esc)", "PARAR (Esc)", "PARAR (Esc)", "ARRÊT (Échap)",
             "Set up the wheel buttons in FS25", "Configurar os botões do volante no FS25", "Configurar los botones del volante en FS25", "Configurer les boutons du volant dans FS25",
             "Invert", "Inverter", "Invertir", "Inverser",
+            "axis not found: click Detect", "eixo não encontrado: clique em Detetar", "eje no encontrado: pulsa Detectar", "axe introuvable : cliquez sur Détecter",
             "Use it if this pedal reads full when released. Detect normally does this by itself.", "Use se este pedal aparece a fundo quando está solto. O Detetar normalmente faz isto sozinho.", "Úsalo si este pedal aparece a fondo cuando está suelto. Detectar normalmente lo hace solo.", "À utiliser si cette pédale est lue à fond quand elle est relâchée. Détecter le fait normalement tout seul.",
             "Brake response", "Resposta do travão", "Respuesta del freno", "Réponse du frein",
             "Sensitive", "Sensível", "Sensible", "Sensible",

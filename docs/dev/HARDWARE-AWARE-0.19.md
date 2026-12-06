@@ -136,3 +136,27 @@ The problems reported after 0.18 come from three places, not from the effect typ
 **Teste físico necessário:**
 1. Na CSL DD: confirmar que os pedais e o "Detetar" funcionam como antes e que o FFB não mudou.
 2. No MOMO (Navigator64): enviar a linha "All axes" e repetir o "Detetar".
+
+### 2.ª revisão (6 dez, noite)
+
+**Identidade física dos eixos.** O formato principal passou a ser consultado (`GetObjectInfo` por offset, só leitura) para saber que eixos padrão existem e que objeto lê cada um. Um eixo extra que lê o mesmo objeto que um eixo padrão fica marcado como cópia (`DupOf`). Se o driver não responder para nenhum eixo, mantém-se o comportamento da 0.18 (todos os 8 contam).
+- Um eixo padrão inexistente lê "indisponível". Um pedal ligado a ele dá 0, nunca o "meio pedal" que se via no MOMO.
+- O "Detetar" nunca atribui o mesmo objeto físico a dois pedais, quer seja o eixo padrão ou a sua cópia.
+- A identidade guardada de um eixo extra inclui o VID:PID do volante. A calibração de outro volante nunca é reaproveitada.
+
+**Validade.** Cada eixo extra tem validade própria em cada leitura, e uma conversão falhada é sempre inválida. O estado (metadados, valores, validade e hora) é publicado num único objeto. A leitura principal só é marcada válida depois de os valores estarem copiados.
+
+**Ponte.** Na primeira leitura falhada, os pedais vão logo a 0 (antes havia uma janela de 250 ms). O "segurar contra o GPS" é cancelado; a direção fica onde estava. Se a leitura parar por completo (por exemplo, com a janela bloqueada), a própria ponte põe os pedais a 0 ao fim de 300 ms. O batimento do mod Lua mostrava a idade da escrita, não a da leitura física, e por isso não protegia este caso.
+
+**Detetar.** Guarda a geração do volante e é cancelado se o volante reabrir ou mudar. O pedal que está a ser calibrado envia 0 ao jogo. A caixa "Inverter" acertada pelo programa não grava as definições. Calibrações com menos de 200 unidades entre "solto" e "a fundo" dão 0. As do "Detetar" têm sempre pelo menos 2000, e as da 0.18 continuam iguais.
+
+**Segunda ligação.** Deixou de alterar o intervalo dos eixos. Lê o intervalo original e a app faz a conversão. Já não muda nenhuma propriedade.
+
+**Tab watch.** Regista o Tab do teclado e os botões do volante ligados a SWITCH_VEHICLE ou SWITCH_VEHICLE_BACK. Cada tentativa tem as suas próprias capturas, numa fila limitada a 24: no frame da pressão, no frame seguinte, aos 100 ms e aos 600 ms. Regista também:
+- o caminho pelo qual o router executou a ação (native, planB, busy, none) e o motivo de um frame descartado;
+- a soltura do botão;
+- as mudanças de contexto e de veículo nos 2 s seguintes.
+
+Os erros internos aparecem no log uma única vez e nunca param o router. **Limitação:** o mod corre depois do processamento de input do próprio jogo, por isso a captura "press" de um Tab do teclado já mostra o estado depois de o jogo o ter tratado.
+
+**Limitação: pedais combinados.** Um único eixo para acelerador e travão não é suportado. O "Detetar" não deixa atribuir o mesmo eixo a dois pedais, e cada pedal tem um único sentido. O MOMO confirmado usa eixos separados. Esta limitação não é anunciada como suportada.

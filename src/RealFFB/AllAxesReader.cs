@@ -4,13 +4,13 @@
 // O formato principal (FfbDevice) pede os eixos por tipo: X, Y, Z, Rx, Ry, Rz e 2 sliders. Alguns volantes
 // antigos (relato: Logitech MOMO Racing, issue #14) expoem os pedais de forma que esse formato nao apanha:
 // o joy.cpl mostra-os a mexer, mas a app via-os sempre parados. Este leitor abre uma SEGUNDA ligacao ao mesmo
-// volante, so de leitura (nao exclusiva, sem efeitos, sem mexer em propriedades do driver), com um formato
+// volante, so de leitura (nao exclusiva, sem efeitos, sem alterar nenhuma propriedade), com um formato
 // montado a partir da lista real de eixos. Nao toca no force feedback: se falhar, a app funciona como na 0.18.
 //
 // Seguranca:
 // - Leitura falhada ou dados com mais de StaleMs = invalidos (os pedais ligados a estes eixos leem 0).
 // - Eixo que o driver nao mapeou (intervalo ilegivel) = inutilizavel nesta sessao.
-// - O intervalo de cada eixo e lido do driver e os valores sao convertidos para -10000..10000.
+// - O intervalo original de cada eixo e lido (nada e alterado) e os valores sao convertidos para -10000..10000.
 // - Nova tentativa de aquisicao no maximo a cada RetryMs; registos limitados.
 // - Open/Read/Release sao chamados na thread dona do volante (a do FfbDevice), sob o lock dele; a info e o
 //   snapshot sao objetos imutaveis trocados de uma vez (leituras consistentes de Count/Valores/Nomes).
@@ -38,14 +38,18 @@ namespace FS25RealFFB
             public string[] Names = new string[0];
             public string[] Keys = new string[0];
             public bool[] Duplicate = new bool[0];   // o formato principal ja le este eixo (mesmo tipo/instancia)
+            public int[] DupOf = new int[0];         // indice do eixo padrao que le o mesmo objeto (-1 = nenhum)
             public bool[] Steering = new bool[0];    // e o eixo da direcao
             public bool[] Usable = new bool[0];      // mapeado e com intervalo valido
             public int Count { get { return Names.Length; } }
         }
 
+        // Estado publicado de uma vez: metadados do dispositivo, valores, validade por eixo e hora (nunca misturados)
         private sealed class Snapshot
         {
+            public Info Info;
             public int[] Values;
+            public bool[] Valid;
             public int OkTick;
             public bool Ok;
         }
@@ -68,7 +72,9 @@ namespace FS25RealFFB
 
         private struct Obj { public Guid Type; public int DwType; public string Name; public int UsagePage, Usage, Collection; }
 
-        public bool Open(IDirectInput8W di, Guid instance, IntPtr hwnd, Action<string> logger)
+        // deviceId = "VVVV:PPPP" (entra na identidade dos eixos); stdTypes = dwType do objeto em cada offset do formato
+        // principal (0 = desconhecido; todos 0 = usar a regra por tipo).
+        public bool Open(IDirectInput8W di, Guid instance, IntPtr hwnd, Action<string> logger, string deviceId, int[] stdTypes)
         {
             Release();
             log = logger ?? delegate { };
@@ -134,22 +140,24 @@ namespace FS25RealFFB
                 hr = dev.SetCooperativeLevel(hwnd, DISCL_NONEXCLUSIVE | DISCL_BACKGROUND);
                 if (hr < 0) { log("[axes] SetCooperativeLevel refused " + DI.Hr(hr)); Release(); return false; }
 
-                // Intervalo: pede-se -10000..10000 nesta interface e le-se de volta o que ficou, eixo a eixo.
-                // Eixo cujo intervalo nao se consegue ler = nao ficou mapeado no formato (DIDFT_OPTIONAL): inutilizavel.
-                int rr = SetRangeAll(-10000, 10000);
-                if (rr < 0) log("[axes] the driver keeps its own axis ranges (" + DI.Hr(rr) + "); values are scaled");
+                // Intervalo: NAO se muda nada nesta ligacao (nem no driver). Le-se o intervalo original de cada eixo e a
+                // app converte para -10000..10000. Eixo cujo intervalo nao se le = nao ficou mapeado: inutilizavel.
                 Info inf = new Info();
                 inf.Names = new string[n]; inf.Keys = new string[n]; inf.Usable = new bool[n];
                 Guid[] types = new Guid[n];
-                for (int i = 0; i < n; i++) types[i] = found[i].Type;
-                PedalMath.MarkDuplicates(types, out inf.Duplicate, out inf.Steering);
+                int[] dw = new int[n];
+                for (int i = 0; i < n; i++) { types[i] = found[i].Type; dw[i] = found[i].DwType; }
+                inf.DupOf = PedalMath.DuplicateOf(types, dw, stdTypes);
+                inf.Duplicate = new bool[n]; inf.Steering = new bool[n];
+                for (int i = 0; i < n; i++) { inf.Duplicate[i] = inf.DupOf[i] >= 0; inf.Steering[i] = inf.DupOf[i] == 0; }
+                string devId = string.IsNullOrEmpty(deviceId) ? "?" : deviceId;
                 int[] lo = new int[n], hi = new int[n];
                 System.Text.StringBuilder sb = new System.Text.StringBuilder();
                 for (int i = 0; i < n; i++)
                 {
                     inf.Usable[i] = GetRange(i * 4, out lo[i], out hi[i]) && (long)hi[i] - lo[i] >= 16;
                     inf.Names[i] = found[i].Name.Length > 0 ? found[i].Name : "Axis " + (i + 1);
-                    inf.Keys[i] = PedalMath.AxisKey(found[i].Type, (found[i].DwType >> 8) & 0xFFFF, found[i].UsagePage, found[i].Usage, found[i].Collection);
+                    inf.Keys[i] = devId + "|" + PedalMath.AxisKey(found[i].Type, (found[i].DwType >> 8) & 0xFFFF, found[i].UsagePage, found[i].Usage, found[i].Collection);
                     sb.Append(i == 0 ? "" : ", ").Append(inf.Names[i]);
                     if (found[i].UsagePage != 0) sb.Append(" (HID ").Append(found[i].UsagePage.ToString("X2")).Append(':').Append(found[i].Usage.ToString("X2")).Append(')');
                     if (inf.Steering[i]) sb.Append(" [steering]");
@@ -176,6 +184,7 @@ namespace FS25RealFFB
             int n = inf.Count;
             bool ok = false;
             int[] vals = new int[n];
+            bool[] valid = new bool[n];
             try
             {
                 int hr = d.Poll();
@@ -184,8 +193,9 @@ namespace FS25RealFFB
                 {
                     for (int i = 0; i < n; i++)
                     {
-                        int v;
-                        vals[i] = (inf.Usable[i] && PedalMath.Scale(Marshal.ReadInt32(state, i * 4), rmin[i], rmax[i], out v)) ? v : 0;
+                        int v = 0;
+                        valid[i] = inf.Usable[i] && PedalMath.Scale(Marshal.ReadInt32(state, i * 4), rmin[i], rmax[i], out v);
+                        vals[i] = valid[i] ? v : 0;   // conversao falhada = invalido, nunca um 0 valido
                     }
                     ok = true;
                     failLogs = 0;
@@ -199,7 +209,7 @@ namespace FS25RealFFB
             catch { ok = false; }
             Snapshot prev = snap;
             Snapshot s = new Snapshot();
-            s.Values = vals; s.Ok = ok;
+            s.Info = inf; s.Values = vals; s.Valid = valid; s.Ok = ok;
             s.OkTick = ok ? now : (prev != null ? prev.OkTick : now - StaleMs - 1);
             snap = s;
         }
@@ -210,24 +220,10 @@ namespace FS25RealFFB
             value = 0;
             Info inf = info;
             Snapshot s = snap;
-            if (s == null || !s.Ok || k < 0 || k >= inf.Count || k >= s.Values.Length || !inf.Usable[k]) return false;
+            if (s == null || !s.Ok || s.Info != inf || k < 0 || k >= inf.Count || k >= s.Values.Length || !s.Valid[k]) return false;
             if (Environment.TickCount - s.OkTick > StaleMs) return false;
             value = s.Values[k];
             return true;
-        }
-
-        private int SetRangeAll(int min, int max)
-        {
-            IntPtr p = Marshal.AllocHGlobal(24);
-            try
-            {
-                Marshal.WriteInt32(p, 0, 24); Marshal.WriteInt32(p, 4, 16);
-                Marshal.WriteInt32(p, 8, 0); Marshal.WriteInt32(p, 12, DI.DIPH_DEVICE);
-                Marshal.WriteInt32(p, 16, min); Marshal.WriteInt32(p, 20, max);
-                return dev.SetProperty(new IntPtr(DI.DIPROP_RANGE), p);
-            }
-            catch { return -1; }
-            finally { Marshal.FreeHGlobal(p); }
         }
 
         private bool GetRange(int offset, out int min, out int max)

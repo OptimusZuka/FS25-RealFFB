@@ -8,6 +8,21 @@ namespace FS25RealFFB
     {
         public const double DeadZone = 0.04;          // pedal solto = 0 (senao o FS25 trava/faz re)
         public const int DetectMinDelta = 2000;       // movimento minimo no Detetar (escala -10000..10000)
+        public const int MinSpan = 200;               // calibracao com solto/a fundo mais perto do que isto = invalida (pedal 0)
+        public const int BridgeStaleMs = 300;         // ponte sem comandos novos ha mais do que isto = pedais a 0
+        public const int DIERR_OBJECTNOTFOUND = unchecked((int)0x80070002);
+
+        // Disponibilidade dos 8 eixos padrao a partir das respostas de GetObjectInfo (um HRESULT por offset).
+        // So DIERR_OBJECTNOTFOUND quer dizer "nao existe"; qualquer outro erro = desconhecido = disponivel (0.18).
+        // Se nem a direcao (X) responder com sucesso, nao se confia nas respostas: todos disponiveis (0.18).
+        public static bool[] StandardAvailability(int[] hrs)
+        {
+            bool[] a = new bool[hrs.Length];
+            bool trust = hrs.Length > 0 && hrs[0] >= 0;
+            for (int i = 0; i < hrs.Length; i++) a[i] = !trust || hrs[i] != DIERR_OBJECTNOTFOUND;
+            return a;
+        }
+
         public static readonly double[] BrakeCurves = { 0.7, 1.0, 1.6, 2.2 };   // sensivel, linear, progressiva, muito progressiva
 
         // Expoente do travao seguro: valores corrompidos (NaN, infinito, fora do intervalo) voltam ao linear / ao limite.
@@ -23,7 +38,7 @@ namespace FS25RealFFB
         {
             if (!valid) return 0;
             if (invert) { int t = rel; rel = full; full = t; }
-            if (full == rel) return 0;
+            if (Math.Abs((long)full - rel) < MinSpan) return 0;   // calibracao vazia ou absurda (a do Detetar e >= 2000)
             double x = (value - (double)rel) / ((double)full - rel);
             x = (x - DeadZone) / (1 - DeadZone);
             if (double.IsNaN(x) || x <= 0) return 0;
@@ -75,6 +90,69 @@ namespace FS25RealFFB
             new Guid("A36D02F5-C9F3-11CF-BFC7-444553540000"), new Guid("A36D02E3-C9F3-11CF-BFC7-444553540000"),
             new Guid("A36D02E4-C9F3-11CF-BFC7-444553540000"), new Guid("A36D02E4-C9F3-11CF-BFC7-444553540000") };
 
+        // Eixo padrao que le o mesmo objeto que cada eixo da lista completa (-1 = nenhum). Com os dwType reais do
+        // formato principal (GetObjectInfo): mesma instancia = mesmo objeto. Sem eles: regra por tipo e ordem.
+        public static int[] DuplicateOf(Guid[] types, int[] dwTypes, int[] stdTypes)
+        {
+            int n = types.Length;
+            int[] res = new int[n];
+            for (int i = 0; i < n; i++) res[i] = -1;
+            bool real = false;
+            if (stdTypes != null) foreach (int t in stdTypes) if (t != 0) real = true;
+            if (real)
+            {
+                for (int i = 0; i < n; i++)
+                    for (int s = 0; s < stdTypes.Length; s++)
+                        if (stdTypes[s] != 0 && (stdTypes[s] & 0x00FFFF00) == (dwTypes[i] & 0x00FFFF00)) { res[i] = s; break; }
+                return res;
+            }
+            bool[] slotUsed = new bool[StandardTypes.Length];
+            for (int i = 0; i < n; i++)
+                for (int s = 0; s < StandardTypes.Length; s++)
+                {
+                    if (slotUsed[s] || types[i] != StandardTypes[s]) continue;
+                    slotUsed[s] = true; res[i] = s;
+                    break;
+                }
+            return res;
+        }
+
+        // Eixos que o Detetar pode escolher. valid = leitura valida no inicio e durante a deteção; extraDupOf/extraSteering
+        // descrevem os eixos extra (indices standardCount..); used = eixos ja usados pelos OUTROS pedais (-1 = nenhum).
+        // Nunca a direcao, nunca o mesmo objeto fisico que outro pedal (padrao ou a sua copia na lista completa).
+        public static bool[] Eligible(int n, int standardCount, bool[] valid, int[] extraDupOf, bool[] extraSteering, int[] used)
+        {
+            bool[] e = new bool[n];
+            for (int k = 1; k < n; k++)
+            {
+                if (!valid[k]) continue;
+                int phys = k;   // eixo padrao equivalente (o proprio, se for padrao ou extra sem copia)
+                if (k >= standardCount)
+                {
+                    int x = k - standardCount;
+                    if (x >= extraDupOf.Length || extraSteering[x]) continue;
+                    if (extraDupOf[x] >= 0) phys = extraDupOf[x];
+                }
+                if (phys == 0) continue;
+                bool clash = false;
+                foreach (int u in used)
+                {
+                    if (u < 0) continue;
+                    int up = u;
+                    if (u >= standardCount && u - standardCount < extraDupOf.Length && extraDupOf[u - standardCount] >= 0) up = extraDupOf[u - standardCount];
+                    if (u == k || up == phys) clash = true;
+                }
+                e[k] = !clash;
+            }
+            return e;
+        }
+
+        // A ponte deixou de receber comandos da leitura do volante (thread parada, volante perdido)?
+        public static bool BridgeStale(int nowTick, int lastPublishTick, int limitMs)
+        {
+            return unchecked(nowTick - lastPublishTick) > limitMs;
+        }
+
         public static void MarkDuplicates(Guid[] types, out bool[] dup, out bool[] steer)
         {
             dup = new bool[types.Length];
@@ -97,6 +175,27 @@ namespace FS25RealFFB
         public static string AxisKey(Guid type, int instance, int usagePage, int usage, int collection)
         {
             return type.ToString("N") + ":" + instance + ":" + usagePage.ToString("X") + ":" + usage.ToString("X") + ":" + collection;
+        }
+
+        // Como ResolveKey, mais a migracao das chaves da 2.a build de teste (sem o "VVVV:PPPP|" do volante): aceita-se
+        // se houver exatamente um eixo, neste volante, com a mesma identidade; migrated = chave nova a guardar.
+        // As da 1.a build (sem chave nenhuma) nao se adivinham: o pedal fica desligado ate novo Detetar.
+        public static int ResolveKeyMigrating(string key, string[] keys, out string migrated)
+        {
+            migrated = null;
+            int k = ResolveKey(key, keys);
+            if (k >= 0 || string.IsNullOrEmpty(key) || key.IndexOf('|') >= 0 || keys == null) return k;
+            int found = -1;
+            for (int i = 0; i < keys.Length; i++)
+            {
+                string kk = keys[i] ?? "";
+                int bar = kk.IndexOf('|');
+                if (bar < 0 || kk.Substring(bar + 1) != key) continue;
+                if (found >= 0) return -1;
+                found = i;
+            }
+            if (found >= 0) migrated = keys[found];
+            return found;
         }
 
         public static int ResolveKey(string key, string[] keys)
