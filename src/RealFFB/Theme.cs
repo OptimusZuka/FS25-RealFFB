@@ -66,6 +66,7 @@ namespace FS25RealFFB
         {
             Button b = new Button();
             b.Text = text; b.Width = w; b.Height = h;
+            b.UseMnemonic = false;   // 0.19.1: "Learn Buttons & Pedals" lost its "&"
             b.FlatStyle = FlatStyle.Flat;
             b.Cursor = Cursors.Hand;
             b.Font = primary ? Bold(9.5f) : UI(9.5f);
@@ -81,7 +82,7 @@ namespace FS25RealFFB
         public static Label Section(string text, int w)
         {
             Label l = new Label();
-            l.Text = text;
+            l.Text = text; l.UseMnemonic = false;   // 0.19.1: "Wheel buttons & pedals" lost its "&"
             l.Font = Bold(11f); l.ForeColor = Text;
             l.Width = w; l.Height = 34;
             l.TextAlign = ContentAlignment.BottomLeft;
@@ -98,6 +99,19 @@ namespace FS25RealFFB
             CheckBox c = new CheckBox();
             c.Text = text; c.Checked = value;
             c.AutoSize = true; c.MaximumSize = new Size(w, 0);
+            c.UseMnemonic = false;
+            // 0.19.1: a CheckBox with AutoSize does not wrap, so long texts were cut. Wrap them (measured with a slightly
+            // larger font than the one used, so the box is never too small).
+            using (Font f = UI(10f))
+            {
+                if (TextRenderer.MeasureText(text, f).Width + 24 > w)
+                {
+                    Size sz = TextRenderer.MeasureText(text, f, new Size(w - 24, 0), TextFormatFlags.WordBreak);
+                    c.AutoSize = false; c.MaximumSize = Size.Empty;
+                    c.Width = w; c.Height = sz.Height + 6;
+                    c.CheckAlign = ContentAlignment.TopLeft; c.TextAlign = ContentAlignment.TopLeft;
+                }
+            }
             c.ForeColor = Soft; c.Cursor = Cursors.Hand;
             c.Margin = new Padding(0, 3, 0, 3);
             return c;

@@ -550,7 +550,7 @@ namespace FS25RealFFB
             // pegava e parecia que "a app retoma sempre o controlo". O botao certo estava escondido la em baixo.
             Label chint = new Label();
             chint.Text = L.T("To change a binding: while RealFFB runs, FS25 cannot see the wheel (that is how the force feedback works), so changes in FS25's Controls menu do not stick. Use this button: it shows the wheel to FS25 while you bind, then hides it again.");
-            chint.Width = W; chint.Height = 58; chint.ForeColor = Theme.Yellow;
+            chint.Width = W; chint.Height = 80; chint.ForeColor = Theme.Yellow; chint.UseMnemonic = false;
             flow.Controls.Add(chint);
             Button setupB = Theme.Btn(L.T("Set up the wheel buttons in FS25"), W, 34, true);
             setupB.Click += delegate { ToggleWheelSetup(setupB); };
@@ -572,7 +572,7 @@ namespace FS25RealFFB
             flow.Controls.Add(Theme.Section(L.T("Buttons -> keys (optional)"), W));
             Label hint = new Label();
             hint.Text = L.T("Keyboard keys are only the fallback (main menu, older mod) and for extra keys you set up by hand, e.g. for other controllers.");
-            hint.Width = W; hint.Height = 36; hint.ForeColor = Theme.Muted;
+            hint.Width = W; hint.Height = 54; hint.ForeColor = Theme.Muted;
             flow.Controls.Add(hint);
             CheckBox keysBox = Theme.Check(L.T("Also translate other controllers (set up by hand)"), settings.KeysOn, W);
             keysBox.CheckedChanged += delegate { settings.KeysOn = keysBox.Checked; if (mapper != null && !keysBox.Checked) mapper.ReleaseAll(); try { settings.Save(); } catch { } };
