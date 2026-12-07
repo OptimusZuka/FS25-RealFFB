@@ -107,3 +107,17 @@ Profiles:
 - **Advanced Conservative**: eligible candidate with detail gain <= the round-5 shipped value x 3 (the safest step up).
 - **Advanced Enhanced**: largest-G1 eligible candidate, with the dynamic texture (AM/FM) on.
 Both stay off by default; Classic stays the default and is proven identical to 0.19 sample by sample.
+
+## Amendment R6a (2026-12-07, after a 200-scenario smoke test on a separate seed, BEFORE the train run)
+
+Found in the smoke test (seed 11, not used for selection): the absolute clause of C2R ("<= 15 deg, counts always")
+is failed by **Classic itself in 41 of 98** return scenarios: below ~8 km/h the 0.19 centering is weak by design
+(the wheel stays roughly where it was left), and stiction holds it. As written, the clause would make every profile
+ineligible because of a behaviour Classic already has, which is the same specification error that C6b had in round 4.
+
+Change (only this): **C2R-abs counts where Classic passes it** (Advanced must not create a new resting point beyond
+15 deg where Classic has none). The literal R6 tally (counting it always) is still computed and reported next to it.
+
+Also fixed before the train run (design, not criteria): the Enhanced amplitude modulation is now mean-preserving
+(divided by its own 2 s running mean), because the smoke test showed a +4 % mean texture amplitude, which the
+goals forbid ("not just more vibration").
