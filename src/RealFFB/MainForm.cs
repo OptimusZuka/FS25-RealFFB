@@ -474,6 +474,7 @@ namespace FS25RealFFB
             invertBox.CheckedChanged += delegate { settings.InvertBumps = invertBox.Checked; if (!loadingProfile) TuningChanged(); };
             flow.Controls.Add(invertBox);
             tips.SetToolTip(invertBox, L.T("Use it if bumps push the wheel the wrong way."));
+            AddFfbModeControls(flow, W);   // 0.20
 
             flow = pages[1];
             flow.Controls.Add(Theme.Section(L.T("Steering and pedals"), W));
@@ -629,6 +630,7 @@ namespace FS25RealFFB
             CheckBox openGame = Theme.Check(L.T("Also open FS25 when the app is opened from the desktop shortcut"), settings.OpenGame, W);
             openGame.CheckedChanged += delegate { settings.OpenGame = openGame.Checked; try { settings.Save(); } catch { } };
             flow.Controls.Add(openGame);
+            AddTestLabButton(flow);   // 0.20
             CheckBox hideBox = Theme.Check(L.T("Manage HidHide automatically (wheel hidden only while the app is open)"), settings.AutoHide, W);
             hideBox.CheckedChanged += delegate
             {
@@ -1644,6 +1646,7 @@ namespace FS25RealFFB
             engine.BrakeInput = brkOut;
             engine.WheelPos = (wheel != null && wheel.IsOpen) ? wheel.Axes[0] / 10000.0 : double.NaN;
             engine.CenterFactor = CenteringNow(f, age);
+            ApplyFfbMode(f, age);   // 0.20: Classic / Advanced (experimental)
             if (wheel != null) wheel.SpringSatCap = settings.ToMag(settings.ForceCapNm);
             ForceRequest req = engine.Update(f, age, enableBox.Checked && device.IsOpen, dt, settings);
             if (!enableBox.Checked) req.State = "FFB off - " + ffbOffReason;
@@ -1653,6 +1656,7 @@ namespace FS25RealFFB
             oscGuard.Apply(req, engine.WheelPos, dt);
             if (oscGuard.Trips != lastOscTrips) { lastOscTrips = oscGuard.Trips; Log("SAFETY: wheel oscillation detected - centering halved and damping raised for 2 s."); }
             lastReq = req;
+            RecordRow(f, age, req);   // 0.20 Test Lab recording (only while recording)
             int autoNow = (f != null && f.Active && age < 300) ? f.Auto : 0;
             if (autoNow != lastAuto || engine.Following != lastFollowing)
             {
@@ -2085,6 +2089,7 @@ namespace FS25RealFFB
             if (shutDown) return;   // o log mostrava o encerramento a correr duas vezes
             shutDown = true;
             if (traceW != null) { try { traceW.Dispose(); } catch { } traceW = null; }
+            try { recorder.Stop("app closed"); } catch { }
             try { FlushProfile(); } catch { }
             if (loopTimer != null) loopTimer.Stop();
             if (telemetry != null) telemetry.Stop();

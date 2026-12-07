@@ -15,6 +15,7 @@ namespace FS25RealFFB
         public string PreferredInstance = "";   // 0.13: GUID de instancia do volante escolhido (duas bases iguais)
         public double VendorFfPercent = 100;    // 0.13: "FF %" no software/menu do fabricante (calibracao)
         public string TorqueAskedFor = "";      // 0.19: device (VVVV:PPPP) for which the "unknown torque" question was already shown
+        public string FfbMode = "classic";      // 0.20 (experimental): classic | conservative | enhanced (Advanced FFB)
         public bool FollowTakeOver = false;     // 0.19: turning the wheel firmly takes over from GPS/AI (advanced; off = the game keeps authority)
         public string TorqueSource = "";        // 0.13: de onde vem BaseNm: catalog | user | assumed
         // 0.17.1: resultado da medicao automatica do volante (WheelProbe), so vale para ProbeDevice
@@ -74,6 +75,15 @@ namespace FS25RealFFB
 
         // 0.15: pico usado nos calculos: o configurado, mas nunca acima do pico do hardware identificado
         // (ultima linha de defesa: mesmo que BaseNm venha errado de um ficheiro, perfil ou migracao).
+        // 0.20: unknown values (or an old "advanced") fall back safely
+        public static string NormalizeMode(string v)
+        {
+            string m = (v ?? "").Trim().ToLowerInvariant();
+            if (m == "conservative" || m == "advanced") return "conservative";
+            if (m == "enhanced") return "enhanced";
+            return "classic";
+        }
+
         public double PeakNm { get { return HwPeakNm > 0 ? Math.Min(BaseNm, HwPeakNm) : Math.Min(BaseNm, TorqueLimits.GenericCeilingNm); } }
 
         // 0.13: teto fisico = min("Maximum force", pico do volante)
@@ -161,6 +171,7 @@ namespace FS25RealFFB
             sb.AppendLine("TorqueSource=" + TorqueSource);
             sb.AppendLine("TorqueAskedFor=" + TorqueAskedFor);
             sb.AppendLine("FollowTakeOver=" + (FollowTakeOver ? "1" : "0"));
+            sb.AppendLine("FfbMode=" + FfbMode);
             sb.AppendLine("EngineStart=" + EngineStart.ToString(c));
             sb.AppendLine("UserModel=" + UserModel);
             sb.AppendLine("UserModelDevice=" + UserModelDevice);
@@ -243,6 +254,7 @@ namespace FS25RealFFB
                         case "TorqueSource": s.TorqueSource = v; break;
                         case "TorqueAskedFor": s.TorqueAskedFor = v; break;
                         case "FollowTakeOver": s.FollowTakeOver = v == "1"; break;
+                        case "FfbMode": s.FfbMode = NormalizeMode(v); break;
                         case "ProbeDevice": s.ProbeDevice = v; break;
                         case "ProbeConstSign": if (isNum) s.ProbeConstSign = d > 0 ? 1 : d < 0 ? -1 : 0; break;
                         case "ProbeFrictionNm": if (isNum) s.ProbeFrictionNm = d; break;

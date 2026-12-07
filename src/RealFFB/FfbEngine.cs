@@ -50,6 +50,14 @@ namespace FS25RealFFB
         public double CenterFactor = 1.0;
         private double centerSm = 1.0;   // transicao suave (~0,5 s) ao trocar de veiculo ou de opcao
 
+        // 0.20 (experimental, off by default): Advanced FFB (Ffb/AdvancedDetail.cs). With Advanced = false and the Lab
+        // mask at its default, Update is identical to 0.19 (proven sample by sample in FfbTests.AdvancedFfbTest).
+        public bool Advanced;
+        public AdvSteer AdvSteerKind = AdvSteer.Assisted;
+        public readonly AdvancedDetail Adv = new AdvancedDetail();
+        public FfbLabMask Lab = new FfbLabMask();
+        public double ClassicBumpNm, ClassicTextureNm, ClassicTextureHz, AdvTerrainNm;
+
         // 0.12.1: STOP/panico. Antes, depois do STOP o ganho descia em 0,25 s e a mola so podia baixar
         // ~2,4 Nm/s (limite de seguranca), e o ciclo voltava a ligar os efeitos logo a seguir: a centragem
         // demorava ate ~1 s a desaparecer. Agora tudo vai a zero no mesmo instante.
@@ -110,6 +118,7 @@ namespace FS25RealFFB
 
             if (f == null || !active)
             {
+                if (Advanced) { Adv.Reset(); AdvTerrainNm = 0; }
                 bump = 0; bumpOut = 0; kickSlow = 0;
                 o.TextureHz = 10;
                 Following = false; TakeOver = false; followOverride = false; followTgt = double.NaN; followFar = 0; followAge = 0;
@@ -363,6 +372,32 @@ namespace FS25RealFFB
             }
             o.TextureHz = hz;
 
+            // 0.20 Advanced: kingpin torque of the front tyres from the ground under each one, and (Enhanced) the
+            // texture following that ground. Computed here, added to the constant force after the ducking below, so the
+            // texture is ducked by Classic's bumps only, as before.
+            ClassicBumpNm = o.BumpNm; ClassicTextureNm = o.TextureNm; ClassicTextureHz = o.TextureHz;
+            double advTerr = 0;
+            if (Advanced)
+            {
+                if (!f.ContactUnknown && !f.MpClient)
+                {
+                    int li, ri;
+                    AdvancedDetail.FrontPair(f, out li, out ri);
+                    double trans, lpHz;
+                    AdvancedDetail.Steer(AdvSteerKind, out trans, out lpHz);
+                    trans *= 1 - noCenter;
+                    advTerr = Adv.Step(v, dt, WheelRough(f, li), WheelRough(f, ri), trans, lpHz, s.MaxNm, s.GearDriven);
+                    if (Adv.P.Enhanced)
+                    {
+                        o.TextureNm *= Adv.EnhAmp;
+                        o.TextureHz = Clamp(Math.Round(o.TextureHz * Adv.EnhFreq), 4, 60);
+                    }
+                }
+                else Adv.Reset();
+                if (!Lab.Terrain) advTerr = 0;
+                AdvTerrainNm = advTerr;
+            }
+
             // Motor: vibracao a frequencia de combustao (6 cilindros, 4 tempos: rpm/20 Hz),
             // um pouco mais forte com carga; parado e ao ralenti sente-se melhor.
             // 0.12: o jogo so poe o motor "ligado" e da rotacoes no fim da sequencia de arranque (~2-3 s).
@@ -449,8 +484,18 @@ namespace FS25RealFFB
             o.EngineNm *= 1 - 0.5 * duck;
             if (o.TextureNm + o.EngineNm > 1e-6) o.EngineNm *= 1 - 0.6 * o.TextureNm / (o.TextureNm + o.EngineNm);
 
+            if (Advanced && advTerr != 0) o.BumpNm += advTerr * (s.InvertBumps ? -1 : 1);
+            if (!Lab.IsDefault) { if (!Lab.Bumps) o.BumpNm -= ClassicBumpNm; Lab.Apply(o); }
+
             ApplyFollow(f, o, s, dt);
             return o;
+        }
+
+        // 0.20: ground class under one wheel (per-wheel surface from the mod; "air" when it has no contact)
+        private static double WheelRough(TelemetryFrame f, int i)
+        {
+            if (f.WheelSurf != null && i >= 0 && i < f.WheelSurf.Length && f.WheelSurf[i] != null) return TerrainNoise.Roughness(f.WheelSurf[i]);
+            return TerrainNoise.Roughness(f.Surface);
         }
 
         // ------------------------------------------------------------------ 0.11: seguir a IA / o GPS

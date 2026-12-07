@@ -45,6 +45,7 @@ namespace FS25RealFFB
         public double[] WheelX = new double[0], WheelZ = new double[0];   // posicao no veiculo (m): x esquerda, z frente
         public double[] WheelSteerA = new double[0];
         public bool[] WheelContact = new bool[0];
+        public string[] WheelSurf = new string[0];   // 0.20: ground class under each wheel ("air" without contact)
         public string VehicleType = "";
         public string Category = "";   // 0.12: categoria da loja do jogo
         // 0.15: sp | host | client ("" = mod antigo). Em "client" (servidor dedicado / jogo de outra pessoa) o contacto
@@ -257,6 +258,7 @@ namespace FS25RealFFB
             Dictionary<string, int> count = new Dictionary<string, int>();
             List<double> susp = new List<double>(), wx = new List<double>(), wz = new List<double>(), wst = new List<double>();
             List<bool> wc = new List<bool>();
+            List<string> wsf = new List<string>();
             foreach (string w in ws)
             {
                 string[] c = w.Split(',');
@@ -271,6 +273,7 @@ namespace FS25RealFFB
                 }
                 susp.Add(Num(c[2]));
                 wc.Add(c[0] == "1");
+                wsf.Add(c[0] == "1" ? c[1] : "air");
                 wst.Add(c.Length >= 4 ? Num(c[3]) : double.NaN);
                 wx.Add(c.Length >= 6 ? Num(c[4]) : double.NaN);
                 wz.Add(c.Length >= 6 ? Num(c[5]) : double.NaN);
@@ -281,7 +284,7 @@ namespace FS25RealFFB
                 }
             }
             f.Susp = susp.ToArray();
-            f.WheelX = wx.ToArray(); f.WheelZ = wz.ToArray(); f.WheelSteerA = wst.ToArray(); f.WheelContact = wc.ToArray();
+            f.WheelX = wx.ToArray(); f.WheelZ = wz.ToArray(); f.WheelSteerA = wst.ToArray(); f.WheelContact = wc.ToArray(); f.WheelSurf = wsf.ToArray();
             int best = 0;
             foreach (KeyValuePair<string, int> kv in count)
                 if (kv.Value > best) { best = kv.Value; f.Surface = kv.Key; }

@@ -1,0 +1,1641 @@
+{
+ "conservative": null,
+ "conservative_tried": [
+  {
+   "P": {
+    "gain": 0.1,
+    "cap": 0.2,
+    "hp": 0.8,
+    "max_lam": 2.0,
+    "enh": false
+   },
+   "train": {
+    "P": {
+     "gain": 0.1,
+     "cap": 0.2,
+     "hp": 0.8,
+     "max_lam": 2.0,
+     "enh": false
+    },
+    "tally": {
+     "S1": {
+      "n": 400,
+      "fail": 0,
+      "fail_where_classic_passes": 0,
+      "classic_fail": 0
+     },
+     "S2": {
+      "n": 400,
+      "fail": 0,
+      "fail_where_classic_passes": 0,
+      "classic_fail": 0
+     },
+     "S3": {
+      "n": 400,
+      "fail": 0,
+      "fail_where_classic_passes": 0,
+      "classic_fail": 0
+     },
+     "S4": {
+      "n": 126,
+      "fail": 0,
+      "fail_where_classic_passes": 0,
+      "classic_fail": 0
+     },
+     "S5": {
+      "n": 274,
+      "fail": 0,
+      "fail_where_classic_passes": 0,
+      "classic_fail": 0
+     },
+     "C2R": {
+      "n": 205,
+      "fail": 0,
+      "fail_where_classic_passes": 0,
+      "classic_fail": 0
+     },
+     "C2R-abs": {
+      "n": 205,
+      "fail": 77,
+      "fail_where_classic_passes": 0,
+      "classic_fail": 77
+     },
+     "C4R": {
+      "n": 146,
+      "fail": 0,
+      "fail_where_classic_passes": 0,
+      "classic_fail": 0
+     },
+     "C6R": {
+      "n": 205,
+      "fail": 36,
+      "fail_where_classic_passes": 6,
+      "classic_fail": 30
+     },
+     "C7R": {
+      "n": 205,
+      "fail": 16,
+      "fail_where_classic_passes": 2,
+      "classic_fail": 16
+     },
+     "L-C2": {
+      "n": 205,
+      "fail": 88,
+      "fail_where_classic_passes": 1,
+      "classic_fail": 87
+     },
+     "L-C4": {
+      "n": 205,
+      "fail": 53,
+      "fail_where_classic_passes": 2,
+      "classic_fail": 51
+     },
+     "L-C6": {
+      "n": 205,
+      "fail": 64,
+      "fail_where_classic_passes": 1,
+      "classic_fail": 65
+     },
+     "L-C6b": {
+      "n": 205,
+      "fail": 0,
+      "fail_where_classic_passes": 0,
+      "classic_fail": 0
+     },
+     "L-C7": {
+      "n": 205,
+      "fail": 47,
+      "fail_where_classic_passes": 5,
+      "classic_fail": 42
+     },
+     "R6_any_wc": 8,
+     "R6_literal_any": 85,
+     "N": 400
+    },
+    "goals": {
+     "G1_field_terrain_rms_Nm": 0.11003226521924864,
+     "G1_csl_field_terrain_rms_Nm": 0.12036508254905873,
+     "road_terrain_rms_Nm": 0.01207866667017248,
+     "G2_field_road_ratio": 9.109636702779994,
+     "tex_mean_adv_over_classic": 0.9999982017161909,
+     "G3_kick_to_texture_adv": 0.7413671586737467,
+     "G3_kick_to_texture_classic": 0.7415747932117728,
+     "G4_mod_cv_adv": 0.20498797613982392,
+     "G4_mod_cv_classic": 0.2049930299199177
+    }
+   },
+   "holdout": {
+    "P": {
+     "gain": 0.1,
+     "cap": 0.2,
+     "hp": 0.8,
+     "max_lam": 2.0,
+     "enh": false
+    },
+    "tally": {
+     "S1": {
+      "n": 1200,
+      "fail": 0,
+      "fail_where_classic_passes": 0,
+      "classic_fail": 0
+     },
+     "S2": {
+      "n": 1200,
+      "fail": 0,
+      "fail_where_classic_passes": 0,
+      "classic_fail": 0
+     },
+     "S3": {
+      "n": 1200,
+      "fail": 0,
+      "fail_where_classic_passes": 0,
+      "classic_fail": 0
+     },
+     "S4": {
+      "n": 413,
+      "fail": 0,
+      "fail_where_classic_passes": 0,
+      "classic_fail": 0
+     },
+     "S5": {
+      "n": 787,
+      "fail": 0,
+      "fail_where_classic_passes": 0,
+      "classic_fail": 0
+     },
+     "C2R": {
+      "n": 567,
+      "fail": 0,
+      "fail_where_classic_passes": 0,
+      "classic_fail": 0
+     },
+     "C2R-abs": {
+      "n": 567,
+      "fail": 190,
+      "fail_where_classic_passes": 0,
+      "classic_fail": 190
+     },
+     "C4R": {
+      "n": 439,
+      "fail": 0,
+      "fail_where_classic_passes": 0,
+      "classic_fail": 0
+     },
+     "C6R": {
+      "n": 567,
+      "fail": 86,
+      "fail_where_classic_passes": 16,
+      "classic_fail": 74
+     },
+     "C7R": {
+      "n": 567,
+      "fail": 51,
+      "fail_where_classic_passes": 11,
+      "classic_fail": 42
+     },
+     "L-C2": {
+      "n": 567,
+      "fail": 226,
+      "fail_where_classic_passes": 2,
+      "classic_fail": 224
+     },
+     "L-C4": {
+      "n": 567,
+      "fail": 174,
+      "fail_where_classic_passes": 19,
+      "classic_fail": 161
+     },
+     "L-C6": {
+      "n": 567,
+      "fail": 150,
+      "fail_where_classic_passes": 1,
+      "classic_fail": 152
+     },
+     "L-C6b": {
+      "n": 567,
+      "fail": 0,
+      "fail_where_classic_passes": 0,
+      "classic_fail": 0
+     },
+     "L-C7": {
+      "n": 567,
+      "fail": 138,
+      "fail_where_classic_passes": 6,
+      "classic_fail": 134
+     },
+     "R6_any_wc": 24,
+     "R6_literal_any": 214,
+     "N": 1200
+    },
+    "goals": {
+     "G1_field_terrain_rms_Nm": 0.10185310929790597,
+     "G1_csl_field_terrain_rms_Nm": 0.09981900937770412,
+     "road_terrain_rms_Nm": 0.013193458874214303,
+     "G2_field_road_ratio": 7.71997019651691,
+     "tex_mean_adv_over_classic": 0.9999980334922455,
+     "G3_kick_to_texture_adv": 0.689933084896018,
+     "G3_kick_to_texture_classic": 0.687642900833534,
+     "G4_mod_cv_adv": 0.20574470631114128,
+     "G4_mod_cv_classic": 0.20574470631114128
+    }
+   },
+   "csldd": {
+    "P": {
+     "gain": 0.1,
+     "cap": 0.2,
+     "hp": 0.8,
+     "max_lam": 2.0,
+     "enh": false
+    },
+    "tally": {
+     "S1": {
+      "n": 240,
+      "fail": 0,
+      "fail_where_classic_passes": 0,
+      "classic_fail": 0
+     },
+     "S2": {
+      "n": 240,
+      "fail": 0,
+      "fail_where_classic_passes": 0,
+      "classic_fail": 0
+     },
+     "S3": {
+      "n": 240,
+      "fail": 0,
+      "fail_where_classic_passes": 0,
+      "classic_fail": 0
+     },
+     "S4": {
+      "n": 78,
+      "fail": 0,
+      "fail_where_classic_passes": 0,
+      "classic_fail": 0
+     },
+     "S5": {
+      "n": 162,
+      "fail": 0,
+      "fail_where_classic_passes": 0,
+      "classic_fail": 0
+     },
+     "C2R": {
+      "n": 131,
+      "fail": 0,
+      "fail_where_classic_passes": 0,
+      "classic_fail": 0
+     },
+     "C2R-abs": {
+      "n": 131,
+      "fail": 12,
+      "fail_where_classic_passes": 0,
+      "classic_fail": 12
+     },
+     "C4R": {
+      "n": 127,
+      "fail": 0,
+      "fail_where_classic_passes": 0,
+      "classic_fail": 0
+     },
+     "C6R": {
+      "n": 131,
+      "fail": 26,
+      "fail_where_classic_passes": 5,
+      "classic_fail": 21
+     },
+     "C7R": {
+      "n": 131,
+      "fail": 10,
+      "fail_where_classic_passes": 4,
+      "classic_fail": 6
+     },
+     "L-C2": {
+      "n": 131,
+      "fail": 13,
+      "fail_where_classic_passes": 0,
+      "classic_fail": 13
+     },
+     "L-C4": {
+      "n": 131,
+      "fail": 53,
+      "fail_where_classic_passes": 6,
+      "classic_fail": 47
+     },
+     "L-C6": {
+      "n": 131,
+      "fail": 1,
+      "fail_where_classic_passes": 0,
+      "classic_fail": 2
+     },
+     "L-C6b": {
+      "n": 131,
+      "fail": 0,
+      "fail_where_classic_passes": 0,
+      "classic_fail": 0
+     },
+     "L-C7": {
+      "n": 131,
+      "fail": 45,
+      "fail_where_classic_passes": 3,
+      "classic_fail": 43
+     },
+     "R6_any_wc": 7,
+     "R6_literal_any": 19,
+     "N": 240
+    },
+    "goals": {
+     "G1_field_terrain_rms_Nm": 0.11433483252618051,
+     "G1_csl_field_terrain_rms_Nm": 0.11433483252618051,
+     "road_terrain_rms_Nm": 0.013839640600714721,
+     "G2_field_road_ratio": 8.261401854631682,
+     "tex_mean_adv_over_classic": 0.99999035766548,
+     "G3_kick_to_texture_adv": 0.7018706518140809,
+     "G3_kick_to_texture_classic": 0.701872361395525,
+     "G4_mod_cv_adv": 0.2078998699934732,
+     "G4_mod_cv_classic": 0.2077896161394293
+    }
+   },
+   "classic_holdout": {
+    "S1": {
+     "n": 1200,
+     "fail": 0,
+     "fail_where_classic_passes": 0,
+     "classic_fail": 0
+    },
+    "S2": {
+     "n": 1200,
+     "fail": 0,
+     "fail_where_classic_passes": 0,
+     "classic_fail": 0
+    },
+    "S3": {
+     "n": 1200,
+     "fail": 0,
+     "fail_where_classic_passes": 0,
+     "classic_fail": 0
+    },
+    "S4": {
+     "n": 413,
+     "fail": 0,
+     "fail_where_classic_passes": 0,
+     "classic_fail": 0
+    },
+    "S5": {
+     "n": 787,
+     "fail": 0,
+     "fail_where_classic_passes": 0,
+     "classic_fail": 0
+    },
+    "C2R": {
+     "n": 567,
+     "fail": 0,
+     "fail_where_classic_passes": 0,
+     "classic_fail": 0
+    },
+    "C2R-abs": {
+     "n": 567,
+     "fail": 190,
+     "fail_where_classic_passes": 0,
+     "classic_fail": 190
+    },
+    "C4R": {
+     "n": 439,
+     "fail": 0,
+     "fail_where_classic_passes": 0,
+     "classic_fail": 0
+    },
+    "C6R": {
+     "n": 567,
+     "fail": 74,
+     "fail_where_classic_passes": 0,
+     "classic_fail": 74
+    },
+    "C7R": {
+     "n": 567,
+     "fail": 42,
+     "fail_where_classic_passes": 0,
+     "classic_fail": 42
+    },
+    "L-C2": {
+     "n": 567,
+     "fail": 224,
+     "fail_where_classic_passes": 0,
+     "classic_fail": 224
+    },
+    "L-C4": {
+     "n": 567,
+     "fail": 161,
+     "fail_where_classic_passes": 0,
+     "classic_fail": 161
+    },
+    "L-C6": {
+     "n": 567,
+     "fail": 152,
+     "fail_where_classic_passes": 0,
+     "classic_fail": 152
+    },
+    "L-C6b": {
+     "n": 567,
+     "fail": 0,
+     "fail_where_classic_passes": 0,
+     "classic_fail": 0
+    },
+    "L-C7": {
+     "n": 567,
+     "fail": 134,
+     "fail_where_classic_passes": 0,
+     "classic_fail": 134
+    },
+    "R6_any_wc": 0,
+    "R6_literal_any": 190,
+    "N": 1200
+   },
+   "classic_csldd": {
+    "S1": {
+     "n": 240,
+     "fail": 0,
+     "fail_where_classic_passes": 0,
+     "classic_fail": 0
+    },
+    "S2": {
+     "n": 240,
+     "fail": 0,
+     "fail_where_classic_passes": 0,
+     "classic_fail": 0
+    },
+    "S3": {
+     "n": 240,
+     "fail": 0,
+     "fail_where_classic_passes": 0,
+     "classic_fail": 0
+    },
+    "S4": {
+     "n": 78,
+     "fail": 0,
+     "fail_where_classic_passes": 0,
+     "classic_fail": 0
+    },
+    "S5": {
+     "n": 162,
+     "fail": 0,
+     "fail_where_classic_passes": 0,
+     "classic_fail": 0
+    },
+    "C2R": {
+     "n": 131,
+     "fail": 0,
+     "fail_where_classic_passes": 0,
+     "classic_fail": 0
+    },
+    "C2R-abs": {
+     "n": 131,
+     "fail": 12,
+     "fail_where_classic_passes": 0,
+     "classic_fail": 12
+    },
+    "C4R": {
+     "n": 127,
+     "fail": 0,
+     "fail_where_classic_passes": 0,
+     "classic_fail": 0
+    },
+    "C6R": {
+     "n": 131,
+     "fail": 21,
+     "fail_where_classic_passes": 0,
+     "classic_fail": 21
+    },
+    "C7R": {
+     "n": 131,
+     "fail": 6,
+     "fail_where_classic_passes": 0,
+     "classic_fail": 6
+    },
+    "L-C2": {
+     "n": 131,
+     "fail": 13,
+     "fail_where_classic_passes": 0,
+     "classic_fail": 13
+    },
+    "L-C4": {
+     "n": 131,
+     "fail": 47,
+     "fail_where_classic_passes": 0,
+     "classic_fail": 47
+    },
+    "L-C6": {
+     "n": 131,
+     "fail": 2,
+     "fail_where_classic_passes": 0,
+     "classic_fail": 2
+    },
+    "L-C6b": {
+     "n": 131,
+     "fail": 0,
+     "fail_where_classic_passes": 0,
+     "classic_fail": 0
+    },
+    "L-C7": {
+     "n": 131,
+     "fail": 43,
+     "fail_where_classic_passes": 0,
+     "classic_fail": 43
+    },
+    "R6_any_wc": 0,
+    "R6_literal_any": 12,
+    "N": 240
+   },
+   "passed": false
+  },
+  {
+   "P": {
+    "gain": 0.1,
+    "cap": 0.3,
+    "hp": 0.8,
+    "max_lam": 2.0,
+    "enh": false
+   },
+   "train": {
+    "P": {
+     "gain": 0.1,
+     "cap": 0.3,
+     "hp": 0.8,
+     "max_lam": 2.0,
+     "enh": false
+    },
+    "tally": {
+     "S1": {
+      "n": 400,
+      "fail": 0,
+      "fail_where_classic_passes": 0,
+      "classic_fail": 0
+     },
+     "S2": {
+      "n": 400,
+      "fail": 0,
+      "fail_where_classic_passes": 0,
+      "classic_fail": 0
+     },
+     "S3": {
+      "n": 400,
+      "fail": 0,
+      "fail_where_classic_passes": 0,
+      "classic_fail": 0
+     },
+     "S4": {
+      "n": 126,
+      "fail": 0,
+      "fail_where_classic_passes": 0,
+      "classic_fail": 0
+     },
+     "S5": {
+      "n": 274,
+      "fail": 0,
+      "fail_where_classic_passes": 0,
+      "classic_fail": 0
+     },
+     "C2R": {
+      "n": 205,
+      "fail": 0,
+      "fail_where_classic_passes": 0,
+      "classic_fail": 0
+     },
+     "C2R-abs": {
+      "n": 205,
+      "fail": 77,
+      "fail_where_classic_passes": 0,
+      "classic_fail": 77
+     },
+     "C4R": {
+      "n": 146,
+      "fail": 0,
+      "fail_where_classic_passes": 0,
+      "classic_fail": 0
+     },
+     "C6R": {
+      "n": 205,
+      "fail": 36,
+      "fail_where_classic_passes": 6,
+      "classic_fail": 30
+     },
+     "C7R": {
+      "n": 205,
+      "fail": 16,
+      "fail_where_classic_passes": 2,
+      "classic_fail": 16
+     },
+     "L-C2": {
+      "n": 205,
+      "fail": 88,
+      "fail_where_classic_passes": 1,
+      "classic_fail": 87
+     },
+     "L-C4": {
+      "n": 205,
+      "fail": 53,
+      "fail_where_classic_passes": 2,
+      "classic_fail": 51
+     },
+     "L-C6": {
+      "n": 205,
+      "fail": 64,
+      "fail_where_classic_passes": 1,
+      "classic_fail": 65
+     },
+     "L-C6b": {
+      "n": 205,
+      "fail": 0,
+      "fail_where_classic_passes": 0,
+      "classic_fail": 0
+     },
+     "L-C7": {
+      "n": 205,
+      "fail": 47,
+      "fail_where_classic_passes": 5,
+      "classic_fail": 42
+     },
+     "R6_any_wc": 8,
+     "R6_literal_any": 85,
+     "N": 400
+    },
+    "goals": {
+     "G1_field_terrain_rms_Nm": 0.11003226521924864,
+     "G1_csl_field_terrain_rms_Nm": 0.12036508254905873,
+     "road_terrain_rms_Nm": 0.01207866667017248,
+     "G2_field_road_ratio": 9.109636702779994,
+     "tex_mean_adv_over_classic": 0.9999982017161909,
+     "G3_kick_to_texture_adv": 0.7413671586737467,
+     "G3_kick_to_texture_classic": 0.7415747932117728,
+     "G4_mod_cv_adv": 0.20498797613982392,
+     "G4_mod_cv_classic": 0.2049930299199177
+    }
+   },
+   "holdout": {
+    "P": {
+     "gain": 0.1,
+     "cap": 0.3,
+     "hp": 0.8,
+     "max_lam": 2.0,
+     "enh": false
+    },
+    "tally": {
+     "S1": {
+      "n": 1200,
+      "fail": 0,
+      "fail_where_classic_passes": 0,
+      "classic_fail": 0
+     },
+     "S2": {
+      "n": 1200,
+      "fail": 0,
+      "fail_where_classic_passes": 0,
+      "classic_fail": 0
+     },
+     "S3": {
+      "n": 1200,
+      "fail": 0,
+      "fail_where_classic_passes": 0,
+      "classic_fail": 0
+     },
+     "S4": {
+      "n": 413,
+      "fail": 0,
+      "fail_where_classic_passes": 0,
+      "classic_fail": 0
+     },
+     "S5": {
+      "n": 787,
+      "fail": 0,
+      "fail_where_classic_passes": 0,
+      "classic_fail": 0
+     },
+     "C2R": {
+      "n": 567,
+      "fail": 0,
+      "fail_where_classic_passes": 0,
+      "classic_fail": 0
+     },
+     "C2R-abs": {
+      "n": 567,
+      "fail": 190,
+      "fail_where_classic_passes": 0,
+      "classic_fail": 190
+     },
+     "C4R": {
+      "n": 439,
+      "fail": 0,
+      "fail_where_classic_passes": 0,
+      "classic_fail": 0
+     },
+     "C6R": {
+      "n": 567,
+      "fail": 86,
+      "fail_where_classic_passes": 16,
+      "classic_fail": 74
+     },
+     "C7R": {
+      "n": 567,
+      "fail": 51,
+      "fail_where_classic_passes": 11,
+      "classic_fail": 42
+     },
+     "L-C2": {
+      "n": 567,
+      "fail": 226,
+      "fail_where_classic_passes": 2,
+      "classic_fail": 224
+     },
+     "L-C4": {
+      "n": 567,
+      "fail": 174,
+      "fail_where_classic_passes": 19,
+      "classic_fail": 161
+     },
+     "L-C6": {
+      "n": 567,
+      "fail": 150,
+      "fail_where_classic_passes": 1,
+      "classic_fail": 152
+     },
+     "L-C6b": {
+      "n": 567,
+      "fail": 0,
+      "fail_where_classic_passes": 0,
+      "classic_fail": 0
+     },
+     "L-C7": {
+      "n": 567,
+      "fail": 138,
+      "fail_where_classic_passes": 6,
+      "classic_fail": 134
+     },
+     "R6_any_wc": 24,
+     "R6_literal_any": 214,
+     "N": 1200
+    },
+    "goals": {
+     "G1_field_terrain_rms_Nm": 0.10185310929790597,
+     "G1_csl_field_terrain_rms_Nm": 0.09981900937770412,
+     "road_terrain_rms_Nm": 0.013193458874214303,
+     "G2_field_road_ratio": 7.71997019651691,
+     "tex_mean_adv_over_classic": 0.9999980334922455,
+     "G3_kick_to_texture_adv": 0.689933084896018,
+     "G3_kick_to_texture_classic": 0.687642900833534,
+     "G4_mod_cv_adv": 0.20574470631114128,
+     "G4_mod_cv_classic": 0.20574470631114128
+    }
+   },
+   "csldd": {
+    "P": {
+     "gain": 0.1,
+     "cap": 0.3,
+     "hp": 0.8,
+     "max_lam": 2.0,
+     "enh": false
+    },
+    "tally": {
+     "S1": {
+      "n": 240,
+      "fail": 0,
+      "fail_where_classic_passes": 0,
+      "classic_fail": 0
+     },
+     "S2": {
+      "n": 240,
+      "fail": 0,
+      "fail_where_classic_passes": 0,
+      "classic_fail": 0
+     },
+     "S3": {
+      "n": 240,
+      "fail": 0,
+      "fail_where_classic_passes": 0,
+      "classic_fail": 0
+     },
+     "S4": {
+      "n": 78,
+      "fail": 0,
+      "fail_where_classic_passes": 0,
+      "classic_fail": 0
+     },
+     "S5": {
+      "n": 162,
+      "fail": 0,
+      "fail_where_classic_passes": 0,
+      "classic_fail": 0
+     },
+     "C2R": {
+      "n": 131,
+      "fail": 0,
+      "fail_where_classic_passes": 0,
+      "classic_fail": 0
+     },
+     "C2R-abs": {
+      "n": 131,
+      "fail": 12,
+      "fail_where_classic_passes": 0,
+      "classic_fail": 12
+     },
+     "C4R": {
+      "n": 127,
+      "fail": 0,
+      "fail_where_classic_passes": 0,
+      "classic_fail": 0
+     },
+     "C6R": {
+      "n": 131,
+      "fail": 26,
+      "fail_where_classic_passes": 5,
+      "classic_fail": 21
+     },
+     "C7R": {
+      "n": 131,
+      "fail": 10,
+      "fail_where_classic_passes": 4,
+      "classic_fail": 6
+     },
+     "L-C2": {
+      "n": 131,
+      "fail": 13,
+      "fail_where_classic_passes": 0,
+      "classic_fail": 13
+     },
+     "L-C4": {
+      "n": 131,
+      "fail": 53,
+      "fail_where_classic_passes": 6,
+      "classic_fail": 47
+     },
+     "L-C6": {
+      "n": 131,
+      "fail": 1,
+      "fail_where_classic_passes": 0,
+      "classic_fail": 2
+     },
+     "L-C6b": {
+      "n": 131,
+      "fail": 0,
+      "fail_where_classic_passes": 0,
+      "classic_fail": 0
+     },
+     "L-C7": {
+      "n": 131,
+      "fail": 45,
+      "fail_where_classic_passes": 3,
+      "classic_fail": 43
+     },
+     "R6_any_wc": 7,
+     "R6_literal_any": 19,
+     "N": 240
+    },
+    "goals": {
+     "G1_field_terrain_rms_Nm": 0.11433483252618051,
+     "G1_csl_field_terrain_rms_Nm": 0.11433483252618051,
+     "road_terrain_rms_Nm": 0.013839640600714721,
+     "G2_field_road_ratio": 8.261401854631682,
+     "tex_mean_adv_over_classic": 0.99999035766548,
+     "G3_kick_to_texture_adv": 0.7018706518140809,
+     "G3_kick_to_texture_classic": 0.701872361395525,
+     "G4_mod_cv_adv": 0.2078998699934732,
+     "G4_mod_cv_classic": 0.2077896161394293
+    }
+   },
+   "classic_holdout": {
+    "S1": {
+     "n": 1200,
+     "fail": 0,
+     "fail_where_classic_passes": 0,
+     "classic_fail": 0
+    },
+    "S2": {
+     "n": 1200,
+     "fail": 0,
+     "fail_where_classic_passes": 0,
+     "classic_fail": 0
+    },
+    "S3": {
+     "n": 1200,
+     "fail": 0,
+     "fail_where_classic_passes": 0,
+     "classic_fail": 0
+    },
+    "S4": {
+     "n": 413,
+     "fail": 0,
+     "fail_where_classic_passes": 0,
+     "classic_fail": 0
+    },
+    "S5": {
+     "n": 787,
+     "fail": 0,
+     "fail_where_classic_passes": 0,
+     "classic_fail": 0
+    },
+    "C2R": {
+     "n": 567,
+     "fail": 0,
+     "fail_where_classic_passes": 0,
+     "classic_fail": 0
+    },
+    "C2R-abs": {
+     "n": 567,
+     "fail": 190,
+     "fail_where_classic_passes": 0,
+     "classic_fail": 190
+    },
+    "C4R": {
+     "n": 439,
+     "fail": 0,
+     "fail_where_classic_passes": 0,
+     "classic_fail": 0
+    },
+    "C6R": {
+     "n": 567,
+     "fail": 74,
+     "fail_where_classic_passes": 0,
+     "classic_fail": 74
+    },
+    "C7R": {
+     "n": 567,
+     "fail": 42,
+     "fail_where_classic_passes": 0,
+     "classic_fail": 42
+    },
+    "L-C2": {
+     "n": 567,
+     "fail": 224,
+     "fail_where_classic_passes": 0,
+     "classic_fail": 224
+    },
+    "L-C4": {
+     "n": 567,
+     "fail": 161,
+     "fail_where_classic_passes": 0,
+     "classic_fail": 161
+    },
+    "L-C6": {
+     "n": 567,
+     "fail": 152,
+     "fail_where_classic_passes": 0,
+     "classic_fail": 152
+    },
+    "L-C6b": {
+     "n": 567,
+     "fail": 0,
+     "fail_where_classic_passes": 0,
+     "classic_fail": 0
+    },
+    "L-C7": {
+     "n": 567,
+     "fail": 134,
+     "fail_where_classic_passes": 0,
+     "classic_fail": 134
+    },
+    "R6_any_wc": 0,
+    "R6_literal_any": 190,
+    "N": 1200
+   },
+   "classic_csldd": {
+    "S1": {
+     "n": 240,
+     "fail": 0,
+     "fail_where_classic_passes": 0,
+     "classic_fail": 0
+    },
+    "S2": {
+     "n": 240,
+     "fail": 0,
+     "fail_where_classic_passes": 0,
+     "classic_fail": 0
+    },
+    "S3": {
+     "n": 240,
+     "fail": 0,
+     "fail_where_classic_passes": 0,
+     "classic_fail": 0
+    },
+    "S4": {
+     "n": 78,
+     "fail": 0,
+     "fail_where_classic_passes": 0,
+     "classic_fail": 0
+    },
+    "S5": {
+     "n": 162,
+     "fail": 0,
+     "fail_where_classic_passes": 0,
+     "classic_fail": 0
+    },
+    "C2R": {
+     "n": 131,
+     "fail": 0,
+     "fail_where_classic_passes": 0,
+     "classic_fail": 0
+    },
+    "C2R-abs": {
+     "n": 131,
+     "fail": 12,
+     "fail_where_classic_passes": 0,
+     "classic_fail": 12
+    },
+    "C4R": {
+     "n": 127,
+     "fail": 0,
+     "fail_where_classic_passes": 0,
+     "classic_fail": 0
+    },
+    "C6R": {
+     "n": 131,
+     "fail": 21,
+     "fail_where_classic_passes": 0,
+     "classic_fail": 21
+    },
+    "C7R": {
+     "n": 131,
+     "fail": 6,
+     "fail_where_classic_passes": 0,
+     "classic_fail": 6
+    },
+    "L-C2": {
+     "n": 131,
+     "fail": 13,
+     "fail_where_classic_passes": 0,
+     "classic_fail": 13
+    },
+    "L-C4": {
+     "n": 131,
+     "fail": 47,
+     "fail_where_classic_passes": 0,
+     "classic_fail": 47
+    },
+    "L-C6": {
+     "n": 131,
+     "fail": 2,
+     "fail_where_classic_passes": 0,
+     "classic_fail": 2
+    },
+    "L-C6b": {
+     "n": 131,
+     "fail": 0,
+     "fail_where_classic_passes": 0,
+     "classic_fail": 0
+    },
+    "L-C7": {
+     "n": 131,
+     "fail": 43,
+     "fail_where_classic_passes": 0,
+     "classic_fail": 43
+    },
+    "R6_any_wc": 0,
+    "R6_literal_any": 12,
+    "N": 240
+   },
+   "passed": false
+  },
+  {
+   "P": {
+    "gain": 0.1,
+    "cap": 0.12,
+    "hp": 0.8,
+    "max_lam": 2.0,
+    "enh": false
+   },
+   "train": {
+    "P": {
+     "gain": 0.1,
+     "cap": 0.12,
+     "hp": 0.8,
+     "max_lam": 2.0,
+     "enh": false
+    },
+    "tally": {
+     "S1": {
+      "n": 400,
+      "fail": 0,
+      "fail_where_classic_passes": 0,
+      "classic_fail": 0
+     },
+     "S2": {
+      "n": 400,
+      "fail": 0,
+      "fail_where_classic_passes": 0,
+      "classic_fail": 0
+     },
+     "S3": {
+      "n": 400,
+      "fail": 0,
+      "fail_where_classic_passes": 0,
+      "classic_fail": 0
+     },
+     "S4": {
+      "n": 126,
+      "fail": 0,
+      "fail_where_classic_passes": 0,
+      "classic_fail": 0
+     },
+     "S5": {
+      "n": 274,
+      "fail": 0,
+      "fail_where_classic_passes": 0,
+      "classic_fail": 0
+     },
+     "C2R": {
+      "n": 205,
+      "fail": 0,
+      "fail_where_classic_passes": 0,
+      "classic_fail": 0
+     },
+     "C2R-abs": {
+      "n": 205,
+      "fail": 77,
+      "fail_where_classic_passes": 0,
+      "classic_fail": 77
+     },
+     "C4R": {
+      "n": 146,
+      "fail": 0,
+      "fail_where_classic_passes": 0,
+      "classic_fail": 0
+     },
+     "C6R": {
+      "n": 205,
+      "fail": 36,
+      "fail_where_classic_passes": 6,
+      "classic_fail": 30
+     },
+     "C7R": {
+      "n": 205,
+      "fail": 16,
+      "fail_where_classic_passes": 2,
+      "classic_fail": 16
+     },
+     "L-C2": {
+      "n": 205,
+      "fail": 88,
+      "fail_where_classic_passes": 1,
+      "classic_fail": 87
+     },
+     "L-C4": {
+      "n": 205,
+      "fail": 53,
+      "fail_where_classic_passes": 2,
+      "classic_fail": 51
+     },
+     "L-C6": {
+      "n": 205,
+      "fail": 64,
+      "fail_where_classic_passes": 1,
+      "classic_fail": 65
+     },
+     "L-C6b": {
+      "n": 205,
+      "fail": 0,
+      "fail_where_classic_passes": 0,
+      "classic_fail": 0
+     },
+     "L-C7": {
+      "n": 205,
+      "fail": 47,
+      "fail_where_classic_passes": 5,
+      "classic_fail": 42
+     },
+     "R6_any_wc": 8,
+     "R6_literal_any": 85,
+     "N": 400
+    },
+    "goals": {
+     "G1_field_terrain_rms_Nm": 0.10930539010216346,
+     "G1_csl_field_terrain_rms_Nm": 0.11996235153255408,
+     "road_terrain_rms_Nm": 0.01207866667017248,
+     "G2_field_road_ratio": 9.04945827937171,
+     "tex_mean_adv_over_classic": 0.9999982197424444,
+     "G3_kick_to_texture_adv": 0.7413671586737467,
+     "G3_kick_to_texture_classic": 0.7415747932117728,
+     "G4_mod_cv_adv": 0.20498797613982392,
+     "G4_mod_cv_classic": 0.2049930299199177
+    }
+   },
+   "holdout": {
+    "P": {
+     "gain": 0.1,
+     "cap": 0.12,
+     "hp": 0.8,
+     "max_lam": 2.0,
+     "enh": false
+    },
+    "tally": {
+     "S1": {
+      "n": 1200,
+      "fail": 0,
+      "fail_where_classic_passes": 0,
+      "classic_fail": 0
+     },
+     "S2": {
+      "n": 1200,
+      "fail": 0,
+      "fail_where_classic_passes": 0,
+      "classic_fail": 0
+     },
+     "S3": {
+      "n": 1200,
+      "fail": 0,
+      "fail_where_classic_passes": 0,
+      "classic_fail": 0
+     },
+     "S4": {
+      "n": 413,
+      "fail": 0,
+      "fail_where_classic_passes": 0,
+      "classic_fail": 0
+     },
+     "S5": {
+      "n": 787,
+      "fail": 0,
+      "fail_where_classic_passes": 0,
+      "classic_fail": 0
+     },
+     "C2R": {
+      "n": 567,
+      "fail": 0,
+      "fail_where_classic_passes": 0,
+      "classic_fail": 0
+     },
+     "C2R-abs": {
+      "n": 567,
+      "fail": 190,
+      "fail_where_classic_passes": 0,
+      "classic_fail": 190
+     },
+     "C4R": {
+      "n": 439,
+      "fail": 0,
+      "fail_where_classic_passes": 0,
+      "classic_fail": 0
+     },
+     "C6R": {
+      "n": 567,
+      "fail": 86,
+      "fail_where_classic_passes": 16,
+      "classic_fail": 74
+     },
+     "C7R": {
+      "n": 567,
+      "fail": 51,
+      "fail_where_classic_passes": 11,
+      "classic_fail": 42
+     },
+     "L-C2": {
+      "n": 567,
+      "fail": 226,
+      "fail_where_classic_passes": 2,
+      "classic_fail": 224
+     },
+     "L-C4": {
+      "n": 567,
+      "fail": 174,
+      "fail_where_classic_passes": 19,
+      "classic_fail": 161
+     },
+     "L-C6": {
+      "n": 567,
+      "fail": 150,
+      "fail_where_classic_passes": 1,
+      "classic_fail": 152
+     },
+     "L-C6b": {
+      "n": 567,
+      "fail": 0,
+      "fail_where_classic_passes": 0,
+      "classic_fail": 0
+     },
+     "L-C7": {
+      "n": 567,
+      "fail": 138,
+      "fail_where_classic_passes": 6,
+      "classic_fail": 134
+     },
+     "R6_any_wc": 24,
+     "R6_literal_any": 214,
+     "N": 1200
+    },
+    "goals": {
+     "G1_field_terrain_rms_Nm": 0.10131858062758131,
+     "G1_csl_field_terrain_rms_Nm": 0.09917205922255981,
+     "road_terrain_rms_Nm": 0.013193458874214303,
+     "G2_field_road_ratio": 7.679455523645996,
+     "tex_mean_adv_over_classic": 0.9999980489071704,
+     "G3_kick_to_texture_adv": 0.6899330842086224,
+     "G3_kick_to_texture_classic": 0.687642900833534,
+     "G4_mod_cv_adv": 0.20574470631114128,
+     "G4_mod_cv_classic": 0.20574470631114128
+    }
+   },
+   "csldd": {
+    "P": {
+     "gain": 0.1,
+     "cap": 0.12,
+     "hp": 0.8,
+     "max_lam": 2.0,
+     "enh": false
+    },
+    "tally": {
+     "S1": {
+      "n": 240,
+      "fail": 0,
+      "fail_where_classic_passes": 0,
+      "classic_fail": 0
+     },
+     "S2": {
+      "n": 240,
+      "fail": 0,
+      "fail_where_classic_passes": 0,
+      "classic_fail": 0
+     },
+     "S3": {
+      "n": 240,
+      "fail": 0,
+      "fail_where_classic_passes": 0,
+      "classic_fail": 0
+     },
+     "S4": {
+      "n": 78,
+      "fail": 0,
+      "fail_where_classic_passes": 0,
+      "classic_fail": 0
+     },
+     "S5": {
+      "n": 162,
+      "fail": 0,
+      "fail_where_classic_passes": 0,
+      "classic_fail": 0
+     },
+     "C2R": {
+      "n": 131,
+      "fail": 0,
+      "fail_where_classic_passes": 0,
+      "classic_fail": 0
+     },
+     "C2R-abs": {
+      "n": 131,
+      "fail": 12,
+      "fail_where_classic_passes": 0,
+      "classic_fail": 12
+     },
+     "C4R": {
+      "n": 127,
+      "fail": 0,
+      "fail_where_classic_passes": 0,
+      "classic_fail": 0
+     },
+     "C6R": {
+      "n": 131,
+      "fail": 26,
+      "fail_where_classic_passes": 5,
+      "classic_fail": 21
+     },
+     "C7R": {
+      "n": 131,
+      "fail": 10,
+      "fail_where_classic_passes": 4,
+      "classic_fail": 6
+     },
+     "L-C2": {
+      "n": 131,
+      "fail": 13,
+      "fail_where_classic_passes": 0,
+      "classic_fail": 13
+     },
+     "L-C4": {
+      "n": 131,
+      "fail": 53,
+      "fail_where_classic_passes": 6,
+      "classic_fail": 47
+     },
+     "L-C6": {
+      "n": 131,
+      "fail": 1,
+      "fail_where_classic_passes": 0,
+      "classic_fail": 2
+     },
+     "L-C6b": {
+      "n": 131,
+      "fail": 0,
+      "fail_where_classic_passes": 0,
+      "classic_fail": 0
+     },
+     "L-C7": {
+      "n": 131,
+      "fail": 45,
+      "fail_where_classic_passes": 3,
+      "classic_fail": 43
+     },
+     "R6_any_wc": 7,
+     "R6_literal_any": 19,
+     "N": 240
+    },
+    "goals": {
+     "G1_field_terrain_rms_Nm": 0.11345107451489415,
+     "G1_csl_field_terrain_rms_Nm": 0.11345107451489415,
+     "road_terrain_rms_Nm": 0.013839640600714721,
+     "G2_field_road_ratio": 8.197544848746665,
+     "tex_mean_adv_over_classic": 0.999990402166639,
+     "G3_kick_to_texture_adv": 0.7018706518140809,
+     "G3_kick_to_texture_classic": 0.701872361395525,
+     "G4_mod_cv_adv": 0.2078998699934732,
+     "G4_mod_cv_classic": 0.2077896161394293
+    }
+   },
+   "classic_holdout": {
+    "S1": {
+     "n": 1200,
+     "fail": 0,
+     "fail_where_classic_passes": 0,
+     "classic_fail": 0
+    },
+    "S2": {
+     "n": 1200,
+     "fail": 0,
+     "fail_where_classic_passes": 0,
+     "classic_fail": 0
+    },
+    "S3": {
+     "n": 1200,
+     "fail": 0,
+     "fail_where_classic_passes": 0,
+     "classic_fail": 0
+    },
+    "S4": {
+     "n": 413,
+     "fail": 0,
+     "fail_where_classic_passes": 0,
+     "classic_fail": 0
+    },
+    "S5": {
+     "n": 787,
+     "fail": 0,
+     "fail_where_classic_passes": 0,
+     "classic_fail": 0
+    },
+    "C2R": {
+     "n": 567,
+     "fail": 0,
+     "fail_where_classic_passes": 0,
+     "classic_fail": 0
+    },
+    "C2R-abs": {
+     "n": 567,
+     "fail": 190,
+     "fail_where_classic_passes": 0,
+     "classic_fail": 190
+    },
+    "C4R": {
+     "n": 439,
+     "fail": 0,
+     "fail_where_classic_passes": 0,
+     "classic_fail": 0
+    },
+    "C6R": {
+     "n": 567,
+     "fail": 74,
+     "fail_where_classic_passes": 0,
+     "classic_fail": 74
+    },
+    "C7R": {
+     "n": 567,
+     "fail": 42,
+     "fail_where_classic_passes": 0,
+     "classic_fail": 42
+    },
+    "L-C2": {
+     "n": 567,
+     "fail": 224,
+     "fail_where_classic_passes": 0,
+     "classic_fail": 224
+    },
+    "L-C4": {
+     "n": 567,
+     "fail": 161,
+     "fail_where_classic_passes": 0,
+     "classic_fail": 161
+    },
+    "L-C6": {
+     "n": 567,
+     "fail": 152,
+     "fail_where_classic_passes": 0,
+     "classic_fail": 152
+    },
+    "L-C6b": {
+     "n": 567,
+     "fail": 0,
+     "fail_where_classic_passes": 0,
+     "classic_fail": 0
+    },
+    "L-C7": {
+     "n": 567,
+     "fail": 134,
+     "fail_where_classic_passes": 0,
+     "classic_fail": 134
+    },
+    "R6_any_wc": 0,
+    "R6_literal_any": 190,
+    "N": 1200
+   },
+   "classic_csldd": {
+    "S1": {
+     "n": 240,
+     "fail": 0,
+     "fail_where_classic_passes": 0,
+     "classic_fail": 0
+    },
+    "S2": {
+     "n": 240,
+     "fail": 0,
+     "fail_where_classic_passes": 0,
+     "classic_fail": 0
+    },
+    "S3": {
+     "n": 240,
+     "fail": 0,
+     "fail_where_classic_passes": 0,
+     "classic_fail": 0
+    },
+    "S4": {
+     "n": 78,
+     "fail": 0,
+     "fail_where_classic_passes": 0,
+     "classic_fail": 0
+    },
+    "S5": {
+     "n": 162,
+     "fail": 0,
+     "fail_where_classic_passes": 0,
+     "classic_fail": 0
+    },
+    "C2R": {
+     "n": 131,
+     "fail": 0,
+     "fail_where_classic_passes": 0,
+     "classic_fail": 0
+    },
+    "C2R-abs": {
+     "n": 131,
+     "fail": 12,
+     "fail_where_classic_passes": 0,
+     "classic_fail": 12
+    },
+    "C4R": {
+     "n": 127,
+     "fail": 0,
+     "fail_where_classic_passes": 0,
+     "classic_fail": 0
+    },
+    "C6R": {
+     "n": 131,
+     "fail": 21,
+     "fail_where_classic_passes": 0,
+     "classic_fail": 21
+    },
+    "C7R": {
+     "n": 131,
+     "fail": 6,
+     "fail_where_classic_passes": 0,
+     "classic_fail": 6
+    },
+    "L-C2": {
+     "n": 131,
+     "fail": 13,
+     "fail_where_classic_passes": 0,
+     "classic_fail": 13
+    },
+    "L-C4": {
+     "n": 131,
+     "fail": 47,
+     "fail_where_classic_passes": 0,
+     "classic_fail": 47
+    },
+    "L-C6": {
+     "n": 131,
+     "fail": 2,
+     "fail_where_classic_passes": 0,
+     "classic_fail": 2
+    },
+    "L-C6b": {
+     "n": 131,
+     "fail": 0,
+     "fail_where_classic_passes": 0,
+     "classic_fail": 0
+    },
+    "L-C7": {
+     "n": 131,
+     "fail": 43,
+     "fail_where_classic_passes": 0,
+     "classic_fail": 43
+    },
+    "R6_any_wc": 0,
+    "R6_literal_any": 12,
+    "N": 240
+   },
+   "passed": false
+  }
+ ],
+ "enhanced": null
+}

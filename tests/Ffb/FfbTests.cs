@@ -59,6 +59,7 @@ namespace FS25RealFFB.Tests
             CenteringModeTest();
             GpsAuthorityTest();
             PedalSafetyTest();
+            AdvancedFfbTests.Run(Ok);   // 0.20
             ContractConditionAdapter();
             ContractTorqueAdapter();
             TorqueModelLimits();
