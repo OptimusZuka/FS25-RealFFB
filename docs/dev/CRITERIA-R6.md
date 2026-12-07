@@ -121,3 +121,19 @@ Change (only this): **C2R-abs counts where Classic passes it** (Advanced must no
 Also fixed before the train run (design, not criteria): the Enhanced amplitude modulation is now mean-preserving
 (divided by its own 2 s running mean), because the smoke test showed a +4 % mean texture amplitude, which the
 goals forbid ("not just more vibration").
+
+## Round 6 result (literal) and extension R6-ext (written 2026-12-07, BEFORE R6-ext was run)
+
+Literal R6 result: on train, 6 of 90 candidates eligible (all detail gain 0.10, none Enhanced). The top 3 passed the
+1200-scenario holdout but failed the CSL DD set (7 of 240 failures where Classic passes = 2.9 % > 2 %; C6R and C7R,
+all on unassisted steering on field, where Classic itself is within 1 deg of the limits). By the selection rule both
+profiles are locked. This result is final for R6 and is reported as such.
+
+R6-ext (same criteria, same thresholds, same selection rule): a design hypothesis, not a criteria change. The
+generated ground detail should only represent the ground **below the game's own resolution**; wavelengths of ~1 m and
+more are already in the game's terrain and suspension (Classic bumps). R6 candidates included 1-4 m octaves and
+0.5-1.5 Hz high-pass, which is where the large slow deviations came from. R6-ext candidates:
+gain {0.10, 0.20, 0.30, 0.45, 0.60, 0.80} x cap {0.20, 0.30} x high-pass {3, 5 Hz} x max wavelength {0.5, 1.0 m}
+x texture {Classic, Enhanced}. Tuned on the same train set. Selection over all R6 + R6-ext train results, excluding the
+3 candidates that already failed validation. Validation on **new** sets never used before: holdout2 (1200 scenarios,
+seed 9241) and CSL DD2 (240 scenarios, seed 9377). At most 3 tries per profile, as before.
