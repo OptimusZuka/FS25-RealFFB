@@ -15,7 +15,7 @@ namespace FS25RealFFB
         public string PreferredInstance = "";   // 0.13: GUID de instancia do volante escolhido (duas bases iguais)
         public double VendorFfPercent = 100;    // 0.13: "FF %" no software/menu do fabricante (calibracao)
         public string TorqueAskedFor = "";      // 0.19: device (VVVV:PPPP) for which the "unknown torque" question was already shown
-        public string FfbMode = "classic";      // 0.20 (experimental): classic | conservative | enhanced (Advanced FFB)
+        public string FfbMode = "classic";      // 0.20 (experimental): classic | conservative | enhanced | structural (Advanced FFB)
         public bool FollowTakeOver = false;     // 0.19: turning the wheel firmly takes over from GPS/AI (advanced; off = the game keeps authority)
         public string TorqueSource = "";        // 0.13: de onde vem BaseNm: catalog | user | assumed
         // 0.17.1: resultado da medicao automatica do volante (WheelProbe), so vale para ProbeDevice
@@ -81,6 +81,7 @@ namespace FS25RealFFB
             string m = (v ?? "").Trim().ToLowerInvariant();
             if (m == "conservative" || m == "advanced") return "conservative";
             if (m == "enhanced") return "enhanced";
+            if (m == "structural") return "structural";
             return "classic";
         }
 

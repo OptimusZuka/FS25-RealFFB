@@ -41,3 +41,29 @@ for k, t_, a_, f_ in rows:
     out.append(f"                {{ {k}, {r(t_)}, {r(a_)}, {r(f_)} }},")
 out.append("            };")
 print("\n".join(out))
+
+
+# ---------------------------------------------------------------- round 7 (python tools/sim/make_parity.py r7)
+def r7_vectors():
+    import r7_sim as R7
+    P = dict(R7.R7_DEFAULT, bg=0.75, ks=0.5, kd=0.4, duck=0.5, hp_c=6.0)
+    A = R7.r7_state(1)
+    rows = []
+    for k in range(1200):
+        t = k * 0.005
+        fl = 20 + 5 * math.sin(t * 37) + 3 * math.sin(t * 91) + (8 if 400 <= k < 404 else 0)
+        fr = 21 + 4 * math.sin(t * 29 + 1) + 2 * math.sin(t * 120)
+        if 700 <= k < 720: fl = float("nan")
+        v = 6.0 if k < 1000 else 0.1
+        s_, d_, bg_, ov_ = R7.r7_step(A, P, 0.005, np.array([fl]), np.array([fr]), np.array([v]), np.array([False]),
+                                     np.array([0.6]), np.array([10.0]))
+        if k in (0, 1, 50, 399, 401, 405, 600, 710, 760, 999, 1100):
+            rows.append((k, s_[0], d_[0], bg_[0], ov_[0]))
+    print("            double[,] r7Cases = {   // step, structural, directional, bg, over")
+    for k, a, b, c, d in rows:
+        print(f"                {{ {k}, {r(a)}, {r(b)}, {r(c)}, {r(d)} }},")
+    print("            };")
+
+
+if len(sys.argv) > 1 and sys.argv[1] == "r7":
+    r7_vectors()

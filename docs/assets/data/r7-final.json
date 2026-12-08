@@ -1,0 +1,6761 @@
+{
+ "tried": [
+  {
+   "P": {
+    "mech": "keep",
+    "kd": 0.0,
+    "bg": 1.0,
+    "ks": 0.1,
+    "bg_n": 0.15,
+    "ks_n": 0.5,
+    "duck": 0.5,
+    "hp_c": 6.0
+   },
+   "train": {
+    "hydroT": {
+     "N": 100,
+     "A1": {
+      "n": 100,
+      "adv_fail": 0,
+      "classic_fail": 0,
+      "new": 0
+     },
+     "A3": {
+      "n": 100,
+      "adv_fail": 0,
+      "classic_fail": 0,
+      "new": 0
+     },
+     "A4": {
+      "n": 34,
+      "adv_fail": 0,
+      "classic_fail": 0,
+      "new": 0
+     },
+     "A5": {
+      "n": 66,
+      "adv_fail": 3,
+      "classic_fail": 6,
+      "new": 2
+     },
+     "C2R": {
+      "n": 0,
+      "wc": 0,
+      "classic_fail": 0
+     },
+     "C4R": {
+      "n": 0,
+      "wc": 0,
+      "classic_fail": 0
+     },
+     "C6R": {
+      "n": 0,
+      "wc": 0,
+      "classic_fail": 0
+     },
+     "C7R": {
+      "n": 0,
+      "wc": 0,
+      "classic_fail": 0
+     },
+     "new_abs": 2,
+     "reg_wc": 0,
+     "p1_new": 2.046992689772795,
+     "p1_classic_kick": 0.2691718783630177,
+     "p1_adv_kick": 2.700683045761614,
+     "p2_adv": 0.3412229895774044,
+     "p2_classic": -0.004914931898153833,
+     "p3_adv": 0.5917726003485009,
+     "p3_classic": 0.022288981322057963,
+     "budget": 0.26061049165541395,
+     "rest_adv": 106.42333321394867,
+     "rest_classic": 106.17339121945477,
+     "stops_adv": 6.403030303030302,
+     "stops_classic": 4.785833333333334
+    },
+    "tractorC": {
+     "N": 100,
+     "A1": {
+      "n": 100,
+      "adv_fail": 0,
+      "classic_fail": 0,
+      "new": 0
+     },
+     "A3": {
+      "n": 100,
+      "adv_fail": 5,
+      "classic_fail": 5,
+      "new": 2
+     },
+     "A4": {
+      "n": 29,
+      "adv_fail": 0,
+      "classic_fail": 0,
+      "new": 0
+     },
+     "A5": {
+      "n": 71,
+      "adv_fail": 0,
+      "classic_fail": 0,
+      "new": 0
+     },
+     "C2R": {
+      "n": 71,
+      "wc": 1,
+      "classic_fail": 0
+     },
+     "C4R": {
+      "n": 58,
+      "wc": 0,
+      "classic_fail": 0
+     },
+     "C6R": {
+      "n": 71,
+      "wc": 0,
+      "classic_fail": 15
+     },
+     "C7R": {
+      "n": 71,
+      "wc": 0,
+      "classic_fail": 2
+     },
+     "new_abs": 2,
+     "reg_wc": 1,
+     "p1_new": 0.05060978229109471,
+     "p1_classic_kick": 0.9258760897394638,
+     "p1_adv_kick": 0.18223979769430898,
+     "p2_adv": -0.11975006350621926,
+     "p2_classic": 0.010993297552824605,
+     "p3_adv": 0.004550600269037085,
+     "p3_classic": 0.2715065490779116,
+     "budget": 0.9133566442940128,
+     "rest_adv": 18.445858733168883,
+     "rest_classic": 18.45343225414275,
+     "stops_adv": 0.7273943661971831,
+     "stops_classic": 0.6633098591549298
+    },
+    "truck": {
+     "N": 100,
+     "A1": {
+      "n": 100,
+      "adv_fail": 0,
+      "classic_fail": 0,
+      "new": 0
+     },
+     "A3": {
+      "n": 100,
+      "adv_fail": 3,
+      "classic_fail": 3,
+      "new": 3
+     },
+     "A4": {
+      "n": 30,
+      "adv_fail": 0,
+      "classic_fail": 0,
+      "new": 0
+     },
+     "A5": {
+      "n": 70,
+      "adv_fail": 0,
+      "classic_fail": 0,
+      "new": 0
+     },
+     "C2R": {
+      "n": 70,
+      "wc": 0,
+      "classic_fail": 0
+     },
+     "C4R": {
+      "n": 51,
+      "wc": 0,
+      "classic_fail": 0
+     },
+     "C6R": {
+      "n": 70,
+      "wc": 1,
+      "classic_fail": 7
+     },
+     "C7R": {
+      "n": 70,
+      "wc": 0,
+      "classic_fail": 1
+     },
+     "new_abs": 3,
+     "reg_wc": 1,
+     "p1_new": 0.050503500068084836,
+     "p1_classic_kick": 0.9745583285262208,
+     "p1_adv_kick": 0.9997076322113103,
+     "p2_adv": -0.06321504574620254,
+     "p2_classic": -0.012233648178876375,
+     "p3_adv": 0.27270754190581226,
+     "p3_classic": 0.25840589333573233,
+     "budget": 0.9794668390951409,
+     "rest_adv": 30.042333280954374,
+     "rest_classic": 29.965862812756484,
+     "stops_adv": 0.7390714285714286,
+     "stops_classic": 0.7422142857142858
+    },
+    "quad": {
+     "N": 100,
+     "A1": {
+      "n": 100,
+      "adv_fail": 0,
+      "classic_fail": 0,
+      "new": 0
+     },
+     "A3": {
+      "n": 100,
+      "adv_fail": 2,
+      "classic_fail": 2,
+      "new": 1
+     },
+     "A4": {
+      "n": 28,
+      "adv_fail": 0,
+      "classic_fail": 0,
+      "new": 0
+     },
+     "A5": {
+      "n": 72,
+      "adv_fail": 0,
+      "classic_fail": 0,
+      "new": 0
+     },
+     "C2R": {
+      "n": 72,
+      "wc": 0,
+      "classic_fail": 0
+     },
+     "C4R": {
+      "n": 53,
+      "wc": 0,
+      "classic_fail": 0
+     },
+     "C6R": {
+      "n": 72,
+      "wc": 0,
+      "classic_fail": 10
+     },
+     "C7R": {
+      "n": 72,
+      "wc": 0,
+      "classic_fail": 4
+     },
+     "new_abs": 1,
+     "reg_wc": 0,
+     "p1_new": 0.0648133768818418,
+     "p1_classic_kick": 1.0634702957397777,
+     "p1_adv_kick": 1.1183115755040796,
+     "p2_adv": -0.07881774832825789,
+     "p2_classic": -0.0013387909929059869,
+     "p3_adv": 0.29589780635796653,
+     "p3_classic": 0.28431051532189566,
+     "budget": 0.9799079499749993,
+     "rest_adv": 30.42939603932658,
+     "rest_classic": 30.313352734307095,
+     "stops_adv": 0.8539583333333334,
+     "stops_classic": 0.8456250000000001
+    },
+    "artic": {
+     "N": 100,
+     "A1": {
+      "n": 100,
+      "adv_fail": 0,
+      "classic_fail": 0,
+      "new": 0
+     },
+     "A3": {
+      "n": 100,
+      "adv_fail": 0,
+      "classic_fail": 0,
+      "new": 0
+     },
+     "A4": {
+      "n": 37,
+      "adv_fail": 0,
+      "classic_fail": 0,
+      "new": 0
+     },
+     "A5": {
+      "n": 63,
+      "adv_fail": 0,
+      "classic_fail": 4,
+      "new": 0
+     },
+     "C2R": {
+      "n": 0,
+      "wc": 0,
+      "classic_fail": 0
+     },
+     "C4R": {
+      "n": 0,
+      "wc": 0,
+      "classic_fail": 0
+     },
+     "C6R": {
+      "n": 0,
+      "wc": 0,
+      "classic_fail": 0
+     },
+     "C7R": {
+      "n": 0,
+      "wc": 0,
+      "classic_fail": 0
+     },
+     "new_abs": 0,
+     "reg_wc": 0,
+     "p1_new": 1.8150857399789713,
+     "p1_classic_kick": 0.3116346160140868,
+     "p1_adv_kick": 2.4583039887633045,
+     "p2_adv": 0.3218198839516285,
+     "p2_classic": -0.008427440522152557,
+     "p3_adv": 0.5637707002364785,
+     "p3_classic": 0.030255671060683782,
+     "budget": 0.25703734115669385,
+     "rest_adv": 108.83625032813073,
+     "rest_classic": 109.16122520395324,
+     "stops_adv": 6.217380952380953,
+     "stops_classic": 4.001349206349207
+    },
+    "tracks": {
+     "N": 100,
+     "A1": {
+      "n": 100,
+      "adv_fail": 0,
+      "classic_fail": 0,
+      "new": 0
+     },
+     "A3": {
+      "n": 100,
+      "adv_fail": 0,
+      "classic_fail": 0,
+      "new": 0
+     },
+     "A4": {
+      "n": 41,
+      "adv_fail": 0,
+      "classic_fail": 0,
+      "new": 0
+     },
+     "A5": {
+      "n": 59,
+      "adv_fail": 2,
+      "classic_fail": 6,
+      "new": 2
+     },
+     "C2R": {
+      "n": 0,
+      "wc": 0,
+      "classic_fail": 0
+     },
+     "C4R": {
+      "n": 0,
+      "wc": 0,
+      "classic_fail": 0
+     },
+     "C6R": {
+      "n": 0,
+      "wc": 0,
+      "classic_fail": 0
+     },
+     "C7R": {
+      "n": 0,
+      "wc": 0,
+      "classic_fail": 0
+     },
+     "new_abs": 2,
+     "reg_wc": 0,
+     "p1_new": 2.1619086038142656,
+     "p1_classic_kick": 0.2519876000310346,
+     "p1_adv_kick": 2.7117643521340984,
+     "p2_adv": 0.34112970841921497,
+     "p2_classic": 0.024994619002289522,
+     "p3_adv": 0.5889218118383608,
+     "p3_classic": 0.020352089692293913,
+     "budget": 0.25361613906828573,
+     "rest_adv": 116.51676457751898,
+     "rest_classic": 115.87594104378178,
+     "stops_adv": 6.680084745762711,
+     "stops_classic": 4.589322033898306
+    },
+    "ALL": {
+     "N": 600,
+     "A1": {
+      "n": 600,
+      "adv_fail": 0,
+      "classic_fail": 0,
+      "new": 0
+     },
+     "A3": {
+      "n": 600,
+      "adv_fail": 10,
+      "classic_fail": 10,
+      "new": 6
+     },
+     "A4": {
+      "n": 199,
+      "adv_fail": 0,
+      "classic_fail": 0,
+      "new": 0
+     },
+     "A5": {
+      "n": 401,
+      "adv_fail": 5,
+      "classic_fail": 16,
+      "new": 4
+     },
+     "C2R": {
+      "n": 213,
+      "wc": 1,
+      "classic_fail": 0
+     },
+     "C4R": {
+      "n": 162,
+      "wc": 0,
+      "classic_fail": 0
+     },
+     "C6R": {
+      "n": 213,
+      "wc": 1,
+      "classic_fail": 32
+     },
+     "C7R": {
+      "n": 213,
+      "wc": 0,
+      "classic_fail": 7
+     },
+     "new_abs": 10,
+     "reg_wc": 2,
+     "p1_new": 0.20897823030933793,
+     "p1_classic_kick": 0.6089578504974063,
+     "p1_adv_kick": 1.3397775543892112,
+     "p2_adv": 0.06568556195669376,
+     "p2_classic": -0.0002655354019202682,
+     "p3_adv": 0.3423941764206171,
+     "p3_classic": 0.09928436752837881,
+     "budget": 0.6320563729086512,
+     "rest_adv": 65.73229099107176,
+     "rest_classic": 65.61507983472168,
+     "stops_adv": 3.4246508728179545,
+     "stops_classic": 2.490411471321696
+    }
+   },
+   "train_mw": {
+    "A1": 0.0,
+    "A3": 0.4497888211803591,
+    "A4": 0.0,
+    "A5": 24.975765088152656
+   },
+   "holdout": {
+    "T": {
+     "hydroT": {
+      "N": 200,
+      "A1": {
+       "n": 200,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A3": {
+       "n": 200,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A4": {
+       "n": 73,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A5": {
+       "n": 127,
+       "adv_fail": 1,
+       "classic_fail": 16,
+       "new": 1
+      },
+      "C2R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C4R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C6R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C7R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "new_abs": 1,
+      "reg_wc": 0,
+      "p1_new": 1.9838768481669273,
+      "p1_classic_kick": 0.30546172371094016,
+      "p1_adv_kick": 2.4583538313452413,
+      "p2_adv": 0.3665511607423616,
+      "p2_classic": -0.006435399429406243,
+      "p3_adv": 0.5372047501960661,
+      "p3_classic": 0.031335308302654914,
+      "budget": 0.25717936135852926,
+      "rest_adv": 115.60897154350943,
+      "rest_classic": 116.14421111907346,
+      "stops_adv": 6.388228346456693,
+      "stops_classic": 4.250000000000001
+     },
+     "tractorC": {
+      "N": 200,
+      "A1": {
+       "n": 200,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A3": {
+       "n": 200,
+       "adv_fail": 7,
+       "classic_fail": 6,
+       "new": 5
+      },
+      "A4": {
+       "n": 62,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A5": {
+       "n": 138,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "C2R": {
+       "n": 138,
+       "wc": 7,
+       "classic_fail": 0
+      },
+      "C4R": {
+       "n": 98,
+       "wc": 2,
+       "classic_fail": 0
+      },
+      "C6R": {
+       "n": 138,
+       "wc": 0,
+       "classic_fail": 17
+      },
+      "C7R": {
+       "n": 138,
+       "wc": 0,
+       "classic_fail": 4
+      },
+      "new_abs": 5,
+      "reg_wc": 7,
+      "p1_new": 0.06247406224931809,
+      "p1_classic_kick": 0.9662438380070159,
+      "p1_adv_kick": 0.21738948703759298,
+      "p2_adv": -0.055075854988963904,
+      "p2_classic": -0.013974665628429608,
+      "p3_adv": 0.00827910081720697,
+      "p3_classic": 0.2919119807153463,
+      "budget": 0.9120541025137845,
+      "rest_adv": 34.545903025866515,
+      "rest_classic": 33.91640257614059,
+      "stops_adv": 1.3378623188405796,
+      "stops_classic": 1.240217391304348
+     },
+     "truck": {
+      "N": 200,
+      "A1": {
+       "n": 200,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A3": {
+       "n": 200,
+       "adv_fail": 7,
+       "classic_fail": 7,
+       "new": 5
+      },
+      "A4": {
+       "n": 71,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A5": {
+       "n": 129,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "C2R": {
+       "n": 129,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C4R": {
+       "n": 97,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C6R": {
+       "n": 129,
+       "wc": 0,
+       "classic_fail": 14
+      },
+      "C7R": {
+       "n": 129,
+       "wc": 0,
+       "classic_fail": 5
+      },
+      "new_abs": 5,
+      "reg_wc": 0,
+      "p1_new": 0.0528779687266364,
+      "p1_classic_kick": 0.9659616858239416,
+      "p1_adv_kick": 0.98772707133131,
+      "p2_adv": -0.0192817147333144,
+      "p2_classic": 0.0011864465682955845,
+      "p3_adv": 0.2763125180671277,
+      "p3_classic": 0.2720490480830705,
+      "budget": 0.9938748450533861,
+      "rest_adv": 30.71654754114313,
+      "rest_classic": 30.68123413101124,
+      "stops_adv": 0.9932170542635659,
+      "stops_classic": 0.9973255813953489
+     },
+     "quad": {
+      "N": 200,
+      "A1": {
+       "n": 200,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A3": {
+       "n": 200,
+       "adv_fail": 10,
+       "classic_fail": 9,
+       "new": 6
+      },
+      "A4": {
+       "n": 71,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A5": {
+       "n": 129,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "C2R": {
+       "n": 129,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C4R": {
+       "n": 87,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C6R": {
+       "n": 129,
+       "wc": 0,
+       "classic_fail": 15
+      },
+      "C7R": {
+       "n": 129,
+       "wc": 0,
+       "classic_fail": 8
+      },
+      "new_abs": 6,
+      "reg_wc": 0,
+      "p1_new": 0.07224392000839888,
+      "p1_classic_kick": 0.9694603767589036,
+      "p1_adv_kick": 0.995517451949163,
+      "p2_adv": -0.017724523361881007,
+      "p2_classic": -0.013501135986292427,
+      "p3_adv": 0.2920614706795277,
+      "p3_classic": 0.284538436815552,
+      "budget": 0.9935314439793278,
+      "rest_adv": 34.40307051200318,
+      "rest_classic": 34.349378674786834,
+      "stops_adv": 0.9162790697674418,
+      "stops_classic": 0.921937984496124
+     },
+     "artic": {
+      "N": 200,
+      "A1": {
+       "n": 200,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A3": {
+       "n": 200,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A4": {
+       "n": 58,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A5": {
+       "n": 142,
+       "adv_fail": 2,
+       "classic_fail": 15,
+       "new": 2
+      },
+      "C2R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C4R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C6R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C7R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "new_abs": 2,
+      "reg_wc": 0,
+      "p1_new": 2.2477357565846043,
+      "p1_classic_kick": 0.2896392312931314,
+      "p1_adv_kick": 2.6640822024373865,
+      "p2_adv": 0.33996208940127337,
+      "p2_classic": 0.009706726619578278,
+      "p3_adv": 0.5465745637591162,
+      "p3_classic": 0.027562249055639927,
+      "budget": 0.27204484273264673,
+      "rest_adv": 116.0525010793856,
+      "rest_classic": 116.20443809875985,
+      "stops_adv": 6.2247183098591545,
+      "stops_classic": 4.451619718309859
+     },
+     "tracks": {
+      "N": 200,
+      "A1": {
+       "n": 200,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A3": {
+       "n": 200,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A4": {
+       "n": 75,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A5": {
+       "n": 125,
+       "adv_fail": 0,
+       "classic_fail": 15,
+       "new": 0
+      },
+      "C2R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C4R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C6R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C7R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "new_abs": 0,
+      "reg_wc": 0,
+      "p1_new": 2.320084313282704,
+      "p1_classic_kick": 0.3078005707457302,
+      "p1_adv_kick": 2.641911188612748,
+      "p2_adv": 0.37089607457023616,
+      "p2_classic": 0.014289627790979581,
+      "p3_adv": 0.546641706008428,
+      "p3_classic": 0.02857505419700706,
+      "budget": 0.2521653478769926,
+      "rest_adv": 118.68428566997726,
+      "rest_classic": 118.81646718713839,
+      "stops_adv": 6.366440000000001,
+      "stops_classic": 4.43176
+     },
+     "ALL": {
+      "N": 1200,
+      "A1": {
+       "n": 1200,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A3": {
+       "n": 1200,
+       "adv_fail": 24,
+       "classic_fail": 22,
+       "new": 16
+      },
+      "A4": {
+       "n": 410,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A5": {
+       "n": 790,
+       "adv_fail": 3,
+       "classic_fail": 46,
+       "new": 3
+      },
+      "C2R": {
+       "n": 396,
+       "wc": 7,
+       "classic_fail": 0
+      },
+      "C4R": {
+       "n": 282,
+       "wc": 2,
+       "classic_fail": 0
+      },
+      "C6R": {
+       "n": 396,
+       "wc": 0,
+       "classic_fail": 46
+      },
+      "C7R": {
+       "n": 396,
+       "wc": 0,
+       "classic_fail": 17
+      },
+      "new_abs": 19,
+      "reg_wc": 7,
+      "p1_new": 0.471997238127968,
+      "p1_classic_kick": 0.5495806070475417,
+      "p1_adv_kick": 1.4536351556675524,
+      "p2_adv": 0.1310884205344884,
+      "p2_classic": -0.001752598730925093,
+      "p3_adv": 0.33890198039100305,
+      "p3_classic": 0.09447948596139218,
+      "budget": 0.6313588830418795,
+      "rest_adv": 74.89252606895072,
+      "rest_classic": 74.9022987696125,
+      "stops_adv": 3.698696202531646,
+      "stops_classic": 2.7146645569620254
+     }
+    },
+    "mw": {
+     "A1": 0.0,
+     "A3": 0.37316796405895847,
+     "A4": 0.0,
+     "A5": 20.017703118228553
+    },
+    "NB": {
+     "per_class": {
+      "hydroT": {
+       "new_abs": 8,
+       "reg_wc": 0
+      },
+      "tractorC": {
+       "new_abs": 2,
+       "reg_wc": 4
+      },
+      "truck": {
+       "new_abs": 4,
+       "reg_wc": 2
+      },
+      "quad": {
+       "new_abs": 9,
+       "reg_wc": 3
+      },
+      "artic": {
+       "new_abs": 14,
+       "reg_wc": 0
+      },
+      "tracks": {
+       "new_abs": 11,
+       "reg_wc": 0
+      }
+     },
+     "worst": {
+      "A1": 0.0,
+      "A3": 1.278430993665066,
+      "A4": 0.0,
+      "A5": 22.312676626150804
+     }
+    },
+    "literal": false,
+    "r7a": false,
+    "classic": {
+     "hydroT": {
+      "N": 200,
+      "A1": {
+       "n": 200,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A3": {
+       "n": 200,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A4": {
+       "n": 73,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A5": {
+       "n": 127,
+       "adv_fail": 16,
+       "classic_fail": 16,
+       "new": 0
+      },
+      "C2R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C4R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C6R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C7R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "new_abs": 0,
+      "reg_wc": 0,
+      "p1_new": 0.0,
+      "p1_classic_kick": 0.30546172371094016,
+      "p1_adv_kick": 0.30546172371094016,
+      "p2_adv": -0.006435399429406243,
+      "p2_classic": -0.006435399429406243,
+      "p3_adv": 0.031335308302654914,
+      "p3_classic": 0.031335308302654914,
+      "budget": 1.0,
+      "rest_adv": 116.14421111907346,
+      "rest_classic": 116.14421111907346,
+      "stops_adv": 4.250000000000001,
+      "stops_classic": 4.250000000000001
+     },
+     "tractorC": {
+      "N": 200,
+      "A1": {
+       "n": 200,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A3": {
+       "n": 200,
+       "adv_fail": 6,
+       "classic_fail": 6,
+       "new": 0
+      },
+      "A4": {
+       "n": 62,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A5": {
+       "n": 138,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "C2R": {
+       "n": 138,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C4R": {
+       "n": 98,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C6R": {
+       "n": 138,
+       "wc": 0,
+       "classic_fail": 17
+      },
+      "C7R": {
+       "n": 138,
+       "wc": 0,
+       "classic_fail": 4
+      },
+      "new_abs": 0,
+      "reg_wc": 0,
+      "p1_new": 0.0,
+      "p1_classic_kick": 0.9662438380070159,
+      "p1_adv_kick": 0.9662438380070159,
+      "p2_adv": -0.013974665628429608,
+      "p2_classic": -0.013974665628429608,
+      "p3_adv": 0.2919119807153463,
+      "p3_classic": 0.2919119807153463,
+      "budget": 1.0,
+      "rest_adv": 33.91640257614059,
+      "rest_classic": 33.91640257614059,
+      "stops_adv": 1.240217391304348,
+      "stops_classic": 1.240217391304348
+     },
+     "truck": {
+      "N": 200,
+      "A1": {
+       "n": 200,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A3": {
+       "n": 200,
+       "adv_fail": 7,
+       "classic_fail": 7,
+       "new": 0
+      },
+      "A4": {
+       "n": 71,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A5": {
+       "n": 129,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "C2R": {
+       "n": 129,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C4R": {
+       "n": 97,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C6R": {
+       "n": 129,
+       "wc": 0,
+       "classic_fail": 14
+      },
+      "C7R": {
+       "n": 129,
+       "wc": 0,
+       "classic_fail": 5
+      },
+      "new_abs": 0,
+      "reg_wc": 0,
+      "p1_new": 0.0,
+      "p1_classic_kick": 0.9659616858239416,
+      "p1_adv_kick": 0.9659616858239416,
+      "p2_adv": 0.0011864465682955845,
+      "p2_classic": 0.0011864465682955845,
+      "p3_adv": 0.2720490480830705,
+      "p3_classic": 0.2720490480830705,
+      "budget": 1.0,
+      "rest_adv": 30.68123413101124,
+      "rest_classic": 30.68123413101124,
+      "stops_adv": 0.9973255813953489,
+      "stops_classic": 0.9973255813953489
+     },
+     "quad": {
+      "N": 200,
+      "A1": {
+       "n": 200,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A3": {
+       "n": 200,
+       "adv_fail": 9,
+       "classic_fail": 9,
+       "new": 0
+      },
+      "A4": {
+       "n": 71,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A5": {
+       "n": 129,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "C2R": {
+       "n": 129,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C4R": {
+       "n": 87,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C6R": {
+       "n": 129,
+       "wc": 0,
+       "classic_fail": 15
+      },
+      "C7R": {
+       "n": 129,
+       "wc": 0,
+       "classic_fail": 8
+      },
+      "new_abs": 0,
+      "reg_wc": 0,
+      "p1_new": 0.0,
+      "p1_classic_kick": 0.9694603767589036,
+      "p1_adv_kick": 0.9694603767589036,
+      "p2_adv": -0.013501135986292427,
+      "p2_classic": -0.013501135986292427,
+      "p3_adv": 0.284538436815552,
+      "p3_classic": 0.284538436815552,
+      "budget": 1.0,
+      "rest_adv": 34.349378674786834,
+      "rest_classic": 34.349378674786834,
+      "stops_adv": 0.921937984496124,
+      "stops_classic": 0.921937984496124
+     },
+     "artic": {
+      "N": 200,
+      "A1": {
+       "n": 200,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A3": {
+       "n": 200,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A4": {
+       "n": 58,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A5": {
+       "n": 142,
+       "adv_fail": 15,
+       "classic_fail": 15,
+       "new": 0
+      },
+      "C2R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C4R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C6R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C7R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "new_abs": 0,
+      "reg_wc": 0,
+      "p1_new": 0.0,
+      "p1_classic_kick": 0.2896392312931314,
+      "p1_adv_kick": 0.2896392312931314,
+      "p2_adv": 0.009706726619578278,
+      "p2_classic": 0.009706726619578278,
+      "p3_adv": 0.027562249055639927,
+      "p3_classic": 0.027562249055639927,
+      "budget": 1.0,
+      "rest_adv": 116.20443809875985,
+      "rest_classic": 116.20443809875985,
+      "stops_adv": 4.451619718309859,
+      "stops_classic": 4.451619718309859
+     },
+     "tracks": {
+      "N": 200,
+      "A1": {
+       "n": 200,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A3": {
+       "n": 200,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A4": {
+       "n": 75,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A5": {
+       "n": 125,
+       "adv_fail": 15,
+       "classic_fail": 15,
+       "new": 0
+      },
+      "C2R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C4R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C6R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C7R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "new_abs": 0,
+      "reg_wc": 0,
+      "p1_new": 0.0,
+      "p1_classic_kick": 0.3078005707457302,
+      "p1_adv_kick": 0.3078005707457302,
+      "p2_adv": 0.014289627790979581,
+      "p2_classic": 0.014289627790979581,
+      "p3_adv": 0.02857505419700706,
+      "p3_classic": 0.02857505419700706,
+      "budget": 1.0,
+      "rest_adv": 118.81646718713839,
+      "rest_classic": 118.81646718713839,
+      "stops_adv": 4.43176,
+      "stops_classic": 4.43176
+     },
+     "ALL": {
+      "N": 1200,
+      "A1": {
+       "n": 1200,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A3": {
+       "n": 1200,
+       "adv_fail": 22,
+       "classic_fail": 22,
+       "new": 0
+      },
+      "A4": {
+       "n": 410,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A5": {
+       "n": 790,
+       "adv_fail": 46,
+       "classic_fail": 46,
+       "new": 0
+      },
+      "C2R": {
+       "n": 396,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C4R": {
+       "n": 282,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C6R": {
+       "n": 396,
+       "wc": 0,
+       "classic_fail": 46
+      },
+      "C7R": {
+       "n": 396,
+       "wc": 0,
+       "classic_fail": 17
+      },
+      "new_abs": 0,
+      "reg_wc": 0,
+      "p1_new": 0.0,
+      "p1_classic_kick": 0.5495806070475417,
+      "p1_adv_kick": 0.5495806070475417,
+      "p2_adv": -0.001752598730925093,
+      "p2_classic": -0.001752598730925093,
+      "p3_adv": 0.09447948596139218,
+      "p3_classic": 0.09447948596139218,
+      "budget": 1.0,
+      "rest_adv": 74.9022987696125,
+      "rest_classic": 74.9022987696125,
+      "stops_adv": 2.7146645569620254,
+      "stops_classic": 2.7146645569620254
+     }
+    }
+   },
+   "csldd": {
+    "T": {
+     "hydroT": {
+      "N": 50,
+      "A1": {
+       "n": 50,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A3": {
+       "n": 50,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A4": {
+       "n": 12,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A5": {
+       "n": 38,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "C2R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C4R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C6R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C7R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "new_abs": 0,
+      "reg_wc": 0,
+      "p1_new": 2.2981968548463927,
+      "p1_classic_kick": 0.29709788137832605,
+      "p1_adv_kick": 2.945770494128639,
+      "p2_adv": 0.36165574130277534,
+      "p2_classic": 0.028812058981954186,
+      "p3_adv": 0.5474060886910903,
+      "p3_classic": 0.02748234934491008,
+      "budget": 0.23549731205184674,
+      "rest_adv": 110.03402938017284,
+      "rest_classic": 110.13265855898288,
+      "stops_adv": 6.286315789473685,
+      "stops_classic": 3.4138157894736842
+     },
+     "tractorC": {
+      "N": 50,
+      "A1": {
+       "n": 50,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A3": {
+       "n": 50,
+       "adv_fail": 2,
+       "classic_fail": 2,
+       "new": 1
+      },
+      "A4": {
+       "n": 16,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A5": {
+       "n": 34,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "C2R": {
+       "n": 34,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C4R": {
+       "n": 33,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C6R": {
+       "n": 34,
+       "wc": 0,
+       "classic_fail": 1
+      },
+      "C7R": {
+       "n": 34,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "new_abs": 1,
+      "reg_wc": 0,
+      "p1_new": 0.055035078042339744,
+      "p1_classic_kick": 1.0040178543933123,
+      "p1_adv_kick": 0.3108862348231543,
+      "p2_adv": -0.09985911595265942,
+      "p2_classic": -0.02816181600452166,
+      "p3_adv": 0.019563521377323638,
+      "p3_classic": 0.29213888181146774,
+      "budget": 0.9298345300586454,
+      "rest_adv": 7.434514025216618,
+      "rest_classic": 7.51596341956836,
+      "stops_adv": 0.01397058823529412,
+      "stops_classic": 0.015294117647058824
+     },
+     "truck": {
+      "N": 50,
+      "A1": {
+       "n": 50,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A3": {
+       "n": 50,
+       "adv_fail": 3,
+       "classic_fail": 3,
+       "new": 2
+      },
+      "A4": {
+       "n": 21,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A5": {
+       "n": 29,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "C2R": {
+       "n": 29,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C4R": {
+       "n": 24,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C6R": {
+       "n": 29,
+       "wc": 0,
+       "classic_fail": 2
+      },
+      "C7R": {
+       "n": 29,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "new_abs": 2,
+      "reg_wc": 0,
+      "p1_new": 0.06647997441656744,
+      "p1_classic_kick": 0.8477637052321777,
+      "p1_adv_kick": 0.8651396099521733,
+      "p2_adv": -0.01570663976514444,
+      "p2_classic": 0.005319295484505016,
+      "p3_adv": 0.2456207895654206,
+      "p3_classic": 0.24000155397203007,
+      "budget": 0.9904272276840271,
+      "rest_adv": 28.09692916159191,
+      "rest_classic": 27.949638218213924,
+      "stops_adv": 0.027931034482758625,
+      "stops_classic": 0.026724137931034488
+     },
+     "quad": {
+      "N": 50,
+      "A1": {
+       "n": 50,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A3": {
+       "n": 50,
+       "adv_fail": 4,
+       "classic_fail": 4,
+       "new": 1
+      },
+      "A4": {
+       "n": 19,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A5": {
+       "n": 31,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "C2R": {
+       "n": 31,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C4R": {
+       "n": 30,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C6R": {
+       "n": 31,
+       "wc": 1,
+       "classic_fail": 1
+      },
+      "C7R": {
+       "n": 31,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "new_abs": 1,
+      "reg_wc": 1,
+      "p1_new": 0.07392506857961675,
+      "p1_classic_kick": 0.9217135598912771,
+      "p1_adv_kick": 0.9323839756449495,
+      "p2_adv": -0.04037605526149091,
+      "p2_classic": -0.008534082126621675,
+      "p3_adv": 0.2523297103621338,
+      "p3_classic": 0.2453060151591847,
+      "budget": 0.9918487712591243,
+      "rest_adv": 9.643428540739466,
+      "rest_classic": 9.63953289127518,
+      "stops_adv": 0.017741935483870968,
+      "stops_classic": 0.01709677419354839
+     },
+     "artic": {
+      "N": 50,
+      "A1": {
+       "n": 50,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A3": {
+       "n": 50,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A4": {
+       "n": 21,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A5": {
+       "n": 29,
+       "adv_fail": 2,
+       "classic_fail": 1,
+       "new": 2
+      },
+      "C2R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C4R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C6R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C7R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "new_abs": 2,
+      "reg_wc": 0,
+      "p1_new": 1.900836052872124,
+      "p1_classic_kick": 0.31336002013701236,
+      "p1_adv_kick": 2.6371499456314877,
+      "p2_adv": 0.2809352933078362,
+      "p2_classic": -0.06486217146457156,
+      "p3_adv": 0.5358378097253349,
+      "p3_classic": 0.03477840665418362,
+      "budget": 0.2886866461388916,
+      "rest_adv": 117.17074645504438,
+      "rest_classic": 116.53103272554732,
+      "stops_adv": 5.677586206896553,
+      "stops_classic": 2.5170689655172422
+     },
+     "tracks": {
+      "N": 50,
+      "A1": {
+       "n": 50,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A3": {
+       "n": 50,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A4": {
+       "n": 21,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A5": {
+       "n": 29,
+       "adv_fail": 0,
+       "classic_fail": 1,
+       "new": 0
+      },
+      "C2R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C4R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C6R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C7R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "new_abs": 0,
+      "reg_wc": 0,
+      "p1_new": 1.6285036166349256,
+      "p1_classic_kick": 0.3157319891022974,
+      "p1_adv_kick": 2.377091421987476,
+      "p2_adv": 0.27791707243304936,
+      "p2_classic": -0.04369412205024611,
+      "p3_adv": 0.4899771227189138,
+      "p3_classic": 0.026293774694503676,
+      "budget": 0.23622443326380044,
+      "rest_adv": 128.0650199304003,
+      "rest_classic": 128.10616870616408,
+      "stops_adv": 6.453793103448277,
+      "stops_classic": 2.8270689655172414
+     },
+     "ALL": {
+      "N": 300,
+      "A1": {
+       "n": 300,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A3": {
+       "n": 300,
+       "adv_fail": 9,
+       "classic_fail": 9,
+       "new": 4
+      },
+      "A4": {
+       "n": 110,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A5": {
+       "n": 190,
+       "adv_fail": 2,
+       "classic_fail": 2,
+       "new": 2
+      },
+      "C2R": {
+       "n": 94,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C4R": {
+       "n": 87,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C6R": {
+       "n": 94,
+       "wc": 1,
+       "classic_fail": 4
+      },
+      "C7R": {
+       "n": 94,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "new_abs": 6,
+      "reg_wc": 1,
+      "p1_new": 0.49663065411997875,
+      "p1_classic_kick": 0.5757069642153521,
+      "p1_adv_kick": 1.1746918921468958,
+      "p2_adv": 0.1022798694174489,
+      "p2_classic": -0.023448973205482514,
+      "p3_adv": 0.278102731699543,
+      "p3_classic": 0.10409444489150552,
+      "budget": 0.621929782658693,
+      "rest_adv": 66.62979499437327,
+      "rest_classic": 66.54961921570546,
+      "stops_adv": 3.1185526315789467,
+      "stops_classic": 1.5080526315789473
+     }
+    },
+    "mw": {
+     "A1": 0.0,
+     "A3": 0.20474054254518137,
+     "A4": 0.0,
+     "A5": 0.0
+    },
+    "NB": {
+     "per_class": {
+      "hydroT": {
+       "new_abs": 1,
+       "reg_wc": 0
+      },
+      "tractorC": {
+       "new_abs": 1,
+       "reg_wc": 2
+      },
+      "truck": {
+       "new_abs": 3,
+       "reg_wc": 1
+      },
+      "quad": {
+       "new_abs": 2,
+       "reg_wc": 2
+      },
+      "artic": {
+       "new_abs": 3,
+       "reg_wc": 0
+      },
+      "tracks": {
+       "new_abs": 1,
+       "reg_wc": 0
+      }
+     },
+     "worst": {
+      "A1": 0.0,
+      "A3": 0.660294288178628,
+      "A4": 0.0,
+      "A5": 0.6850333883654969
+     }
+    },
+    "literal": false,
+    "r7a": true,
+    "classic": {
+     "hydroT": {
+      "N": 50,
+      "A1": {
+       "n": 50,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A3": {
+       "n": 50,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A4": {
+       "n": 12,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A5": {
+       "n": 38,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "C2R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C4R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C6R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C7R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "new_abs": 0,
+      "reg_wc": 0,
+      "p1_new": 0.0,
+      "p1_classic_kick": 0.29709788137832605,
+      "p1_adv_kick": 0.29709788137832605,
+      "p2_adv": 0.028812058981954186,
+      "p2_classic": 0.028812058981954186,
+      "p3_adv": 0.02748234934491008,
+      "p3_classic": 0.02748234934491008,
+      "budget": 1.0,
+      "rest_adv": 110.13265855898288,
+      "rest_classic": 110.13265855898288,
+      "stops_adv": 3.4138157894736842,
+      "stops_classic": 3.4138157894736842
+     },
+     "tractorC": {
+      "N": 50,
+      "A1": {
+       "n": 50,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A3": {
+       "n": 50,
+       "adv_fail": 2,
+       "classic_fail": 2,
+       "new": 0
+      },
+      "A4": {
+       "n": 16,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A5": {
+       "n": 34,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "C2R": {
+       "n": 34,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C4R": {
+       "n": 33,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C6R": {
+       "n": 34,
+       "wc": 0,
+       "classic_fail": 1
+      },
+      "C7R": {
+       "n": 34,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "new_abs": 0,
+      "reg_wc": 0,
+      "p1_new": 0.0,
+      "p1_classic_kick": 1.0040178543933123,
+      "p1_adv_kick": 1.0040178543933123,
+      "p2_adv": -0.02816181600452166,
+      "p2_classic": -0.02816181600452166,
+      "p3_adv": 0.29213888181146774,
+      "p3_classic": 0.29213888181146774,
+      "budget": 1.0,
+      "rest_adv": 7.51596341956836,
+      "rest_classic": 7.51596341956836,
+      "stops_adv": 0.015294117647058824,
+      "stops_classic": 0.015294117647058824
+     },
+     "truck": {
+      "N": 50,
+      "A1": {
+       "n": 50,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A3": {
+       "n": 50,
+       "adv_fail": 3,
+       "classic_fail": 3,
+       "new": 0
+      },
+      "A4": {
+       "n": 21,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A5": {
+       "n": 29,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "C2R": {
+       "n": 29,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C4R": {
+       "n": 24,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C6R": {
+       "n": 29,
+       "wc": 0,
+       "classic_fail": 2
+      },
+      "C7R": {
+       "n": 29,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "new_abs": 0,
+      "reg_wc": 0,
+      "p1_new": 0.0,
+      "p1_classic_kick": 0.8477637052321777,
+      "p1_adv_kick": 0.8477637052321777,
+      "p2_adv": 0.005319295484505016,
+      "p2_classic": 0.005319295484505016,
+      "p3_adv": 0.24000155397203007,
+      "p3_classic": 0.24000155397203007,
+      "budget": 1.0,
+      "rest_adv": 27.949638218213924,
+      "rest_classic": 27.949638218213924,
+      "stops_adv": 0.026724137931034488,
+      "stops_classic": 0.026724137931034488
+     },
+     "quad": {
+      "N": 50,
+      "A1": {
+       "n": 50,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A3": {
+       "n": 50,
+       "adv_fail": 4,
+       "classic_fail": 4,
+       "new": 0
+      },
+      "A4": {
+       "n": 19,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A5": {
+       "n": 31,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "C2R": {
+       "n": 31,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C4R": {
+       "n": 30,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C6R": {
+       "n": 31,
+       "wc": 0,
+       "classic_fail": 1
+      },
+      "C7R": {
+       "n": 31,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "new_abs": 0,
+      "reg_wc": 0,
+      "p1_new": 0.0,
+      "p1_classic_kick": 0.9217135598912771,
+      "p1_adv_kick": 0.9217135598912771,
+      "p2_adv": -0.008534082126621675,
+      "p2_classic": -0.008534082126621675,
+      "p3_adv": 0.2453060151591847,
+      "p3_classic": 0.2453060151591847,
+      "budget": 1.0,
+      "rest_adv": 9.63953289127518,
+      "rest_classic": 9.63953289127518,
+      "stops_adv": 0.01709677419354839,
+      "stops_classic": 0.01709677419354839
+     },
+     "artic": {
+      "N": 50,
+      "A1": {
+       "n": 50,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A3": {
+       "n": 50,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A4": {
+       "n": 21,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A5": {
+       "n": 29,
+       "adv_fail": 1,
+       "classic_fail": 1,
+       "new": 0
+      },
+      "C2R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C4R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C6R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C7R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "new_abs": 0,
+      "reg_wc": 0,
+      "p1_new": 0.0,
+      "p1_classic_kick": 0.31336002013701236,
+      "p1_adv_kick": 0.31336002013701236,
+      "p2_adv": -0.06486217146457156,
+      "p2_classic": -0.06486217146457156,
+      "p3_adv": 0.03477840665418362,
+      "p3_classic": 0.03477840665418362,
+      "budget": 1.0,
+      "rest_adv": 116.53103272554732,
+      "rest_classic": 116.53103272554732,
+      "stops_adv": 2.5170689655172422,
+      "stops_classic": 2.5170689655172422
+     },
+     "tracks": {
+      "N": 50,
+      "A1": {
+       "n": 50,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A3": {
+       "n": 50,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A4": {
+       "n": 21,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A5": {
+       "n": 29,
+       "adv_fail": 1,
+       "classic_fail": 1,
+       "new": 0
+      },
+      "C2R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C4R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C6R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C7R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "new_abs": 0,
+      "reg_wc": 0,
+      "p1_new": 0.0,
+      "p1_classic_kick": 0.3157319891022974,
+      "p1_adv_kick": 0.3157319891022974,
+      "p2_adv": -0.04369412205024611,
+      "p2_classic": -0.04369412205024611,
+      "p3_adv": 0.026293774694503676,
+      "p3_classic": 0.026293774694503676,
+      "budget": 1.0,
+      "rest_adv": 128.10616870616408,
+      "rest_classic": 128.10616870616408,
+      "stops_adv": 2.8270689655172414,
+      "stops_classic": 2.8270689655172414
+     },
+     "ALL": {
+      "N": 300,
+      "A1": {
+       "n": 300,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A3": {
+       "n": 300,
+       "adv_fail": 9,
+       "classic_fail": 9,
+       "new": 0
+      },
+      "A4": {
+       "n": 110,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A5": {
+       "n": 190,
+       "adv_fail": 2,
+       "classic_fail": 2,
+       "new": 0
+      },
+      "C2R": {
+       "n": 94,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C4R": {
+       "n": 87,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C6R": {
+       "n": 94,
+       "wc": 0,
+       "classic_fail": 4
+      },
+      "C7R": {
+       "n": 94,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "new_abs": 0,
+      "reg_wc": 0,
+      "p1_new": 0.0,
+      "p1_classic_kick": 0.5757069642153521,
+      "p1_adv_kick": 0.5757069642153521,
+      "p2_adv": -0.023448973205482514,
+      "p2_classic": -0.023448973205482514,
+      "p3_adv": 0.10409444489150552,
+      "p3_classic": 0.10409444489150552,
+      "budget": 1.0,
+      "rest_adv": 66.54961921570546,
+      "rest_classic": 66.54961921570546,
+      "stops_adv": 1.5080526315789473,
+      "stops_classic": 1.5080526315789473
+     }
+    }
+   },
+   "passed_r7a": false
+  },
+  {
+   "P": {
+    "mech": "keep",
+    "kd": 0.0,
+    "bg": 1.0,
+    "ks": 0.2,
+    "bg_n": 0.15,
+    "ks_n": 0.5,
+    "duck": 0.5,
+    "hp_c": 6.0
+   },
+   "train": {
+    "hydroT": {
+     "N": 100,
+     "A1": {
+      "n": 100,
+      "adv_fail": 0,
+      "classic_fail": 0,
+      "new": 0
+     },
+     "A3": {
+      "n": 100,
+      "adv_fail": 0,
+      "classic_fail": 0,
+      "new": 0
+     },
+     "A4": {
+      "n": 34,
+      "adv_fail": 0,
+      "classic_fail": 0,
+      "new": 0
+     },
+     "A5": {
+      "n": 66,
+      "adv_fail": 3,
+      "classic_fail": 6,
+      "new": 2
+     },
+     "C2R": {
+      "n": 0,
+      "wc": 0,
+      "classic_fail": 0
+     },
+     "C4R": {
+      "n": 0,
+      "wc": 0,
+      "classic_fail": 0
+     },
+     "C6R": {
+      "n": 0,
+      "wc": 0,
+      "classic_fail": 0
+     },
+     "C7R": {
+      "n": 0,
+      "wc": 0,
+      "classic_fail": 0
+     },
+     "new_abs": 2,
+     "reg_wc": 0,
+     "p1_new": 2.046992689772795,
+     "p1_classic_kick": 0.2691718783630177,
+     "p1_adv_kick": 2.700683045761614,
+     "p2_adv": 0.3412229895774044,
+     "p2_classic": -0.004914931898153833,
+     "p3_adv": 0.5917726003485009,
+     "p3_classic": 0.022288981322057963,
+     "budget": 0.26061049165541395,
+     "rest_adv": 106.42333321394867,
+     "rest_classic": 106.17339121945477,
+     "stops_adv": 6.403030303030302,
+     "stops_classic": 4.785833333333334
+    },
+    "tractorC": {
+     "N": 100,
+     "A1": {
+      "n": 100,
+      "adv_fail": 0,
+      "classic_fail": 0,
+      "new": 0
+     },
+     "A3": {
+      "n": 100,
+      "adv_fail": 5,
+      "classic_fail": 5,
+      "new": 2
+     },
+     "A4": {
+      "n": 29,
+      "adv_fail": 0,
+      "classic_fail": 0,
+      "new": 0
+     },
+     "A5": {
+      "n": 71,
+      "adv_fail": 0,
+      "classic_fail": 0,
+      "new": 0
+     },
+     "C2R": {
+      "n": 71,
+      "wc": 1,
+      "classic_fail": 0
+     },
+     "C4R": {
+      "n": 58,
+      "wc": 0,
+      "classic_fail": 0
+     },
+     "C6R": {
+      "n": 71,
+      "wc": 0,
+      "classic_fail": 15
+     },
+     "C7R": {
+      "n": 71,
+      "wc": 0,
+      "classic_fail": 2
+     },
+     "new_abs": 2,
+     "reg_wc": 1,
+     "p1_new": 0.10121956458218945,
+     "p1_classic_kick": 0.9258760897394638,
+     "p1_adv_kick": 0.2347925189667962,
+     "p2_adv": -0.10163278807476275,
+     "p2_classic": 0.010993297552824605,
+     "p3_adv": 0.008607580123691196,
+     "p3_classic": 0.2715065490779116,
+     "budget": 0.9147207501945583,
+     "rest_adv": 18.45373043639095,
+     "rest_classic": 18.45343225414275,
+     "stops_adv": 0.730211267605634,
+     "stops_classic": 0.6633098591549298
+    },
+    "truck": {
+     "N": 100,
+     "A1": {
+      "n": 100,
+      "adv_fail": 0,
+      "classic_fail": 0,
+      "new": 0
+     },
+     "A3": {
+      "n": 100,
+      "adv_fail": 3,
+      "classic_fail": 3,
+      "new": 3
+     },
+     "A4": {
+      "n": 30,
+      "adv_fail": 0,
+      "classic_fail": 0,
+      "new": 0
+     },
+     "A5": {
+      "n": 70,
+      "adv_fail": 0,
+      "classic_fail": 0,
+      "new": 0
+     },
+     "C2R": {
+      "n": 70,
+      "wc": 0,
+      "classic_fail": 0
+     },
+     "C4R": {
+      "n": 51,
+      "wc": 0,
+      "classic_fail": 0
+     },
+     "C6R": {
+      "n": 70,
+      "wc": 1,
+      "classic_fail": 7
+     },
+     "C7R": {
+      "n": 70,
+      "wc": 0,
+      "classic_fail": 1
+     },
+     "new_abs": 3,
+     "reg_wc": 1,
+     "p1_new": 0.10100778179743791,
+     "p1_classic_kick": 0.9745583285262208,
+     "p1_adv_kick": 1.0107911982678182,
+     "p2_adv": -0.056653872391199386,
+     "p2_classic": -0.012233648178876375,
+     "p3_adv": 0.2773542999611178,
+     "p3_classic": 0.25840589333573233,
+     "budget": 0.9804913845877403,
+     "rest_adv": 30.03310179672368,
+     "rest_classic": 29.965862812756484,
+     "stops_adv": 0.7392857142857143,
+     "stops_classic": 0.7422142857142858
+    },
+    "quad": {
+     "N": 100,
+     "A1": {
+      "n": 100,
+      "adv_fail": 0,
+      "classic_fail": 0,
+      "new": 0
+     },
+     "A3": {
+      "n": 100,
+      "adv_fail": 2,
+      "classic_fail": 2,
+      "new": 1
+     },
+     "A4": {
+      "n": 28,
+      "adv_fail": 0,
+      "classic_fail": 0,
+      "new": 0
+     },
+     "A5": {
+      "n": 72,
+      "adv_fail": 0,
+      "classic_fail": 0,
+      "new": 0
+     },
+     "C2R": {
+      "n": 72,
+      "wc": 0,
+      "classic_fail": 0
+     },
+     "C4R": {
+      "n": 53,
+      "wc": 0,
+      "classic_fail": 0
+     },
+     "C6R": {
+      "n": 72,
+      "wc": 0,
+      "classic_fail": 10
+     },
+     "C7R": {
+      "n": 72,
+      "wc": 0,
+      "classic_fail": 4
+     },
+     "new_abs": 1,
+     "reg_wc": 0,
+     "p1_new": 0.12962668681660827,
+     "p1_classic_kick": 1.0634702957397777,
+     "p1_adv_kick": 1.1289520341209527,
+     "p2_adv": -0.07752606781558233,
+     "p2_classic": -0.0013387909929059869,
+     "p3_adv": 0.2971305468024105,
+     "p3_classic": 0.28431051532189566,
+     "budget": 0.9822345018436971,
+     "rest_adv": 30.41279100550615,
+     "rest_classic": 30.313352734307095,
+     "stops_adv": 0.8545833333333335,
+     "stops_classic": 0.8456250000000001
+    },
+    "artic": {
+     "N": 100,
+     "A1": {
+      "n": 100,
+      "adv_fail": 0,
+      "classic_fail": 0,
+      "new": 0
+     },
+     "A3": {
+      "n": 100,
+      "adv_fail": 0,
+      "classic_fail": 0,
+      "new": 0
+     },
+     "A4": {
+      "n": 37,
+      "adv_fail": 0,
+      "classic_fail": 0,
+      "new": 0
+     },
+     "A5": {
+      "n": 63,
+      "adv_fail": 0,
+      "classic_fail": 4,
+      "new": 0
+     },
+     "C2R": {
+      "n": 0,
+      "wc": 0,
+      "classic_fail": 0
+     },
+     "C4R": {
+      "n": 0,
+      "wc": 0,
+      "classic_fail": 0
+     },
+     "C6R": {
+      "n": 0,
+      "wc": 0,
+      "classic_fail": 0
+     },
+     "C7R": {
+      "n": 0,
+      "wc": 0,
+      "classic_fail": 0
+     },
+     "new_abs": 0,
+     "reg_wc": 0,
+     "p1_new": 1.8150857399789713,
+     "p1_classic_kick": 0.3116346160140868,
+     "p1_adv_kick": 2.4583039887633045,
+     "p2_adv": 0.3218198839516285,
+     "p2_classic": -0.008427440522152557,
+     "p3_adv": 0.5637707002364785,
+     "p3_classic": 0.030255671060683782,
+     "budget": 0.25703734115669385,
+     "rest_adv": 108.83625032813073,
+     "rest_classic": 109.16122520395324,
+     "stops_adv": 6.217380952380953,
+     "stops_classic": 4.001349206349207
+    },
+    "tracks": {
+     "N": 100,
+     "A1": {
+      "n": 100,
+      "adv_fail": 0,
+      "classic_fail": 0,
+      "new": 0
+     },
+     "A3": {
+      "n": 100,
+      "adv_fail": 0,
+      "classic_fail": 0,
+      "new": 0
+     },
+     "A4": {
+      "n": 41,
+      "adv_fail": 0,
+      "classic_fail": 0,
+      "new": 0
+     },
+     "A5": {
+      "n": 59,
+      "adv_fail": 2,
+      "classic_fail": 6,
+      "new": 2
+     },
+     "C2R": {
+      "n": 0,
+      "wc": 0,
+      "classic_fail": 0
+     },
+     "C4R": {
+      "n": 0,
+      "wc": 0,
+      "classic_fail": 0
+     },
+     "C6R": {
+      "n": 0,
+      "wc": 0,
+      "classic_fail": 0
+     },
+     "C7R": {
+      "n": 0,
+      "wc": 0,
+      "classic_fail": 0
+     },
+     "new_abs": 2,
+     "reg_wc": 0,
+     "p1_new": 2.1619086038142656,
+     "p1_classic_kick": 0.2519876000310346,
+     "p1_adv_kick": 2.7117643521340984,
+     "p2_adv": 0.34112970841921497,
+     "p2_classic": 0.024994619002289522,
+     "p3_adv": 0.5889218118383608,
+     "p3_classic": 0.020352089692293913,
+     "budget": 0.25361613906828573,
+     "rest_adv": 116.51676457751898,
+     "rest_classic": 115.87594104378178,
+     "stops_adv": 6.680084745762711,
+     "stops_classic": 4.589322033898306
+    },
+    "ALL": {
+     "N": 600,
+     "A1": {
+      "n": 600,
+      "adv_fail": 0,
+      "classic_fail": 0,
+      "new": 0
+     },
+     "A3": {
+      "n": 600,
+      "adv_fail": 10,
+      "classic_fail": 10,
+      "new": 6
+     },
+     "A4": {
+      "n": 199,
+      "adv_fail": 0,
+      "classic_fail": 0,
+      "new": 0
+     },
+     "A5": {
+      "n": 401,
+      "adv_fail": 5,
+      "classic_fail": 16,
+      "new": 4
+     },
+     "C2R": {
+      "n": 213,
+      "wc": 1,
+      "classic_fail": 0
+     },
+     "C4R": {
+      "n": 162,
+      "wc": 0,
+      "classic_fail": 0
+     },
+     "C6R": {
+      "n": 213,
+      "wc": 1,
+      "classic_fail": 32
+     },
+     "C7R": {
+      "n": 213,
+      "wc": 0,
+      "classic_fail": 7
+     },
+     "new_abs": 10,
+     "reg_wc": 2,
+     "p1_new": 0.3191803446289859,
+     "p1_classic_kick": 0.6089578504974063,
+     "p1_adv_kick": 1.3431067266909391,
+     "p2_adv": 0.07365155140318222,
+     "p2_classic": -0.0002655354019202682,
+     "p3_adv": 0.3423941764206171,
+     "p3_classic": 0.09928436752837881,
+     "budget": 0.6328897785355594,
+     "rest_adv": 65.72909180054195,
+     "rest_classic": 65.61507983472168,
+     "stops_adv": 3.4252992518703245,
+     "stops_classic": 2.490411471321696
+    }
+   },
+   "train_mw": {
+    "A1": 0.0,
+    "A3": 0.4670958136209471,
+    "A4": 0.0,
+    "A5": 24.975765088152656
+   },
+   "holdout": {
+    "T": {
+     "hydroT": {
+      "N": 200,
+      "A1": {
+       "n": 200,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A3": {
+       "n": 200,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A4": {
+       "n": 73,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A5": {
+       "n": 127,
+       "adv_fail": 1,
+       "classic_fail": 16,
+       "new": 1
+      },
+      "C2R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C4R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C6R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C7R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "new_abs": 1,
+      "reg_wc": 0,
+      "p1_new": 1.9838768481669273,
+      "p1_classic_kick": 0.30546172371094016,
+      "p1_adv_kick": 2.4583538313452413,
+      "p2_adv": 0.3665511607423616,
+      "p2_classic": -0.006435399429406243,
+      "p3_adv": 0.5372047501960661,
+      "p3_classic": 0.031335308302654914,
+      "budget": 0.25717936135852926,
+      "rest_adv": 115.60897154350943,
+      "rest_classic": 116.14421111907346,
+      "stops_adv": 6.388228346456693,
+      "stops_classic": 4.250000000000001
+     },
+     "tractorC": {
+      "N": 200,
+      "A1": {
+       "n": 200,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A3": {
+       "n": 200,
+       "adv_fail": 7,
+       "classic_fail": 6,
+       "new": 5
+      },
+      "A4": {
+       "n": 62,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A5": {
+       "n": 138,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "C2R": {
+       "n": 138,
+       "wc": 7,
+       "classic_fail": 0
+      },
+      "C4R": {
+       "n": 98,
+       "wc": 2,
+       "classic_fail": 0
+      },
+      "C6R": {
+       "n": 138,
+       "wc": 0,
+       "classic_fail": 17
+      },
+      "C7R": {
+       "n": 138,
+       "wc": 0,
+       "classic_fail": 4
+      },
+      "new_abs": 5,
+      "reg_wc": 7,
+      "p1_new": 0.12494812449863617,
+      "p1_classic_kick": 0.9662438380070159,
+      "p1_adv_kick": 0.2900438197443902,
+      "p2_adv": -0.03079311417244373,
+      "p2_classic": -0.013974665628429608,
+      "p3_adv": 0.015390318461757955,
+      "p3_classic": 0.2919119807153463,
+      "budget": 0.9148551363909712,
+      "rest_adv": 34.53048703348212,
+      "rest_classic": 33.91640257614059,
+      "stops_adv": 1.3441666666666667,
+      "stops_classic": 1.240217391304348
+     },
+     "truck": {
+      "N": 200,
+      "A1": {
+       "n": 200,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A3": {
+       "n": 200,
+       "adv_fail": 7,
+       "classic_fail": 7,
+       "new": 5
+      },
+      "A4": {
+       "n": 71,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A5": {
+       "n": 129,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "C2R": {
+       "n": 129,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C4R": {
+       "n": 97,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C6R": {
+       "n": 129,
+       "wc": 0,
+       "classic_fail": 14
+      },
+      "C7R": {
+       "n": 129,
+       "wc": 0,
+       "classic_fail": 5
+      },
+      "new_abs": 5,
+      "reg_wc": 0,
+      "p1_new": 0.10575650381688247,
+      "p1_classic_kick": 0.9659616858239416,
+      "p1_adv_kick": 1.0529502832067559,
+      "p2_adv": -0.0031585189336055656,
+      "p2_classic": 0.0011864465682955845,
+      "p3_adv": 0.2802683844687604,
+      "p3_classic": 0.2720490480830705,
+      "budget": 0.9949877302394887,
+      "rest_adv": 30.71215662796495,
+      "rest_classic": 30.68123413101124,
+      "stops_adv": 0.9988759689922482,
+      "stops_classic": 0.9973255813953489
+     },
+     "quad": {
+      "N": 200,
+      "A1": {
+       "n": 200,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A3": {
+       "n": 200,
+       "adv_fail": 9,
+       "classic_fail": 9,
+       "new": 5
+      },
+      "A4": {
+       "n": 71,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A5": {
+       "n": 129,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "C2R": {
+       "n": 129,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C4R": {
+       "n": 87,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C6R": {
+       "n": 129,
+       "wc": 0,
+       "classic_fail": 15
+      },
+      "C7R": {
+       "n": 129,
+       "wc": 0,
+       "classic_fail": 8
+      },
+      "new_abs": 5,
+      "reg_wc": 0,
+      "p1_new": 0.14448826946890758,
+      "p1_classic_kick": 0.9694603767589036,
+      "p1_adv_kick": 1.0825067418533307,
+      "p2_adv": -0.009461762049204044,
+      "p2_classic": -0.013501135986292427,
+      "p3_adv": 0.29228549609416155,
+      "p3_classic": 0.284538436815552,
+      "budget": 0.9966469895017195,
+      "rest_adv": 34.38853094882929,
+      "rest_classic": 34.349378674786834,
+      "stops_adv": 0.9173643410852712,
+      "stops_classic": 0.921937984496124
+     },
+     "artic": {
+      "N": 200,
+      "A1": {
+       "n": 200,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A3": {
+       "n": 200,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A4": {
+       "n": 58,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A5": {
+       "n": 142,
+       "adv_fail": 2,
+       "classic_fail": 15,
+       "new": 2
+      },
+      "C2R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C4R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C6R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C7R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "new_abs": 2,
+      "reg_wc": 0,
+      "p1_new": 2.2477357565846043,
+      "p1_classic_kick": 0.2896392312931314,
+      "p1_adv_kick": 2.6640822024373865,
+      "p2_adv": 0.33996208940127337,
+      "p2_classic": 0.009706726619578278,
+      "p3_adv": 0.5465745637591162,
+      "p3_classic": 0.027562249055639927,
+      "budget": 0.27204484273264673,
+      "rest_adv": 116.0525010793856,
+      "rest_classic": 116.20443809875985,
+      "stops_adv": 6.2247183098591545,
+      "stops_classic": 4.451619718309859
+     },
+     "tracks": {
+      "N": 200,
+      "A1": {
+       "n": 200,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A3": {
+       "n": 200,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A4": {
+       "n": 75,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A5": {
+       "n": 125,
+       "adv_fail": 0,
+       "classic_fail": 15,
+       "new": 0
+      },
+      "C2R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C4R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C6R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C7R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "new_abs": 0,
+      "reg_wc": 0,
+      "p1_new": 2.320084313282704,
+      "p1_classic_kick": 0.3078005707457302,
+      "p1_adv_kick": 2.641911188612748,
+      "p2_adv": 0.37089607457023616,
+      "p2_classic": 0.014289627790979581,
+      "p3_adv": 0.546641706008428,
+      "p3_classic": 0.02857505419700706,
+      "budget": 0.2521653478769926,
+      "rest_adv": 118.68428566997726,
+      "rest_classic": 118.81646718713839,
+      "stops_adv": 6.366440000000001,
+      "stops_classic": 4.43176
+     },
+     "ALL": {
+      "N": 1200,
+      "A1": {
+       "n": 1200,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A3": {
+       "n": 1200,
+       "adv_fail": 23,
+       "classic_fail": 22,
+       "new": 15
+      },
+      "A4": {
+       "n": 410,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A5": {
+       "n": 790,
+       "adv_fail": 3,
+       "classic_fail": 46,
+       "new": 3
+      },
+      "C2R": {
+       "n": 396,
+       "wc": 7,
+       "classic_fail": 0
+      },
+      "C4R": {
+       "n": 282,
+       "wc": 2,
+       "classic_fail": 0
+      },
+      "C6R": {
+       "n": 396,
+       "wc": 0,
+       "classic_fail": 46
+      },
+      "C7R": {
+       "n": 396,
+       "wc": 0,
+       "classic_fail": 17
+      },
+      "new_abs": 18,
+      "reg_wc": 7,
+      "p1_new": 0.6216297457590865,
+      "p1_classic_kick": 0.5495806070475417,
+      "p1_adv_kick": 1.4652690867036648,
+      "p2_adv": 0.14033733532268577,
+      "p2_classic": -0.001752598730925093,
+      "p3_adv": 0.3430664016246551,
+      "p3_classic": 0.09447948596139218,
+      "budget": 0.6325814013532958,
+      "rest_adv": 74.88674196971216,
+      "rest_classic": 74.9022987696125,
+      "stops_adv": 3.700898734177215,
+      "stops_classic": 2.7146645569620254
+     }
+    },
+    "mw": {
+     "A1": 0.0,
+     "A3": 0.43127431433687846,
+     "A4": 0.0,
+     "A5": 20.017703118228553
+    },
+    "NB": {
+     "per_class": {
+      "hydroT": {
+       "new_abs": 8,
+       "reg_wc": 0
+      },
+      "tractorC": {
+       "new_abs": 2,
+       "reg_wc": 4
+      },
+      "truck": {
+       "new_abs": 4,
+       "reg_wc": 2
+      },
+      "quad": {
+       "new_abs": 9,
+       "reg_wc": 3
+      },
+      "artic": {
+       "new_abs": 14,
+       "reg_wc": 0
+      },
+      "tracks": {
+       "new_abs": 11,
+       "reg_wc": 0
+      }
+     },
+     "worst": {
+      "A1": 0.0,
+      "A3": 1.278430993665066,
+      "A4": 0.0,
+      "A5": 22.312676626150804
+     }
+    },
+    "literal": false,
+    "r7a": false,
+    "classic": {
+     "hydroT": {
+      "N": 200,
+      "A1": {
+       "n": 200,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A3": {
+       "n": 200,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A4": {
+       "n": 73,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A5": {
+       "n": 127,
+       "adv_fail": 16,
+       "classic_fail": 16,
+       "new": 0
+      },
+      "C2R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C4R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C6R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C7R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "new_abs": 0,
+      "reg_wc": 0,
+      "p1_new": 0.0,
+      "p1_classic_kick": 0.30546172371094016,
+      "p1_adv_kick": 0.30546172371094016,
+      "p2_adv": -0.006435399429406243,
+      "p2_classic": -0.006435399429406243,
+      "p3_adv": 0.031335308302654914,
+      "p3_classic": 0.031335308302654914,
+      "budget": 1.0,
+      "rest_adv": 116.14421111907346,
+      "rest_classic": 116.14421111907346,
+      "stops_adv": 4.250000000000001,
+      "stops_classic": 4.250000000000001
+     },
+     "tractorC": {
+      "N": 200,
+      "A1": {
+       "n": 200,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A3": {
+       "n": 200,
+       "adv_fail": 6,
+       "classic_fail": 6,
+       "new": 0
+      },
+      "A4": {
+       "n": 62,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A5": {
+       "n": 138,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "C2R": {
+       "n": 138,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C4R": {
+       "n": 98,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C6R": {
+       "n": 138,
+       "wc": 0,
+       "classic_fail": 17
+      },
+      "C7R": {
+       "n": 138,
+       "wc": 0,
+       "classic_fail": 4
+      },
+      "new_abs": 0,
+      "reg_wc": 0,
+      "p1_new": 0.0,
+      "p1_classic_kick": 0.9662438380070159,
+      "p1_adv_kick": 0.9662438380070159,
+      "p2_adv": -0.013974665628429608,
+      "p2_classic": -0.013974665628429608,
+      "p3_adv": 0.2919119807153463,
+      "p3_classic": 0.2919119807153463,
+      "budget": 1.0,
+      "rest_adv": 33.91640257614059,
+      "rest_classic": 33.91640257614059,
+      "stops_adv": 1.240217391304348,
+      "stops_classic": 1.240217391304348
+     },
+     "truck": {
+      "N": 200,
+      "A1": {
+       "n": 200,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A3": {
+       "n": 200,
+       "adv_fail": 7,
+       "classic_fail": 7,
+       "new": 0
+      },
+      "A4": {
+       "n": 71,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A5": {
+       "n": 129,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "C2R": {
+       "n": 129,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C4R": {
+       "n": 97,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C6R": {
+       "n": 129,
+       "wc": 0,
+       "classic_fail": 14
+      },
+      "C7R": {
+       "n": 129,
+       "wc": 0,
+       "classic_fail": 5
+      },
+      "new_abs": 0,
+      "reg_wc": 0,
+      "p1_new": 0.0,
+      "p1_classic_kick": 0.9659616858239416,
+      "p1_adv_kick": 0.9659616858239416,
+      "p2_adv": 0.0011864465682955845,
+      "p2_classic": 0.0011864465682955845,
+      "p3_adv": 0.2720490480830705,
+      "p3_classic": 0.2720490480830705,
+      "budget": 1.0,
+      "rest_adv": 30.68123413101124,
+      "rest_classic": 30.68123413101124,
+      "stops_adv": 0.9973255813953489,
+      "stops_classic": 0.9973255813953489
+     },
+     "quad": {
+      "N": 200,
+      "A1": {
+       "n": 200,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A3": {
+       "n": 200,
+       "adv_fail": 9,
+       "classic_fail": 9,
+       "new": 0
+      },
+      "A4": {
+       "n": 71,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A5": {
+       "n": 129,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "C2R": {
+       "n": 129,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C4R": {
+       "n": 87,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C6R": {
+       "n": 129,
+       "wc": 0,
+       "classic_fail": 15
+      },
+      "C7R": {
+       "n": 129,
+       "wc": 0,
+       "classic_fail": 8
+      },
+      "new_abs": 0,
+      "reg_wc": 0,
+      "p1_new": 0.0,
+      "p1_classic_kick": 0.9694603767589036,
+      "p1_adv_kick": 0.9694603767589036,
+      "p2_adv": -0.013501135986292427,
+      "p2_classic": -0.013501135986292427,
+      "p3_adv": 0.284538436815552,
+      "p3_classic": 0.284538436815552,
+      "budget": 1.0,
+      "rest_adv": 34.349378674786834,
+      "rest_classic": 34.349378674786834,
+      "stops_adv": 0.921937984496124,
+      "stops_classic": 0.921937984496124
+     },
+     "artic": {
+      "N": 200,
+      "A1": {
+       "n": 200,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A3": {
+       "n": 200,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A4": {
+       "n": 58,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A5": {
+       "n": 142,
+       "adv_fail": 15,
+       "classic_fail": 15,
+       "new": 0
+      },
+      "C2R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C4R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C6R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C7R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "new_abs": 0,
+      "reg_wc": 0,
+      "p1_new": 0.0,
+      "p1_classic_kick": 0.2896392312931314,
+      "p1_adv_kick": 0.2896392312931314,
+      "p2_adv": 0.009706726619578278,
+      "p2_classic": 0.009706726619578278,
+      "p3_adv": 0.027562249055639927,
+      "p3_classic": 0.027562249055639927,
+      "budget": 1.0,
+      "rest_adv": 116.20443809875985,
+      "rest_classic": 116.20443809875985,
+      "stops_adv": 4.451619718309859,
+      "stops_classic": 4.451619718309859
+     },
+     "tracks": {
+      "N": 200,
+      "A1": {
+       "n": 200,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A3": {
+       "n": 200,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A4": {
+       "n": 75,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A5": {
+       "n": 125,
+       "adv_fail": 15,
+       "classic_fail": 15,
+       "new": 0
+      },
+      "C2R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C4R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C6R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C7R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "new_abs": 0,
+      "reg_wc": 0,
+      "p1_new": 0.0,
+      "p1_classic_kick": 0.3078005707457302,
+      "p1_adv_kick": 0.3078005707457302,
+      "p2_adv": 0.014289627790979581,
+      "p2_classic": 0.014289627790979581,
+      "p3_adv": 0.02857505419700706,
+      "p3_classic": 0.02857505419700706,
+      "budget": 1.0,
+      "rest_adv": 118.81646718713839,
+      "rest_classic": 118.81646718713839,
+      "stops_adv": 4.43176,
+      "stops_classic": 4.43176
+     },
+     "ALL": {
+      "N": 1200,
+      "A1": {
+       "n": 1200,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A3": {
+       "n": 1200,
+       "adv_fail": 22,
+       "classic_fail": 22,
+       "new": 0
+      },
+      "A4": {
+       "n": 410,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A5": {
+       "n": 790,
+       "adv_fail": 46,
+       "classic_fail": 46,
+       "new": 0
+      },
+      "C2R": {
+       "n": 396,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C4R": {
+       "n": 282,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C6R": {
+       "n": 396,
+       "wc": 0,
+       "classic_fail": 46
+      },
+      "C7R": {
+       "n": 396,
+       "wc": 0,
+       "classic_fail": 17
+      },
+      "new_abs": 0,
+      "reg_wc": 0,
+      "p1_new": 0.0,
+      "p1_classic_kick": 0.5495806070475417,
+      "p1_adv_kick": 0.5495806070475417,
+      "p2_adv": -0.001752598730925093,
+      "p2_classic": -0.001752598730925093,
+      "p3_adv": 0.09447948596139218,
+      "p3_classic": 0.09447948596139218,
+      "budget": 1.0,
+      "rest_adv": 74.9022987696125,
+      "rest_classic": 74.9022987696125,
+      "stops_adv": 2.7146645569620254,
+      "stops_classic": 2.7146645569620254
+     }
+    }
+   },
+   "csldd": {
+    "T": {
+     "hydroT": {
+      "N": 50,
+      "A1": {
+       "n": 50,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A3": {
+       "n": 50,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A4": {
+       "n": 12,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A5": {
+       "n": 38,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "C2R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C4R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C6R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C7R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "new_abs": 0,
+      "reg_wc": 0,
+      "p1_new": 2.2981968548463927,
+      "p1_classic_kick": 0.29709788137832605,
+      "p1_adv_kick": 2.945770494128639,
+      "p2_adv": 0.36165574130277534,
+      "p2_classic": 0.028812058981954186,
+      "p3_adv": 0.5474060886910903,
+      "p3_classic": 0.02748234934491008,
+      "budget": 0.23549731205184674,
+      "rest_adv": 110.03402938017284,
+      "rest_classic": 110.13265855898288,
+      "stops_adv": 6.286315789473685,
+      "stops_classic": 3.4138157894736842
+     },
+     "tractorC": {
+      "N": 50,
+      "A1": {
+       "n": 50,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A3": {
+       "n": 50,
+       "adv_fail": 2,
+       "classic_fail": 2,
+       "new": 1
+      },
+      "A4": {
+       "n": 16,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A5": {
+       "n": 34,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "C2R": {
+       "n": 34,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C4R": {
+       "n": 33,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C6R": {
+       "n": 34,
+       "wc": 0,
+       "classic_fail": 1
+      },
+      "C7R": {
+       "n": 34,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "new_abs": 1,
+      "reg_wc": 0,
+      "p1_new": 0.11007015608467949,
+      "p1_classic_kick": 1.0040178543933123,
+      "p1_adv_kick": 0.365381147168476,
+      "p2_adv": -0.079164242806952,
+      "p2_classic": -0.02816181600452166,
+      "p3_adv": 0.024847606491561234,
+      "p3_classic": 0.29213888181146774,
+      "budget": 0.9321340362402808,
+      "rest_adv": 7.427543303446153,
+      "rest_classic": 7.51596341956836,
+      "stops_adv": 0.014411764705882353,
+      "stops_classic": 0.015294117647058824
+     },
+     "truck": {
+      "N": 50,
+      "A1": {
+       "n": 50,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A3": {
+       "n": 50,
+       "adv_fail": 3,
+       "classic_fail": 3,
+       "new": 3
+      },
+      "A4": {
+       "n": 21,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A5": {
+       "n": 29,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "C2R": {
+       "n": 29,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C4R": {
+       "n": 24,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C6R": {
+       "n": 29,
+       "wc": 0,
+       "classic_fail": 2
+      },
+      "C7R": {
+       "n": 29,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "new_abs": 3,
+      "reg_wc": 0,
+      "p1_new": 0.13295988410339674,
+      "p1_classic_kick": 0.8477637052321777,
+      "p1_adv_kick": 0.9110452553039552,
+      "p2_adv": -0.006838203146023434,
+      "p2_classic": 0.005319295484505016,
+      "p3_adv": 0.24713447784085324,
+      "p3_classic": 0.24000155397203007,
+      "budget": 0.9932371056721272,
+      "rest_adv": 28.029684618334766,
+      "rest_classic": 27.949638218213924,
+      "stops_adv": 0.028103448275862072,
+      "stops_classic": 0.026724137931034488
+     },
+     "quad": {
+      "N": 50,
+      "A1": {
+       "n": 50,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A3": {
+       "n": 50,
+       "adv_fail": 4,
+       "classic_fail": 4,
+       "new": 2
+      },
+      "A4": {
+       "n": 19,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A5": {
+       "n": 31,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "C2R": {
+       "n": 31,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C4R": {
+       "n": 30,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C6R": {
+       "n": 31,
+       "wc": 1,
+       "classic_fail": 1
+      },
+      "C7R": {
+       "n": 31,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "new_abs": 2,
+      "reg_wc": 1,
+      "p1_new": 0.14785043966945646,
+      "p1_classic_kick": 0.9217135598912771,
+      "p1_adv_kick": 0.9894641125803956,
+      "p2_adv": -0.04076126412812475,
+      "p2_classic": -0.008534082126621675,
+      "p3_adv": 0.2547796200001238,
+      "p3_classic": 0.2453060151591847,
+      "budget": 0.9935652324433603,
+      "rest_adv": 9.633253605502052,
+      "rest_classic": 9.63953289127518,
+      "stops_adv": 0.017903225806451616,
+      "stops_classic": 0.01709677419354839
+     },
+     "artic": {
+      "N": 50,
+      "A1": {
+       "n": 50,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A3": {
+       "n": 50,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A4": {
+       "n": 21,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A5": {
+       "n": 29,
+       "adv_fail": 2,
+       "classic_fail": 1,
+       "new": 2
+      },
+      "C2R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C4R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C6R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C7R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "new_abs": 2,
+      "reg_wc": 0,
+      "p1_new": 1.900836052872124,
+      "p1_classic_kick": 0.31336002013701236,
+      "p1_adv_kick": 2.6371499456314877,
+      "p2_adv": 0.2809352933078362,
+      "p2_classic": -0.06486217146457156,
+      "p3_adv": 0.5358378097253349,
+      "p3_classic": 0.03477840665418362,
+      "budget": 0.2886866461388916,
+      "rest_adv": 117.17074645504438,
+      "rest_classic": 116.53103272554732,
+      "stops_adv": 5.677586206896553,
+      "stops_classic": 2.5170689655172422
+     },
+     "tracks": {
+      "N": 50,
+      "A1": {
+       "n": 50,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A3": {
+       "n": 50,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A4": {
+       "n": 21,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A5": {
+       "n": 29,
+       "adv_fail": 0,
+       "classic_fail": 1,
+       "new": 0
+      },
+      "C2R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C4R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C6R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C7R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "new_abs": 0,
+      "reg_wc": 0,
+      "p1_new": 1.6285036166349256,
+      "p1_classic_kick": 0.3157319891022974,
+      "p1_adv_kick": 2.377091421987476,
+      "p2_adv": 0.27791707243304936,
+      "p2_classic": -0.04369412205024611,
+      "p3_adv": 0.4899771227189138,
+      "p3_classic": 0.026293774694503676,
+      "budget": 0.23622443326380044,
+      "rest_adv": 128.0650199304003,
+      "rest_classic": 128.10616870616408,
+      "stops_adv": 6.453793103448277,
+      "stops_classic": 2.8270689655172414
+     },
+     "ALL": {
+      "N": 300,
+      "A1": {
+       "n": 300,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A3": {
+       "n": 300,
+       "adv_fail": 9,
+       "classic_fail": 9,
+       "new": 6
+      },
+      "A4": {
+       "n": 110,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A5": {
+       "n": 190,
+       "adv_fail": 2,
+       "classic_fail": 2,
+       "new": 2
+      },
+      "C2R": {
+       "n": 94,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C4R": {
+       "n": 87,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C6R": {
+       "n": 94,
+       "wc": 1,
+       "classic_fail": 4
+      },
+      "C7R": {
+       "n": 94,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "new_abs": 8,
+      "reg_wc": 1,
+      "p1_new": 0.6965436704593546,
+      "p1_classic_kick": 0.5757069642153521,
+      "p1_adv_kick": 1.1851105468351688,
+      "p2_adv": 0.11188933208269161,
+      "p2_classic": -0.023448973205482514,
+      "p3_adv": 0.2799809346439568,
+      "p3_classic": 0.10409444489150552,
+      "budget": 0.6231047578032547,
+      "rest_adv": 66.61662384023107,
+      "rest_classic": 66.54961921570546,
+      "stops_adv": 3.1186842105263155,
+      "stops_classic": 1.5080526315789473
+     }
+    },
+    "mw": {
+     "A1": 0.0,
+     "A3": 0.19445353180898195,
+     "A4": 0.0,
+     "A5": 0.0
+    },
+    "NB": {
+     "per_class": {
+      "hydroT": {
+       "new_abs": 1,
+       "reg_wc": 0
+      },
+      "tractorC": {
+       "new_abs": 1,
+       "reg_wc": 2
+      },
+      "truck": {
+       "new_abs": 3,
+       "reg_wc": 1
+      },
+      "quad": {
+       "new_abs": 2,
+       "reg_wc": 2
+      },
+      "artic": {
+       "new_abs": 3,
+       "reg_wc": 0
+      },
+      "tracks": {
+       "new_abs": 1,
+       "reg_wc": 0
+      }
+     },
+     "worst": {
+      "A1": 0.0,
+      "A3": 0.660294288178628,
+      "A4": 0.0,
+      "A5": 0.6850333883654969
+     }
+    },
+    "literal": false,
+    "r7a": true,
+    "classic": {
+     "hydroT": {
+      "N": 50,
+      "A1": {
+       "n": 50,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A3": {
+       "n": 50,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A4": {
+       "n": 12,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A5": {
+       "n": 38,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "C2R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C4R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C6R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C7R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "new_abs": 0,
+      "reg_wc": 0,
+      "p1_new": 0.0,
+      "p1_classic_kick": 0.29709788137832605,
+      "p1_adv_kick": 0.29709788137832605,
+      "p2_adv": 0.028812058981954186,
+      "p2_classic": 0.028812058981954186,
+      "p3_adv": 0.02748234934491008,
+      "p3_classic": 0.02748234934491008,
+      "budget": 1.0,
+      "rest_adv": 110.13265855898288,
+      "rest_classic": 110.13265855898288,
+      "stops_adv": 3.4138157894736842,
+      "stops_classic": 3.4138157894736842
+     },
+     "tractorC": {
+      "N": 50,
+      "A1": {
+       "n": 50,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A3": {
+       "n": 50,
+       "adv_fail": 2,
+       "classic_fail": 2,
+       "new": 0
+      },
+      "A4": {
+       "n": 16,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A5": {
+       "n": 34,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "C2R": {
+       "n": 34,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C4R": {
+       "n": 33,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C6R": {
+       "n": 34,
+       "wc": 0,
+       "classic_fail": 1
+      },
+      "C7R": {
+       "n": 34,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "new_abs": 0,
+      "reg_wc": 0,
+      "p1_new": 0.0,
+      "p1_classic_kick": 1.0040178543933123,
+      "p1_adv_kick": 1.0040178543933123,
+      "p2_adv": -0.02816181600452166,
+      "p2_classic": -0.02816181600452166,
+      "p3_adv": 0.29213888181146774,
+      "p3_classic": 0.29213888181146774,
+      "budget": 1.0,
+      "rest_adv": 7.51596341956836,
+      "rest_classic": 7.51596341956836,
+      "stops_adv": 0.015294117647058824,
+      "stops_classic": 0.015294117647058824
+     },
+     "truck": {
+      "N": 50,
+      "A1": {
+       "n": 50,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A3": {
+       "n": 50,
+       "adv_fail": 3,
+       "classic_fail": 3,
+       "new": 0
+      },
+      "A4": {
+       "n": 21,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A5": {
+       "n": 29,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "C2R": {
+       "n": 29,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C4R": {
+       "n": 24,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C6R": {
+       "n": 29,
+       "wc": 0,
+       "classic_fail": 2
+      },
+      "C7R": {
+       "n": 29,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "new_abs": 0,
+      "reg_wc": 0,
+      "p1_new": 0.0,
+      "p1_classic_kick": 0.8477637052321777,
+      "p1_adv_kick": 0.8477637052321777,
+      "p2_adv": 0.005319295484505016,
+      "p2_classic": 0.005319295484505016,
+      "p3_adv": 0.24000155397203007,
+      "p3_classic": 0.24000155397203007,
+      "budget": 1.0,
+      "rest_adv": 27.949638218213924,
+      "rest_classic": 27.949638218213924,
+      "stops_adv": 0.026724137931034488,
+      "stops_classic": 0.026724137931034488
+     },
+     "quad": {
+      "N": 50,
+      "A1": {
+       "n": 50,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A3": {
+       "n": 50,
+       "adv_fail": 4,
+       "classic_fail": 4,
+       "new": 0
+      },
+      "A4": {
+       "n": 19,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A5": {
+       "n": 31,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "C2R": {
+       "n": 31,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C4R": {
+       "n": 30,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C6R": {
+       "n": 31,
+       "wc": 0,
+       "classic_fail": 1
+      },
+      "C7R": {
+       "n": 31,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "new_abs": 0,
+      "reg_wc": 0,
+      "p1_new": 0.0,
+      "p1_classic_kick": 0.9217135598912771,
+      "p1_adv_kick": 0.9217135598912771,
+      "p2_adv": -0.008534082126621675,
+      "p2_classic": -0.008534082126621675,
+      "p3_adv": 0.2453060151591847,
+      "p3_classic": 0.2453060151591847,
+      "budget": 1.0,
+      "rest_adv": 9.63953289127518,
+      "rest_classic": 9.63953289127518,
+      "stops_adv": 0.01709677419354839,
+      "stops_classic": 0.01709677419354839
+     },
+     "artic": {
+      "N": 50,
+      "A1": {
+       "n": 50,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A3": {
+       "n": 50,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A4": {
+       "n": 21,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A5": {
+       "n": 29,
+       "adv_fail": 1,
+       "classic_fail": 1,
+       "new": 0
+      },
+      "C2R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C4R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C6R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C7R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "new_abs": 0,
+      "reg_wc": 0,
+      "p1_new": 0.0,
+      "p1_classic_kick": 0.31336002013701236,
+      "p1_adv_kick": 0.31336002013701236,
+      "p2_adv": -0.06486217146457156,
+      "p2_classic": -0.06486217146457156,
+      "p3_adv": 0.03477840665418362,
+      "p3_classic": 0.03477840665418362,
+      "budget": 1.0,
+      "rest_adv": 116.53103272554732,
+      "rest_classic": 116.53103272554732,
+      "stops_adv": 2.5170689655172422,
+      "stops_classic": 2.5170689655172422
+     },
+     "tracks": {
+      "N": 50,
+      "A1": {
+       "n": 50,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A3": {
+       "n": 50,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A4": {
+       "n": 21,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A5": {
+       "n": 29,
+       "adv_fail": 1,
+       "classic_fail": 1,
+       "new": 0
+      },
+      "C2R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C4R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C6R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C7R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "new_abs": 0,
+      "reg_wc": 0,
+      "p1_new": 0.0,
+      "p1_classic_kick": 0.3157319891022974,
+      "p1_adv_kick": 0.3157319891022974,
+      "p2_adv": -0.04369412205024611,
+      "p2_classic": -0.04369412205024611,
+      "p3_adv": 0.026293774694503676,
+      "p3_classic": 0.026293774694503676,
+      "budget": 1.0,
+      "rest_adv": 128.10616870616408,
+      "rest_classic": 128.10616870616408,
+      "stops_adv": 2.8270689655172414,
+      "stops_classic": 2.8270689655172414
+     },
+     "ALL": {
+      "N": 300,
+      "A1": {
+       "n": 300,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A3": {
+       "n": 300,
+       "adv_fail": 9,
+       "classic_fail": 9,
+       "new": 0
+      },
+      "A4": {
+       "n": 110,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A5": {
+       "n": 190,
+       "adv_fail": 2,
+       "classic_fail": 2,
+       "new": 0
+      },
+      "C2R": {
+       "n": 94,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C4R": {
+       "n": 87,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C6R": {
+       "n": 94,
+       "wc": 0,
+       "classic_fail": 4
+      },
+      "C7R": {
+       "n": 94,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "new_abs": 0,
+      "reg_wc": 0,
+      "p1_new": 0.0,
+      "p1_classic_kick": 0.5757069642153521,
+      "p1_adv_kick": 0.5757069642153521,
+      "p2_adv": -0.023448973205482514,
+      "p2_classic": -0.023448973205482514,
+      "p3_adv": 0.10409444489150552,
+      "p3_classic": 0.10409444489150552,
+      "budget": 1.0,
+      "rest_adv": 66.54961921570546,
+      "rest_classic": 66.54961921570546,
+      "stops_adv": 1.5080526315789473,
+      "stops_classic": 1.5080526315789473
+     }
+    }
+   },
+   "passed_r7a": false
+  },
+  {
+   "P": {
+    "mech": "keep",
+    "kd": 0.0,
+    "bg": 0.9,
+    "ks": 0.1,
+    "bg_n": 0.15,
+    "ks_n": 0.5,
+    "duck": 0.5,
+    "hp_c": 6.0
+   },
+   "train": {
+    "hydroT": {
+     "N": 100,
+     "A1": {
+      "n": 100,
+      "adv_fail": 0,
+      "classic_fail": 0,
+      "new": 0
+     },
+     "A3": {
+      "n": 100,
+      "adv_fail": 0,
+      "classic_fail": 0,
+      "new": 0
+     },
+     "A4": {
+      "n": 34,
+      "adv_fail": 0,
+      "classic_fail": 0,
+      "new": 0
+     },
+     "A5": {
+      "n": 66,
+      "adv_fail": 3,
+      "classic_fail": 6,
+      "new": 2
+     },
+     "C2R": {
+      "n": 0,
+      "wc": 0,
+      "classic_fail": 0
+     },
+     "C4R": {
+      "n": 0,
+      "wc": 0,
+      "classic_fail": 0
+     },
+     "C6R": {
+      "n": 0,
+      "wc": 0,
+      "classic_fail": 0
+     },
+     "C7R": {
+      "n": 0,
+      "wc": 0,
+      "classic_fail": 0
+     },
+     "new_abs": 2,
+     "reg_wc": 0,
+     "p1_new": 2.046992689772795,
+     "p1_classic_kick": 0.2691718783630177,
+     "p1_adv_kick": 2.700683045761614,
+     "p2_adv": 0.3412229895774044,
+     "p2_classic": -0.004914931898153833,
+     "p3_adv": 0.5917726003485009,
+     "p3_classic": 0.022288981322057963,
+     "budget": 0.26061049165541395,
+     "rest_adv": 106.42333321394867,
+     "rest_classic": 106.17339121945477,
+     "stops_adv": 6.403030303030302,
+     "stops_classic": 4.785833333333334
+    },
+    "tractorC": {
+     "N": 100,
+     "A1": {
+      "n": 100,
+      "adv_fail": 0,
+      "classic_fail": 0,
+      "new": 0
+     },
+     "A3": {
+      "n": 100,
+      "adv_fail": 4,
+      "classic_fail": 5,
+      "new": 1
+     },
+     "A4": {
+      "n": 29,
+      "adv_fail": 0,
+      "classic_fail": 0,
+      "new": 0
+     },
+     "A5": {
+      "n": 71,
+      "adv_fail": 0,
+      "classic_fail": 0,
+      "new": 0
+     },
+     "C2R": {
+      "n": 71,
+      "wc": 2,
+      "classic_fail": 0
+     },
+     "C4R": {
+      "n": 58,
+      "wc": 0,
+      "classic_fail": 0
+     },
+     "C6R": {
+      "n": 71,
+      "wc": 0,
+      "classic_fail": 15
+     },
+     "C7R": {
+      "n": 71,
+      "wc": 0,
+      "classic_fail": 2
+     },
+     "new_abs": 1,
+     "reg_wc": 2,
+     "p1_new": 0.056231793302339225,
+     "p1_classic_kick": 0.9258760897394638,
+     "p1_adv_kick": 0.20247550588216356,
+     "p2_adv": -0.11383972218949545,
+     "p2_classic": 0.010993297552824605,
+     "p3_adv": 0.0056120344463725744,
+     "p3_classic": 0.2715065490779116,
+     "budget": 0.8257575624999673,
+     "rest_adv": 18.79741577384105,
+     "rest_classic": 18.45343225414275,
+     "stops_adv": 0.7273239436619718,
+     "stops_classic": 0.6633098591549298
+    },
+    "truck": {
+     "N": 100,
+     "A1": {
+      "n": 100,
+      "adv_fail": 0,
+      "classic_fail": 0,
+      "new": 0
+     },
+     "A3": {
+      "n": 100,
+      "adv_fail": 3,
+      "classic_fail": 3,
+      "new": 1
+     },
+     "A4": {
+      "n": 30,
+      "adv_fail": 0,
+      "classic_fail": 0,
+      "new": 0
+     },
+     "A5": {
+      "n": 70,
+      "adv_fail": 0,
+      "classic_fail": 0,
+      "new": 0
+     },
+     "C2R": {
+      "n": 70,
+      "wc": 0,
+      "classic_fail": 0
+     },
+     "C4R": {
+      "n": 51,
+      "wc": 0,
+      "classic_fail": 0
+     },
+     "C6R": {
+      "n": 70,
+      "wc": 0,
+      "classic_fail": 7
+     },
+     "C7R": {
+      "n": 70,
+      "wc": 0,
+      "classic_fail": 1
+     },
+     "new_abs": 1,
+     "reg_wc": 0,
+     "p1_new": 0.05610967769650782,
+     "p1_classic_kick": 0.9745583285262208,
+     "p1_adv_kick": 1.1106308123338904,
+     "p2_adv": -0.06372345949182875,
+     "p2_classic": -0.012233648178876375,
+     "p3_adv": 0.3164174433503589,
+     "p3_classic": 0.25840589333573233,
+     "budget": 0.9115682635980455,
+     "rest_adv": 30.245598930654218,
+     "rest_classic": 29.965862812756484,
+     "stops_adv": 0.7504285714285716,
+     "stops_classic": 0.7422142857142858
+    },
+    "quad": {
+     "N": 100,
+     "A1": {
+      "n": 100,
+      "adv_fail": 0,
+      "classic_fail": 0,
+      "new": 0
+     },
+     "A3": {
+      "n": 100,
+      "adv_fail": 2,
+      "classic_fail": 2,
+      "new": 0
+     },
+     "A4": {
+      "n": 28,
+      "adv_fail": 0,
+      "classic_fail": 0,
+      "new": 0
+     },
+     "A5": {
+      "n": 72,
+      "adv_fail": 0,
+      "classic_fail": 0,
+      "new": 0
+     },
+     "C2R": {
+      "n": 72,
+      "wc": 0,
+      "classic_fail": 0
+     },
+     "C4R": {
+      "n": 53,
+      "wc": 0,
+      "classic_fail": 0
+     },
+     "C6R": {
+      "n": 72,
+      "wc": 0,
+      "classic_fail": 10
+     },
+     "C7R": {
+      "n": 72,
+      "wc": 0,
+      "classic_fail": 4
+     },
+     "new_abs": 0,
+     "reg_wc": 0,
+     "p1_new": 0.07200695393710785,
+     "p1_classic_kick": 1.0634702957397777,
+     "p1_adv_kick": 1.2425837728835223,
+     "p2_adv": -0.0743612728497916,
+     "p2_classic": -0.0013387909929059869,
+     "p3_adv": 0.34159336930283,
+     "p3_classic": 0.28431051532189566,
+     "budget": 0.9130441632535611,
+     "rest_adv": 30.678724018693995,
+     "rest_classic": 30.313352734307095,
+     "stops_adv": 0.8818055555555556,
+     "stops_classic": 0.8456250000000001
+    },
+    "artic": {
+     "N": 100,
+     "A1": {
+      "n": 100,
+      "adv_fail": 0,
+      "classic_fail": 0,
+      "new": 0
+     },
+     "A3": {
+      "n": 100,
+      "adv_fail": 0,
+      "classic_fail": 0,
+      "new": 0
+     },
+     "A4": {
+      "n": 37,
+      "adv_fail": 0,
+      "classic_fail": 0,
+      "new": 0
+     },
+     "A5": {
+      "n": 63,
+      "adv_fail": 0,
+      "classic_fail": 4,
+      "new": 0
+     },
+     "C2R": {
+      "n": 0,
+      "wc": 0,
+      "classic_fail": 0
+     },
+     "C4R": {
+      "n": 0,
+      "wc": 0,
+      "classic_fail": 0
+     },
+     "C6R": {
+      "n": 0,
+      "wc": 0,
+      "classic_fail": 0
+     },
+     "C7R": {
+      "n": 0,
+      "wc": 0,
+      "classic_fail": 0
+     },
+     "new_abs": 0,
+     "reg_wc": 0,
+     "p1_new": 1.8150857399789713,
+     "p1_classic_kick": 0.3116346160140868,
+     "p1_adv_kick": 2.4583039887633045,
+     "p2_adv": 0.3218198839516285,
+     "p2_classic": -0.008427440522152557,
+     "p3_adv": 0.5637707002364785,
+     "p3_classic": 0.030255671060683782,
+     "budget": 0.25703734115669385,
+     "rest_adv": 108.83625032813073,
+     "rest_classic": 109.16122520395324,
+     "stops_adv": 6.217380952380953,
+     "stops_classic": 4.001349206349207
+    },
+    "tracks": {
+     "N": 100,
+     "A1": {
+      "n": 100,
+      "adv_fail": 0,
+      "classic_fail": 0,
+      "new": 0
+     },
+     "A3": {
+      "n": 100,
+      "adv_fail": 0,
+      "classic_fail": 0,
+      "new": 0
+     },
+     "A4": {
+      "n": 41,
+      "adv_fail": 0,
+      "classic_fail": 0,
+      "new": 0
+     },
+     "A5": {
+      "n": 59,
+      "adv_fail": 2,
+      "classic_fail": 6,
+      "new": 2
+     },
+     "C2R": {
+      "n": 0,
+      "wc": 0,
+      "classic_fail": 0
+     },
+     "C4R": {
+      "n": 0,
+      "wc": 0,
+      "classic_fail": 0
+     },
+     "C6R": {
+      "n": 0,
+      "wc": 0,
+      "classic_fail": 0
+     },
+     "C7R": {
+      "n": 0,
+      "wc": 0,
+      "classic_fail": 0
+     },
+     "new_abs": 2,
+     "reg_wc": 0,
+     "p1_new": 2.1619086038142656,
+     "p1_classic_kick": 0.2519876000310346,
+     "p1_adv_kick": 2.7117643521340984,
+     "p2_adv": 0.34112970841921497,
+     "p2_classic": 0.024994619002289522,
+     "p3_adv": 0.5889218118383608,
+     "p3_classic": 0.020352089692293913,
+     "budget": 0.25361613906828573,
+     "rest_adv": 116.51676457751898,
+     "rest_classic": 115.87594104378178,
+     "stops_adv": 6.680084745762711,
+     "stops_classic": 4.589322033898306
+    },
+    "ALL": {
+     "N": 600,
+     "A1": {
+      "n": 600,
+      "adv_fail": 0,
+      "classic_fail": 0,
+      "new": 0
+     },
+     "A3": {
+      "n": 600,
+      "adv_fail": 9,
+      "classic_fail": 10,
+      "new": 2
+     },
+     "A4": {
+      "n": 199,
+      "adv_fail": 0,
+      "classic_fail": 0,
+      "new": 0
+     },
+     "A5": {
+      "n": 401,
+      "adv_fail": 5,
+      "classic_fail": 16,
+      "new": 4
+     },
+     "C2R": {
+      "n": 213,
+      "wc": 2,
+      "classic_fail": 0
+     },
+     "C4R": {
+      "n": 162,
+      "wc": 0,
+      "classic_fail": 0
+     },
+     "C6R": {
+      "n": 213,
+      "wc": 0,
+      "classic_fail": 32
+     },
+     "C7R": {
+      "n": 213,
+      "wc": 0,
+      "classic_fail": 7
+     },
+     "new_abs": 6,
+     "reg_wc": 2,
+     "p1_new": 0.21463572893148494,
+     "p1_classic_kick": 0.6089578504974063,
+     "p1_adv_kick": 1.4235854373809191,
+     "p2_adv": 0.06949481127430662,
+     "p2_classic": -0.0002655354019202682,
+     "p3_adv": 0.35690844092636176,
+     "p3_classic": 0.09928436752837881,
+     "budget": 0.5921755286651426,
+     "rest_adv": 65.8747866516233,
+     "rest_classic": 65.61507983472168,
+     "stops_adv": 3.4316209476309223,
+     "stops_classic": 2.490411471321696
+    }
+   },
+   "train_mw": {
+    "A1": 0.0,
+    "A3": 0.005118104706793414,
+    "A4": 0.0,
+    "A5": 24.975765088152656
+   },
+   "holdout": {
+    "T": {
+     "hydroT": {
+      "N": 200,
+      "A1": {
+       "n": 200,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A3": {
+       "n": 200,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A4": {
+       "n": 73,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A5": {
+       "n": 127,
+       "adv_fail": 1,
+       "classic_fail": 16,
+       "new": 1
+      },
+      "C2R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C4R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C6R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C7R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "new_abs": 1,
+      "reg_wc": 0,
+      "p1_new": 1.9838768481669273,
+      "p1_classic_kick": 0.30546172371094016,
+      "p1_adv_kick": 2.4583538313452413,
+      "p2_adv": 0.3665511607423616,
+      "p2_classic": -0.006435399429406243,
+      "p3_adv": 0.5372047501960661,
+      "p3_classic": 0.031335308302654914,
+      "budget": 0.25717936135852926,
+      "rest_adv": 115.60897154350943,
+      "rest_classic": 116.14421111907346,
+      "stops_adv": 6.388228346456693,
+      "stops_classic": 4.250000000000001
+     },
+     "tractorC": {
+      "N": 200,
+      "A1": {
+       "n": 200,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A3": {
+       "n": 200,
+       "adv_fail": 6,
+       "classic_fail": 6,
+       "new": 4
+      },
+      "A4": {
+       "n": 62,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A5": {
+       "n": 138,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "C2R": {
+       "n": 138,
+       "wc": 11,
+       "classic_fail": 0
+      },
+      "C4R": {
+       "n": 98,
+       "wc": 3,
+       "classic_fail": 0
+      },
+      "C6R": {
+       "n": 138,
+       "wc": 0,
+       "classic_fail": 17
+      },
+      "C7R": {
+       "n": 138,
+       "wc": 0,
+       "classic_fail": 4
+      },
+      "new_abs": 4,
+      "reg_wc": 12,
+      "p1_new": 0.069413703837728,
+      "p1_classic_kick": 0.9662438380070159,
+      "p1_adv_kick": 0.24152933450284506,
+      "p2_adv": -0.050393757582499754,
+      "p2_classic": -0.013974665628429608,
+      "p3_adv": 0.010201301077259708,
+      "p3_classic": 0.2919119807153463,
+      "budget": 0.8242486671485234,
+      "rest_adv": 34.97497440220725,
+      "rest_classic": 33.91640257614059,
+      "stops_adv": 1.3727536231884059,
+      "stops_classic": 1.240217391304348
+     },
+     "truck": {
+      "N": 200,
+      "A1": {
+       "n": 200,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A3": {
+       "n": 200,
+       "adv_fail": 7,
+       "classic_fail": 7,
+       "new": 2
+      },
+      "A4": {
+       "n": 71,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A5": {
+       "n": 129,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "C2R": {
+       "n": 129,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C4R": {
+       "n": 97,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C6R": {
+       "n": 129,
+       "wc": 0,
+       "classic_fail": 14
+      },
+      "C7R": {
+       "n": 129,
+       "wc": 0,
+       "classic_fail": 5
+      },
+      "new_abs": 2,
+      "reg_wc": 0,
+      "p1_new": 0.058746733155900066,
+      "p1_classic_kick": 0.9659616858239416,
+      "p1_adv_kick": 1.0972865126421891,
+      "p2_adv": -0.010664904984403645,
+      "p2_classic": 0.0011864465682955845,
+      "p3_adv": 0.3203622734208056,
+      "p3_classic": 0.2720490480830705,
+      "budget": 0.9243571953126888,
+      "rest_adv": 30.95502886998832,
+      "rest_classic": 30.68123413101124,
+      "stops_adv": 1.0358527131782946,
+      "stops_classic": 0.9973255813953489
+     },
+     "quad": {
+      "N": 200,
+      "A1": {
+       "n": 200,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A3": {
+       "n": 200,
+       "adv_fail": 9,
+       "classic_fail": 9,
+       "new": 4
+      },
+      "A4": {
+       "n": 71,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A5": {
+       "n": 129,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "C2R": {
+       "n": 129,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C4R": {
+       "n": 87,
+       "wc": 1,
+       "classic_fail": 0
+      },
+      "C6R": {
+       "n": 129,
+       "wc": 0,
+       "classic_fail": 15
+      },
+      "C7R": {
+       "n": 129,
+       "wc": 0,
+       "classic_fail": 8
+      },
+      "new_abs": 4,
+      "reg_wc": 1,
+      "p1_new": 0.08026944817691611,
+      "p1_classic_kick": 0.9694603767589036,
+      "p1_adv_kick": 1.1060729838296575,
+      "p2_adv": -0.016213735821940016,
+      "p2_classic": -0.013501135986292427,
+      "p3_adv": 0.33741503071382306,
+      "p3_classic": 0.284538436815552,
+      "budget": 0.9250252487980349,
+      "rest_adv": 34.78329729675658,
+      "rest_classic": 34.349378674786834,
+      "stops_adv": 0.9335658914728683,
+      "stops_classic": 0.921937984496124
+     },
+     "artic": {
+      "N": 200,
+      "A1": {
+       "n": 200,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A3": {
+       "n": 200,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A4": {
+       "n": 58,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A5": {
+       "n": 142,
+       "adv_fail": 2,
+       "classic_fail": 15,
+       "new": 2
+      },
+      "C2R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C4R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C6R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C7R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "new_abs": 2,
+      "reg_wc": 0,
+      "p1_new": 2.2477357565846043,
+      "p1_classic_kick": 0.2896392312931314,
+      "p1_adv_kick": 2.6640822024373865,
+      "p2_adv": 0.33996208940127337,
+      "p2_classic": 0.009706726619578278,
+      "p3_adv": 0.5465745637591162,
+      "p3_classic": 0.027562249055639927,
+      "budget": 0.27204484273264673,
+      "rest_adv": 116.0525010793856,
+      "rest_classic": 116.20443809875985,
+      "stops_adv": 6.2247183098591545,
+      "stops_classic": 4.451619718309859
+     },
+     "tracks": {
+      "N": 200,
+      "A1": {
+       "n": 200,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A3": {
+       "n": 200,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A4": {
+       "n": 75,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A5": {
+       "n": 125,
+       "adv_fail": 0,
+       "classic_fail": 15,
+       "new": 0
+      },
+      "C2R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C4R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C6R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C7R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "new_abs": 0,
+      "reg_wc": 0,
+      "p1_new": 2.320084313282704,
+      "p1_classic_kick": 0.3078005707457302,
+      "p1_adv_kick": 2.641911188612748,
+      "p2_adv": 0.37089607457023616,
+      "p2_classic": 0.014289627790979581,
+      "p3_adv": 0.546641706008428,
+      "p3_classic": 0.02857505419700706,
+      "budget": 0.2521653478769926,
+      "rest_adv": 118.68428566997726,
+      "rest_classic": 118.81646718713839,
+      "stops_adv": 6.366440000000001,
+      "stops_classic": 4.43176
+     },
+     "ALL": {
+      "N": 1200,
+      "A1": {
+       "n": 1200,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A3": {
+       "n": 1200,
+       "adv_fail": 22,
+       "classic_fail": 22,
+       "new": 10
+      },
+      "A4": {
+       "n": 410,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A5": {
+       "n": 790,
+       "adv_fail": 3,
+       "classic_fail": 46,
+       "new": 3
+      },
+      "C2R": {
+       "n": 396,
+       "wc": 11,
+       "classic_fail": 0
+      },
+      "C4R": {
+       "n": 282,
+       "wc": 4,
+       "classic_fail": 0
+      },
+      "C6R": {
+       "n": 396,
+       "wc": 0,
+       "classic_fail": 46
+      },
+      "C7R": {
+       "n": 396,
+       "wc": 0,
+       "classic_fail": 17
+      },
+      "new_abs": 13,
+      "reg_wc": 13,
+      "p1_new": 0.4822187513796673,
+      "p1_classic_kick": 0.5495806070475417,
+      "p1_adv_kick": 1.527345526200779,
+      "p2_adv": 0.1326844708859904,
+      "p2_classic": -0.001752598730925093,
+      "p3_adv": 0.36464568492820926,
+      "p3_classic": 0.09447948596139218,
+      "budget": 0.5916850023556307,
+      "rest_adv": 75.06850733045609,
+      "rest_classic": 74.9022987696125,
+      "stops_adv": 3.7145759493670885,
+      "stops_classic": 2.7146645569620254
+     }
+    },
+    "mw": {
+     "A1": 0.0,
+     "A3": 0.4305664659716726,
+     "A4": 0.0,
+     "A5": 20.017703118228553
+    },
+    "NB": {
+     "per_class": {
+      "hydroT": {
+       "new_abs": 8,
+       "reg_wc": 0
+      },
+      "tractorC": {
+       "new_abs": 2,
+       "reg_wc": 4
+      },
+      "truck": {
+       "new_abs": 4,
+       "reg_wc": 2
+      },
+      "quad": {
+       "new_abs": 9,
+       "reg_wc": 3
+      },
+      "artic": {
+       "new_abs": 14,
+       "reg_wc": 0
+      },
+      "tracks": {
+       "new_abs": 11,
+       "reg_wc": 0
+      }
+     },
+     "worst": {
+      "A1": 0.0,
+      "A3": 1.278430993665066,
+      "A4": 0.0,
+      "A5": 22.312676626150804
+     }
+    },
+    "literal": false,
+    "r7a": false,
+    "classic": {
+     "hydroT": {
+      "N": 200,
+      "A1": {
+       "n": 200,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A3": {
+       "n": 200,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A4": {
+       "n": 73,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A5": {
+       "n": 127,
+       "adv_fail": 16,
+       "classic_fail": 16,
+       "new": 0
+      },
+      "C2R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C4R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C6R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C7R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "new_abs": 0,
+      "reg_wc": 0,
+      "p1_new": 0.0,
+      "p1_classic_kick": 0.30546172371094016,
+      "p1_adv_kick": 0.30546172371094016,
+      "p2_adv": -0.006435399429406243,
+      "p2_classic": -0.006435399429406243,
+      "p3_adv": 0.031335308302654914,
+      "p3_classic": 0.031335308302654914,
+      "budget": 1.0,
+      "rest_adv": 116.14421111907346,
+      "rest_classic": 116.14421111907346,
+      "stops_adv": 4.250000000000001,
+      "stops_classic": 4.250000000000001
+     },
+     "tractorC": {
+      "N": 200,
+      "A1": {
+       "n": 200,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A3": {
+       "n": 200,
+       "adv_fail": 6,
+       "classic_fail": 6,
+       "new": 0
+      },
+      "A4": {
+       "n": 62,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A5": {
+       "n": 138,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "C2R": {
+       "n": 138,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C4R": {
+       "n": 98,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C6R": {
+       "n": 138,
+       "wc": 0,
+       "classic_fail": 17
+      },
+      "C7R": {
+       "n": 138,
+       "wc": 0,
+       "classic_fail": 4
+      },
+      "new_abs": 0,
+      "reg_wc": 0,
+      "p1_new": 0.0,
+      "p1_classic_kick": 0.9662438380070159,
+      "p1_adv_kick": 0.9662438380070159,
+      "p2_adv": -0.013974665628429608,
+      "p2_classic": -0.013974665628429608,
+      "p3_adv": 0.2919119807153463,
+      "p3_classic": 0.2919119807153463,
+      "budget": 1.0,
+      "rest_adv": 33.91640257614059,
+      "rest_classic": 33.91640257614059,
+      "stops_adv": 1.240217391304348,
+      "stops_classic": 1.240217391304348
+     },
+     "truck": {
+      "N": 200,
+      "A1": {
+       "n": 200,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A3": {
+       "n": 200,
+       "adv_fail": 7,
+       "classic_fail": 7,
+       "new": 0
+      },
+      "A4": {
+       "n": 71,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A5": {
+       "n": 129,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "C2R": {
+       "n": 129,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C4R": {
+       "n": 97,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C6R": {
+       "n": 129,
+       "wc": 0,
+       "classic_fail": 14
+      },
+      "C7R": {
+       "n": 129,
+       "wc": 0,
+       "classic_fail": 5
+      },
+      "new_abs": 0,
+      "reg_wc": 0,
+      "p1_new": 0.0,
+      "p1_classic_kick": 0.9659616858239416,
+      "p1_adv_kick": 0.9659616858239416,
+      "p2_adv": 0.0011864465682955845,
+      "p2_classic": 0.0011864465682955845,
+      "p3_adv": 0.2720490480830705,
+      "p3_classic": 0.2720490480830705,
+      "budget": 1.0,
+      "rest_adv": 30.68123413101124,
+      "rest_classic": 30.68123413101124,
+      "stops_adv": 0.9973255813953489,
+      "stops_classic": 0.9973255813953489
+     },
+     "quad": {
+      "N": 200,
+      "A1": {
+       "n": 200,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A3": {
+       "n": 200,
+       "adv_fail": 9,
+       "classic_fail": 9,
+       "new": 0
+      },
+      "A4": {
+       "n": 71,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A5": {
+       "n": 129,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "C2R": {
+       "n": 129,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C4R": {
+       "n": 87,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C6R": {
+       "n": 129,
+       "wc": 0,
+       "classic_fail": 15
+      },
+      "C7R": {
+       "n": 129,
+       "wc": 0,
+       "classic_fail": 8
+      },
+      "new_abs": 0,
+      "reg_wc": 0,
+      "p1_new": 0.0,
+      "p1_classic_kick": 0.9694603767589036,
+      "p1_adv_kick": 0.9694603767589036,
+      "p2_adv": -0.013501135986292427,
+      "p2_classic": -0.013501135986292427,
+      "p3_adv": 0.284538436815552,
+      "p3_classic": 0.284538436815552,
+      "budget": 1.0,
+      "rest_adv": 34.349378674786834,
+      "rest_classic": 34.349378674786834,
+      "stops_adv": 0.921937984496124,
+      "stops_classic": 0.921937984496124
+     },
+     "artic": {
+      "N": 200,
+      "A1": {
+       "n": 200,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A3": {
+       "n": 200,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A4": {
+       "n": 58,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A5": {
+       "n": 142,
+       "adv_fail": 15,
+       "classic_fail": 15,
+       "new": 0
+      },
+      "C2R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C4R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C6R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C7R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "new_abs": 0,
+      "reg_wc": 0,
+      "p1_new": 0.0,
+      "p1_classic_kick": 0.2896392312931314,
+      "p1_adv_kick": 0.2896392312931314,
+      "p2_adv": 0.009706726619578278,
+      "p2_classic": 0.009706726619578278,
+      "p3_adv": 0.027562249055639927,
+      "p3_classic": 0.027562249055639927,
+      "budget": 1.0,
+      "rest_adv": 116.20443809875985,
+      "rest_classic": 116.20443809875985,
+      "stops_adv": 4.451619718309859,
+      "stops_classic": 4.451619718309859
+     },
+     "tracks": {
+      "N": 200,
+      "A1": {
+       "n": 200,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A3": {
+       "n": 200,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A4": {
+       "n": 75,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A5": {
+       "n": 125,
+       "adv_fail": 15,
+       "classic_fail": 15,
+       "new": 0
+      },
+      "C2R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C4R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C6R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C7R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "new_abs": 0,
+      "reg_wc": 0,
+      "p1_new": 0.0,
+      "p1_classic_kick": 0.3078005707457302,
+      "p1_adv_kick": 0.3078005707457302,
+      "p2_adv": 0.014289627790979581,
+      "p2_classic": 0.014289627790979581,
+      "p3_adv": 0.02857505419700706,
+      "p3_classic": 0.02857505419700706,
+      "budget": 1.0,
+      "rest_adv": 118.81646718713839,
+      "rest_classic": 118.81646718713839,
+      "stops_adv": 4.43176,
+      "stops_classic": 4.43176
+     },
+     "ALL": {
+      "N": 1200,
+      "A1": {
+       "n": 1200,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A3": {
+       "n": 1200,
+       "adv_fail": 22,
+       "classic_fail": 22,
+       "new": 0
+      },
+      "A4": {
+       "n": 410,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A5": {
+       "n": 790,
+       "adv_fail": 46,
+       "classic_fail": 46,
+       "new": 0
+      },
+      "C2R": {
+       "n": 396,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C4R": {
+       "n": 282,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C6R": {
+       "n": 396,
+       "wc": 0,
+       "classic_fail": 46
+      },
+      "C7R": {
+       "n": 396,
+       "wc": 0,
+       "classic_fail": 17
+      },
+      "new_abs": 0,
+      "reg_wc": 0,
+      "p1_new": 0.0,
+      "p1_classic_kick": 0.5495806070475417,
+      "p1_adv_kick": 0.5495806070475417,
+      "p2_adv": -0.001752598730925093,
+      "p2_classic": -0.001752598730925093,
+      "p3_adv": 0.09447948596139218,
+      "p3_classic": 0.09447948596139218,
+      "budget": 1.0,
+      "rest_adv": 74.9022987696125,
+      "rest_classic": 74.9022987696125,
+      "stops_adv": 2.7146645569620254,
+      "stops_classic": 2.7146645569620254
+     }
+    }
+   },
+   "csldd": {
+    "T": {
+     "hydroT": {
+      "N": 50,
+      "A1": {
+       "n": 50,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A3": {
+       "n": 50,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A4": {
+       "n": 12,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A5": {
+       "n": 38,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "C2R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C4R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C6R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C7R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "new_abs": 0,
+      "reg_wc": 0,
+      "p1_new": 2.2981968548463927,
+      "p1_classic_kick": 0.29709788137832605,
+      "p1_adv_kick": 2.945770494128639,
+      "p2_adv": 0.36165574130277534,
+      "p2_classic": 0.028812058981954186,
+      "p3_adv": 0.5474060886910903,
+      "p3_classic": 0.02748234934491008,
+      "budget": 0.23549731205184674,
+      "rest_adv": 110.03402938017284,
+      "rest_classic": 110.13265855898288,
+      "stops_adv": 6.286315789473685,
+      "stops_classic": 3.4138157894736842
+     },
+     "tractorC": {
+      "N": 50,
+      "A1": {
+       "n": 50,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A3": {
+       "n": 50,
+       "adv_fail": 2,
+       "classic_fail": 2,
+       "new": 1
+      },
+      "A4": {
+       "n": 16,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A5": {
+       "n": 34,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "C2R": {
+       "n": 34,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C4R": {
+       "n": 33,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C6R": {
+       "n": 34,
+       "wc": 0,
+       "classic_fail": 1
+      },
+      "C7R": {
+       "n": 34,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "new_abs": 1,
+      "reg_wc": 0,
+      "p1_new": 0.06114813641936445,
+      "p1_classic_kick": 1.0040178543933123,
+      "p1_adv_kick": 0.34541818234542343,
+      "p2_adv": -0.09415446409146336,
+      "p2_classic": -0.02816181600452166,
+      "p3_adv": 0.02404213473442395,
+      "p3_classic": 0.29213888181146774,
+      "budget": 0.8412589524546652,
+      "rest_adv": 7.911286047647658,
+      "rest_classic": 7.51596341956836,
+      "stops_adv": 0.013088235294117649,
+      "stops_classic": 0.015294117647058824
+     },
+     "truck": {
+      "N": 50,
+      "A1": {
+       "n": 50,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A3": {
+       "n": 50,
+       "adv_fail": 4,
+       "classic_fail": 3,
+       "new": 2
+      },
+      "A4": {
+       "n": 21,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A5": {
+       "n": 29,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "C2R": {
+       "n": 29,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C4R": {
+       "n": 24,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C6R": {
+       "n": 29,
+       "wc": 0,
+       "classic_fail": 2
+      },
+      "C7R": {
+       "n": 29,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "new_abs": 2,
+      "reg_wc": 0,
+      "p1_new": 0.07386549996262959,
+      "p1_classic_kick": 0.8477637052321777,
+      "p1_adv_kick": 0.9612097517830437,
+      "p2_adv": -0.011418623636959137,
+      "p2_classic": 0.005319295484505016,
+      "p3_adv": 0.28671638290656914,
+      "p3_classic": 0.24000155397203007,
+      "budget": 0.9158719599015462,
+      "rest_adv": 28.648215458280447,
+      "rest_classic": 27.949638218213924,
+      "stops_adv": 0.02931034482758621,
+      "stops_classic": 0.026724137931034488
+     },
+     "quad": {
+      "N": 50,
+      "A1": {
+       "n": 50,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A3": {
+       "n": 50,
+       "adv_fail": 4,
+       "classic_fail": 4,
+       "new": 2
+      },
+      "A4": {
+       "n": 19,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A5": {
+       "n": 31,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "C2R": {
+       "n": 31,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C4R": {
+       "n": 30,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C6R": {
+       "n": 31,
+       "wc": 0,
+       "classic_fail": 1
+      },
+      "C7R": {
+       "n": 31,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "new_abs": 2,
+      "reg_wc": 0,
+      "p1_new": 0.08213736031947466,
+      "p1_classic_kick": 0.9217135598912771,
+      "p1_adv_kick": 1.0357856824421159,
+      "p2_adv": -0.03567029466204159,
+      "p2_classic": -0.008534082126621675,
+      "p3_adv": 0.29410758256637354,
+      "p3_classic": 0.2453060151591847,
+      "budget": 0.9187063152175057,
+      "rest_adv": 9.93089351042494,
+      "rest_classic": 9.63953289127518,
+      "stops_adv": 0.01838709677419355,
+      "stops_classic": 0.01709677419354839
+     },
+     "artic": {
+      "N": 50,
+      "A1": {
+       "n": 50,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A3": {
+       "n": 50,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A4": {
+       "n": 21,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A5": {
+       "n": 29,
+       "adv_fail": 2,
+       "classic_fail": 1,
+       "new": 2
+      },
+      "C2R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C4R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C6R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C7R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "new_abs": 2,
+      "reg_wc": 0,
+      "p1_new": 1.900836052872124,
+      "p1_classic_kick": 0.31336002013701236,
+      "p1_adv_kick": 2.6371499456314877,
+      "p2_adv": 0.2809352933078362,
+      "p2_classic": -0.06486217146457156,
+      "p3_adv": 0.5358378097253349,
+      "p3_classic": 0.03477840665418362,
+      "budget": 0.2886866461388916,
+      "rest_adv": 117.17074645504438,
+      "rest_classic": 116.53103272554732,
+      "stops_adv": 5.677586206896553,
+      "stops_classic": 2.5170689655172422
+     },
+     "tracks": {
+      "N": 50,
+      "A1": {
+       "n": 50,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A3": {
+       "n": 50,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A4": {
+       "n": 21,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A5": {
+       "n": 29,
+       "adv_fail": 0,
+       "classic_fail": 1,
+       "new": 0
+      },
+      "C2R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C4R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C6R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C7R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "new_abs": 0,
+      "reg_wc": 0,
+      "p1_new": 1.6285036166349256,
+      "p1_classic_kick": 0.3157319891022974,
+      "p1_adv_kick": 2.377091421987476,
+      "p2_adv": 0.27791707243304936,
+      "p2_classic": -0.04369412205024611,
+      "p3_adv": 0.4899771227189138,
+      "p3_classic": 0.026293774694503676,
+      "budget": 0.23622443326380044,
+      "rest_adv": 128.0650199304003,
+      "rest_classic": 128.10616870616408,
+      "stops_adv": 6.453793103448277,
+      "stops_classic": 2.8270689655172414
+     },
+     "ALL": {
+      "N": 300,
+      "A1": {
+       "n": 300,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A3": {
+       "n": 300,
+       "adv_fail": 10,
+       "classic_fail": 9,
+       "new": 5
+      },
+      "A4": {
+       "n": 110,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A5": {
+       "n": 190,
+       "adv_fail": 2,
+       "classic_fail": 2,
+       "new": 2
+      },
+      "C2R": {
+       "n": 94,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C4R": {
+       "n": 87,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C6R": {
+       "n": 94,
+       "wc": 0,
+       "classic_fail": 4
+      },
+      "C7R": {
+       "n": 94,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "new_abs": 7,
+      "reg_wc": 0,
+      "p1_new": 0.5512664264591127,
+      "p1_classic_kick": 0.5757069642153521,
+      "p1_adv_kick": 1.2503188306811497,
+      "p2_adv": 0.10395466386935634,
+      "p2_classic": -0.023448973205482514,
+      "p3_adv": 0.31493526995469223,
+      "p3_classic": 0.10409444489150552,
+      "budget": 0.5812885921326388,
+      "rest_adv": 66.84615797030416,
+      "rest_classic": 66.54961921570546,
+      "stops_adv": 3.1187105263157897,
+      "stops_classic": 1.5080526315789473
+     }
+    },
+    "mw": {
+     "A1": 0.0,
+     "A3": 0.4545821976161548,
+     "A4": 0.0,
+     "A5": 0.0
+    },
+    "NB": {
+     "per_class": {
+      "hydroT": {
+       "new_abs": 1,
+       "reg_wc": 0
+      },
+      "tractorC": {
+       "new_abs": 1,
+       "reg_wc": 2
+      },
+      "truck": {
+       "new_abs": 3,
+       "reg_wc": 1
+      },
+      "quad": {
+       "new_abs": 2,
+       "reg_wc": 2
+      },
+      "artic": {
+       "new_abs": 3,
+       "reg_wc": 0
+      },
+      "tracks": {
+       "new_abs": 1,
+       "reg_wc": 0
+      }
+     },
+     "worst": {
+      "A1": 0.0,
+      "A3": 0.660294288178628,
+      "A4": 0.0,
+      "A5": 0.6850333883654969
+     }
+    },
+    "literal": false,
+    "r7a": true,
+    "classic": {
+     "hydroT": {
+      "N": 50,
+      "A1": {
+       "n": 50,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A3": {
+       "n": 50,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A4": {
+       "n": 12,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A5": {
+       "n": 38,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "C2R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C4R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C6R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C7R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "new_abs": 0,
+      "reg_wc": 0,
+      "p1_new": 0.0,
+      "p1_classic_kick": 0.29709788137832605,
+      "p1_adv_kick": 0.29709788137832605,
+      "p2_adv": 0.028812058981954186,
+      "p2_classic": 0.028812058981954186,
+      "p3_adv": 0.02748234934491008,
+      "p3_classic": 0.02748234934491008,
+      "budget": 1.0,
+      "rest_adv": 110.13265855898288,
+      "rest_classic": 110.13265855898288,
+      "stops_adv": 3.4138157894736842,
+      "stops_classic": 3.4138157894736842
+     },
+     "tractorC": {
+      "N": 50,
+      "A1": {
+       "n": 50,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A3": {
+       "n": 50,
+       "adv_fail": 2,
+       "classic_fail": 2,
+       "new": 0
+      },
+      "A4": {
+       "n": 16,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A5": {
+       "n": 34,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "C2R": {
+       "n": 34,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C4R": {
+       "n": 33,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C6R": {
+       "n": 34,
+       "wc": 0,
+       "classic_fail": 1
+      },
+      "C7R": {
+       "n": 34,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "new_abs": 0,
+      "reg_wc": 0,
+      "p1_new": 0.0,
+      "p1_classic_kick": 1.0040178543933123,
+      "p1_adv_kick": 1.0040178543933123,
+      "p2_adv": -0.02816181600452166,
+      "p2_classic": -0.02816181600452166,
+      "p3_adv": 0.29213888181146774,
+      "p3_classic": 0.29213888181146774,
+      "budget": 1.0,
+      "rest_adv": 7.51596341956836,
+      "rest_classic": 7.51596341956836,
+      "stops_adv": 0.015294117647058824,
+      "stops_classic": 0.015294117647058824
+     },
+     "truck": {
+      "N": 50,
+      "A1": {
+       "n": 50,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A3": {
+       "n": 50,
+       "adv_fail": 3,
+       "classic_fail": 3,
+       "new": 0
+      },
+      "A4": {
+       "n": 21,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A5": {
+       "n": 29,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "C2R": {
+       "n": 29,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C4R": {
+       "n": 24,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C6R": {
+       "n": 29,
+       "wc": 0,
+       "classic_fail": 2
+      },
+      "C7R": {
+       "n": 29,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "new_abs": 0,
+      "reg_wc": 0,
+      "p1_new": 0.0,
+      "p1_classic_kick": 0.8477637052321777,
+      "p1_adv_kick": 0.8477637052321777,
+      "p2_adv": 0.005319295484505016,
+      "p2_classic": 0.005319295484505016,
+      "p3_adv": 0.24000155397203007,
+      "p3_classic": 0.24000155397203007,
+      "budget": 1.0,
+      "rest_adv": 27.949638218213924,
+      "rest_classic": 27.949638218213924,
+      "stops_adv": 0.026724137931034488,
+      "stops_classic": 0.026724137931034488
+     },
+     "quad": {
+      "N": 50,
+      "A1": {
+       "n": 50,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A3": {
+       "n": 50,
+       "adv_fail": 4,
+       "classic_fail": 4,
+       "new": 0
+      },
+      "A4": {
+       "n": 19,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A5": {
+       "n": 31,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "C2R": {
+       "n": 31,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C4R": {
+       "n": 30,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C6R": {
+       "n": 31,
+       "wc": 0,
+       "classic_fail": 1
+      },
+      "C7R": {
+       "n": 31,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "new_abs": 0,
+      "reg_wc": 0,
+      "p1_new": 0.0,
+      "p1_classic_kick": 0.9217135598912771,
+      "p1_adv_kick": 0.9217135598912771,
+      "p2_adv": -0.008534082126621675,
+      "p2_classic": -0.008534082126621675,
+      "p3_adv": 0.2453060151591847,
+      "p3_classic": 0.2453060151591847,
+      "budget": 1.0,
+      "rest_adv": 9.63953289127518,
+      "rest_classic": 9.63953289127518,
+      "stops_adv": 0.01709677419354839,
+      "stops_classic": 0.01709677419354839
+     },
+     "artic": {
+      "N": 50,
+      "A1": {
+       "n": 50,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A3": {
+       "n": 50,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A4": {
+       "n": 21,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A5": {
+       "n": 29,
+       "adv_fail": 1,
+       "classic_fail": 1,
+       "new": 0
+      },
+      "C2R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C4R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C6R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C7R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "new_abs": 0,
+      "reg_wc": 0,
+      "p1_new": 0.0,
+      "p1_classic_kick": 0.31336002013701236,
+      "p1_adv_kick": 0.31336002013701236,
+      "p2_adv": -0.06486217146457156,
+      "p2_classic": -0.06486217146457156,
+      "p3_adv": 0.03477840665418362,
+      "p3_classic": 0.03477840665418362,
+      "budget": 1.0,
+      "rest_adv": 116.53103272554732,
+      "rest_classic": 116.53103272554732,
+      "stops_adv": 2.5170689655172422,
+      "stops_classic": 2.5170689655172422
+     },
+     "tracks": {
+      "N": 50,
+      "A1": {
+       "n": 50,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A3": {
+       "n": 50,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A4": {
+       "n": 21,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A5": {
+       "n": 29,
+       "adv_fail": 1,
+       "classic_fail": 1,
+       "new": 0
+      },
+      "C2R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C4R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C6R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C7R": {
+       "n": 0,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "new_abs": 0,
+      "reg_wc": 0,
+      "p1_new": 0.0,
+      "p1_classic_kick": 0.3157319891022974,
+      "p1_adv_kick": 0.3157319891022974,
+      "p2_adv": -0.04369412205024611,
+      "p2_classic": -0.04369412205024611,
+      "p3_adv": 0.026293774694503676,
+      "p3_classic": 0.026293774694503676,
+      "budget": 1.0,
+      "rest_adv": 128.10616870616408,
+      "rest_classic": 128.10616870616408,
+      "stops_adv": 2.8270689655172414,
+      "stops_classic": 2.8270689655172414
+     },
+     "ALL": {
+      "N": 300,
+      "A1": {
+       "n": 300,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A3": {
+       "n": 300,
+       "adv_fail": 9,
+       "classic_fail": 9,
+       "new": 0
+      },
+      "A4": {
+       "n": 110,
+       "adv_fail": 0,
+       "classic_fail": 0,
+       "new": 0
+      },
+      "A5": {
+       "n": 190,
+       "adv_fail": 2,
+       "classic_fail": 2,
+       "new": 0
+      },
+      "C2R": {
+       "n": 94,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C4R": {
+       "n": 87,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "C6R": {
+       "n": 94,
+       "wc": 0,
+       "classic_fail": 4
+      },
+      "C7R": {
+       "n": 94,
+       "wc": 0,
+       "classic_fail": 0
+      },
+      "new_abs": 0,
+      "reg_wc": 0,
+      "p1_new": 0.0,
+      "p1_classic_kick": 0.5757069642153521,
+      "p1_adv_kick": 0.5757069642153521,
+      "p2_adv": -0.023448973205482514,
+      "p2_classic": -0.023448973205482514,
+      "p3_adv": 0.10409444489150552,
+      "p3_classic": 0.10409444489150552,
+      "budget": 1.0,
+      "rest_adv": 66.54961921570546,
+      "rest_classic": 66.54961921570546,
+      "stops_adv": 1.5080526315789473,
+      "stops_classic": 1.5080526315789473
+     }
+    }
+   },
+   "passed_r7a": false
+  }
+ ],
+ "chosen": null
+}

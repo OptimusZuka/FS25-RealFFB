@@ -20,6 +20,9 @@ namespace FS25RealFFB.Tests
             ClassicIdentical();
             AdvancedBounds();
             Misc();
+            R7Parity();
+            MixMapParity();
+            R7Engine();
         }
 
         // ---------------------------------------------------------------- C# == simulator
@@ -256,6 +259,182 @@ namespace FS25RealFFB.Tests
             double s2 = 0; int n = 0;
             for (int i = 0; i < 4000; i++) { double t = d.Step(5, 0.005, rough, rough, 0.6, 10, 3, false); if (i > 400) { s2 += t * t; n++; } }
             return Math.Sqrt(s2 / n);
+        }
+
+        // ---------------------------------------------------------------- round 7
+        private static void R7Parity()
+        {
+            double[,] r7Cases = {   // step, structural, directional, bg, over
+                { 0, 0.0, 0.0, 0.75, 0.0 },
+                { 1, 0.013170035578891948, 0.0006415652413523662, 0.75, 0.0 },
+                { 50, -0.05877472309260114, 0.0006565285603370313, 0.4845356705401155, 0.707904878559692 },
+                { 399, -0.01933605249655075, -0.03931494771998023, 0.75, 0.0 },
+                { 401, 0.04957381258688161, -0.02948731254389629, 0.75, 0.0 },
+                { 405, -0.018025551084953604, 0.0015729815486888734, 0.75, 0.0 },
+                { 600, 0.009516664301291975, -0.005325254594241286, 0.75, 0.0 },
+                { 710, -0.00010351783052700079, -0.0017731337919492868, 0.75, 0.0 },
+                { 760, -0.016825805351217776, 0.022936149108375423, 0.75, 0.0 },
+                { 999, 0.009840046012115806, -0.0005941653756092396, 0.75, 0.0 },
+                { 1100, 3.6961847996558204e-28, -6.715962415470253e-15, 0.75, 0.0 },
+            };
+            AdvancedR7 a = new AdvancedR7();
+            R7Params p = new R7Params(); p.Bg = 0.75; p.Ks = 0.5; p.Kd = 0.4; p.Duck = 0.5; p.HpC = 6.0; p.ReplaceMech = true;
+            a.P = p; a.Reset();
+            int row = 0, bad = 0;
+            for (int k = 0; k < 1200; k++)
+            {
+                double t = k * 0.005;
+                double fl = 20 + 5 * Math.Sin(t * 37) + 3 * Math.Sin(t * 91) + (k >= 400 && k < 404 ? 8 : 0);
+                double fr = 21 + 4 * Math.Sin(t * 29 + 1) + 2 * Math.Sin(t * 120);
+                if (k >= 700 && k < 720) fl = double.NaN;
+                double v = k < 1000 ? 6.0 : 0.1;
+                a.Step(0.005, fl, fr, v, false, 0.6, 10.0, true);
+                if (row < r7Cases.GetLength(0) && (int)r7Cases[row, 0] == k)
+                {
+                    if (Math.Abs(a.Structural - r7Cases[row, 1]) > 1e-9 || Math.Abs(a.Directional - r7Cases[row, 2]) > 1e-9
+                        || Math.Abs(a.BgScale - r7Cases[row, 3]) > 1e-9 || Math.Abs(a.Over - r7Cases[row, 4]) > 1e-9)
+                    {
+                        bad++;
+                        Console.WriteLine(string.Format(CultureInfo.InvariantCulture, "  r7 step {0}: {1:R} {2:R} {3:R} {4:R}", k, a.Structural, a.Directional, a.BgScale, a.Over));
+                    }
+                    row++;
+                }
+            }
+            ok("adv r7: step parity with the simulator (structural, directional, background, event)", bad == 0 && row == r7Cases.GetLength(0));
+        }
+
+        private static int mixBad;
+        private static void P(string name, double baseNm, double maxNm, bool gear, bool newc, double vendor, int sign, double reserve, double pos,
+                              double[] req, double[] expMix, int[] expMap)
+        {
+            Settings s = new Settings();
+            s.BaseNm = baseNm; s.MaxNm = maxNm; s.GearDriven = gear; s.NewCentering = newc; s.ForceScale = 1; s.VendorFfPercent = vendor;
+            s.ProbeDevice = "TEST"; s.BaseDevice = "TEST"; s.ProbeConstSign = sign;
+            ForceRequest r = new ForceRequest();
+            r.Gain = 1; r.State = "ACTIVE";
+            r.SpringNm = req[0]; r.SpringK = req[1]; r.DamperNm = req[2]; r.DamperK = req[3]; r.FrictionNm = req[4];
+            r.BumpNm = req[5]; r.TextureNm = req[6]; r.TextureHz = req[7]; r.EngineNm = req[8]; r.EngineHz = req[9];
+            FfbMixer mx = new FfbMixer(); mx.ReserveNm = reserve;
+            ForceRequest o = mx.Finish(r, s, 0.005);
+            double[] got = { o.SpringNm, o.DamperNm, o.FrictionNm, o.BumpNm, o.TextureNm, o.EngineNm, o.SpringK, o.DamperK };
+            FfbOutput m = new DiConditionMapper().Map(o, pos, 0.005, s);
+            int[] gm = { m.SpringCoef, m.SpringSat, m.SpringOffset, m.DamperCoef, m.DamperSat, m.FrictionSat, m.ConstMag, m.SineMag, m.SinePeriodUs, m.EngineMag, m.EnginePeriodUs };
+            bool same = true;
+            for (int i = 0; i < got.Length; i++) if (Math.Abs(got[i] - expMix[i]) > 1e-12) same = false;
+            for (int i = 0; i < gm.Length; i++) if (gm[i] != expMap[i]) same = false;
+            if (!same)
+            {
+                mixBad++;
+                Console.WriteLine("  mixmap " + name + ": " + string.Join(", ", Array.ConvertAll(got, x => x.ToString("R", CultureInfo.InvariantCulture))) + " | " + string.Join(", ", Array.ConvertAll(gm, x => x.ToString())));
+            }
+        }
+
+        // The simulators use tools/sim/mixmap.py; this proves it equals FfbMixer + DiConditionMapper (incl. the helper force).
+        private static void MixMapParity()
+        {
+            mixBad = 0;
+            // generated by tools/sim/mixmap.py
+            P("dd static", 8.0, 3.0, false, false, 100.0, 1, 0.0, 0.15,
+              new double[] { 0.9, 0.8, 0.3, 0.2, 0.1, -0.4, 0.6, 17.0, 0.2, 75.0 },
+              new double[] { 0.9, 0.3, 0.1, -0.4, 0.6, 0.2, 0.8, 0.2 },
+              new int[] { 10000, 1125, 375, 2000, 375, 125, -500, 750, 58823, 250, 13333 });
+            P("dd static big", 8.0, 3.0, false, false, 100.0, 1, 0.0, -0.6,
+              new double[] { 2.9, 1.0, 3.5, 0.4, 0.3, 1.8, 1.2, 23.0, 0.5, 60.0 },
+              new double[] { 2.3109375, 3.0, 0.23906249999999996, 0.16200000000000006, 0.10800000000000004, 0.18000000000000008, 1.0, 0.4 },
+              new int[] { 10000, 2889, -3111, 4000, 3750, 299, 203, 135, 43478, 225, 16666 });
+            P("dd newc", 8.0, 3.0, false, true, 100.0, 1, 0.0, 0.004,
+              new double[] { 0.7, 0.9, 0.2, 0.1, 0.0, 0.25, 0.5, 12.0, 0.1, 80.0 },
+              new double[] { 0.7, 0.2, 0.0, 0.25, 0.5, 0.1, 0.9, 0.1 },
+              new int[] { 10000, 875, 0, 1000, 875, 0, 189, 625, 83333, 125, 12500 });
+            P("dd newc reserve", 8.0, 3.0, false, true, 100.0, 1, 0.16, -0.002,
+              new double[] { 1.9, 0.9, 0.2, 0.1, 0.2, 0.6, 0.6, 12.0, 0.3, 80.0 },
+              new double[] { 1.9, 0.2, 0.2, 0.2774999999999999, 0.2774999999999999, 0.18499999999999997, 0.9, 0.1 },
+              new int[] { 10000, 2375, 0, 1000, 2375, 250, 416, 347, 83333, 231, 12500 });
+            P("dd sign-", 8.0, 3.0, false, false, 100.0, -1, 0.0, 0.3,
+              new double[] { 0.5, 0.7, 0.1, 0.05, 0.0, 0.33, 0.2, 40.0, 0.0, 40.0 },
+              new double[] { 0.5, 0.1, 0.0, 0.33, 0.2, 0.0, 0.7, 0.05 },
+              new int[] { 10000, 625, 2375, 500, 125, 0, -412, 250, 25000, 0, 25000 });
+            P("gear", 2.2, 2.2, true, false, 100.0, 1, 0.0, 0.2,
+              new double[] { 0.8, 0.5, 0.4, 0.3, 0.15, -0.2, 0.3, 9.0, 0.15, 30.0 },
+              new double[] { 0.8, 0.4, 0.15, -0.2, 0.3, 0.15, 0.5, 0.3 },
+              new int[] { 10000, 3636, 0, 3000, 1818, 682, -909, 1364, 111111, 682, 33333 });
+            P("vendor 50", 8.0, 3.0, false, false, 50, 1, 0.0, -0.05,
+              new double[] { 1.2, 0.6, 0.3, 0.2, 0.05, 0.45, 0.7, 15.0, 0.2, 70.0 },
+              new double[] { 1.2, 0.3, 0.05, 0.45, 0.7, 0.2, 0.6, 0.2 },
+              new int[] { 10000, 3000, 2492, 2000, 3000, 125, 1125, 1750, 66666, 500, 14285 });
+            ok("adv: mixer + DirectInput mapping parity with the simulators' port (" + mixBad + " mismatches)", mixBad == 0);
+        }
+
+        private static TelemetryFrame TyreFrame(int i, double t, bool withTyre, string ses)
+        {
+            TelemetryFrame f = Frame(i, 20, "field", t);
+            if (withTyre)
+            {
+                f.TyreRaw = string.Format(CultureInfo.InvariantCulture, "0.01,{0:0.###};0.02,{1:0.###};0,30;0,31",
+                    20 + 6 * Math.Sin(t * 47), 21 + 5 * Math.Sin(t * 39 + 1));
+                TelemetryServer.ParseTyres(f);
+            }
+            f.Session = ses;
+            return f;
+        }
+
+        // Structural mode: steering forces identical to Classic; nothing without tyre data; hydrostatic: no directional part.
+        private static void R7Engine()
+        {
+            Settings s = Dd();
+            FfbEngine e = new FfbEngine(); FfbEngineReference r = new FfbEngineReference();
+            SetRng(e, 3); SetRng(r, 3);
+            e.Advanced = true; e.Structural = true; e.SteerHw = SteerKind.Hydrostatic;
+            R7Params p = new R7Params(); p.Bg = 0.75; p.Ks = 0.5; p.Kd = 0.4; p.Duck = 0.5; e.R7.P = p;
+            bool steerSame = true, dirZero = true, any = false, budgetOk = true;
+            for (int k = 0; k < 3000; k++)
+            {
+                double t = k * 0.005;
+                TelemetryFrame f = TyreFrame(k / 4 + 1, t, true, "sp");
+                ForceRequest a = e.Update(f, 10, true, 0.005, s);
+                ForceRequest b = r.Update(f, 10, true, 0.005, s);
+                if (a.SpringNm != b.SpringNm || a.SpringK != b.SpringK || a.DamperNm != b.DamperNm || a.FrictionNm != b.FrictionNm) steerSame = false;
+                if (e.R7DirNm != 0) dirZero = false;
+                if (e.R7StructNm != 0) any = true;
+                if (a.TextureNm > e.ClassicTextureNm * p.Bg + 1e-12) budgetOk = false;   // the background is a share of Classic's sine
+            }
+            ok("adv r7: centering, damping and friction identical to Classic", steerSame);
+            ok("adv r7: hydrostatic (non-reactive) steering gets no directional torque", dirZero);
+            ok("adv r7: structural vibration present with tyre data", any);
+            ok("adv r7: background texture never above its share of Classic's", budgetOk);
+            // no tyre data: Classic's road bump kept, nothing new
+            FfbEngine e2 = new FfbEngine(); FfbEngineReference r2 = new FfbEngineReference(); SetRng(e2, 5); SetRng(r2, 5);
+            e2.Advanced = true; e2.Structural = true; e2.SteerHw = SteerKind.Mechanical; e2.R7.P = p;
+            bool sameNoTyre = true;
+            for (int k = 0; k < 2000; k++)
+            {
+                double t = k * 0.005;
+                TelemetryFrame f = TyreFrame(k / 4 + 1, t, false, "sp");
+                ForceRequest a = e2.Update(f, 10, true, 0.005, s);
+                ForceRequest b = r2.Update(f, 10, true, 0.005, s);
+                if (Diff(a, b) != null) sameNoTyre = false;
+            }
+            ok("adv r7: without tyre data the output is exactly Classic", sameNoTyre);
+            // multiplayer client: nothing new even with tyre data
+            FfbEngine e3 = new FfbEngine(); e3.Advanced = true; e3.Structural = true; e3.SteerHw = SteerKind.Mechanical; e3.R7.P = p;
+            double mx = 0;
+            for (int k = 0; k < 1000; k++) { e3.Update(TyreFrame(k / 4 + 1, k * 0.005, true, "client"), 10, true, 0.005, s); mx = Math.Max(mx, Math.Abs(e3.R7StructNm) + Math.Abs(e3.R7DirNm)); }
+            ok("adv r7: multiplayer client gives nothing", mx == 0);
+            // a wheel without contact invalidates the pair
+            AdvancedR7 q = new AdvancedR7(); q.P = p;
+            q.Step(0.005, double.NaN, 20, 5, false, 0.6, 10, true);
+            ok("adv r7: missing / invalid wheel data gives no force", !q.Valid && q.Structural == 0 && q.Directional == 0);
+            // steered pair by steering angle (front-most pair is not steering: e.g. a rear-steered machine)
+            TelemetryFrame g = TelemetryServer.ParseLine("RFFB|1|seq=1|t=1|act=1|veh=RS|spd=10|w=1,road,0,0,0.9,1.6;1,road,0,0,-0.9,1.6;1,road,0,0.3,0.9,-1.4;1,road,0,0.3,-0.9,-1.4");
+            int sl, sr; new AdvancedR7().SteeredPair(g, out sl, out sr);
+            ok("adv r7: steered pair found by steering angle, not by position", sl == 2 && sr == 3);
+            // mixer reserve: Classic unchanged at 0, Advanced leaves the helper's room
+            Settings s2 = Dd(); ForceRequest rq = new ForceRequest(); rq.Gain = 1; rq.SpringNm = 2.4; rq.SpringK = 1; rq.TextureNm = 1; rq.BumpNm = 1;
+            FfbMixer m0 = new FfbMixer(); FfbMixer m1 = new FfbMixer(); m1.ReserveNm = 0.2;
+            ForceRequest o0 = m0.Finish(rq.Clone(), s2, 0.005), o1 = m1.Finish(rq.Clone(), s2, 0.005);
+            double t0 = o0.SpringNm + o0.FrictionNm + o0.TextureNm + Math.Abs(o0.BumpNm) + o0.EngineNm;
+            double t1 = o1.SpringNm + o1.FrictionNm + o1.TextureNm + Math.Abs(o1.BumpNm) + o1.EngineNm;
+            ok("adv r7: mixer reserve leaves room for the helper force (" + t0.ToString("0.00", CultureInfo.InvariantCulture) + " -> " + t1.ToString("0.00", CultureInfo.InvariantCulture) + " Nm)", Math.Abs(t0 - 3.0) < 1e-9 && Math.Abs(t1 - 2.8) < 1e-9);
         }
     }
 }

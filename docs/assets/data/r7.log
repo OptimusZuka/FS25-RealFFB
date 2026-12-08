@@ -1,0 +1,313 @@
+=== R7 train 2026-12-07 23:41
+[train] classic 4s N=600
+[train] 1/192 {'hp_c': 6.0, 'bg': 1.0, 'ks': 0.2, 'kd': 0.0, 'duck': 0.0} elig=False newabs=7 reg=[0, 1, 7, 5, 0, 0] bud=1.01 p1hydro=0.12 p2hydro=0.08
+[train] 2/192 {'hp_c': 6.0, 'bg': 1.0, 'ks': 0.2, 'kd': 0.0, 'duck': 0.5} elig=False newabs=6 reg=[0, 1, 7, 6, 0, 0] bud=0.98 p1hydro=0.12 p2hydro=-0.08
+[train] 3/192 {'hp_c': 6.0, 'bg': 1.0, 'ks': 0.2, 'kd': 0.2, 'duck': 0.0} elig=False newabs=8 reg=[0, 1, 7, 5, 0, 0] bud=1.01 p1hydro=0.12 p2hydro=0.08
+[train] 4/192 {'hp_c': 6.0, 'bg': 1.0, 'ks': 0.2, 'kd': 0.2, 'duck': 0.5} elig=False newabs=6 reg=[0, 1, 7, 5, 0, 0] bud=0.98 p1hydro=0.12 p2hydro=-0.08
+[train] 5/192 {'hp_c': 6.0, 'bg': 1.0, 'ks': 0.2, 'kd': 0.4, 'duck': 0.0} elig=False newabs=10 reg=[0, 1, 7, 8, 0, 0] bud=1.01 p1hydro=0.12 p2hydro=0.08
+[train] 6/192 {'hp_c': 6.0, 'bg': 1.0, 'ks': 0.2, 'kd': 0.4, 'duck': 0.5} elig=False newabs=9 reg=[0, 1, 7, 8, 0, 0] bud=0.98 p1hydro=0.12 p2hydro=-0.08
+[train] 7/192 {'hp_c': 6.0, 'bg': 1.0, 'ks': 0.35, 'kd': 0.0, 'duck': 0.0} elig=False newabs=10 reg=[0, 1, 7, 5, 0, 0] bud=1.02 p1hydro=0.21 p2hydro=0.12
+[train] 8/192 {'hp_c': 6.0, 'bg': 1.0, 'ks': 0.35, 'kd': 0.0, 'duck': 0.5} elig=False newabs=9 reg=[0, 1, 7, 6, 0, 0] bud=0.99 p1hydro=0.22 p2hydro=-0.03
+[train] 9/192 {'hp_c': 6.0, 'bg': 1.0, 'ks': 0.35, 'kd': 0.2, 'duck': 0.0} elig=False newabs=11 reg=[0, 1, 7, 5, 0, 0] bud=1.02 p1hydro=0.21 p2hydro=0.12
+[train] 10/192 {'hp_c': 6.0, 'bg': 1.0, 'ks': 0.35, 'kd': 0.2, 'duck': 0.5} elig=False newabs=10 reg=[0, 1, 7, 5, 0, 0] bud=0.99 p1hydro=0.22 p2hydro=-0.03
+[train] 11/192 {'hp_c': 6.0, 'bg': 1.0, 'ks': 0.35, 'kd': 0.4, 'duck': 0.0} elig=False newabs=13 reg=[0, 1, 7, 8, 0, 0] bud=1.02 p1hydro=0.21 p2hydro=0.12
+[train] 12/192 {'hp_c': 6.0, 'bg': 1.0, 'ks': 0.35, 'kd': 0.4, 'duck': 0.5} elig=False newabs=12 reg=[0, 1, 7, 8, 0, 0] bud=0.99 p1hydro=0.22 p2hydro=-0.03
+[train] 13/192 {'hp_c': 6.0, 'bg': 1.0, 'ks': 0.5, 'kd': 0.0, 'duck': 0.0} elig=False newabs=12 reg=[0, 1, 7, 5, 0, 0] bud=1.03 p1hydro=0.30 p2hydro=0.16
+[train] 14/192 {'hp_c': 6.0, 'bg': 1.0, 'ks': 0.5, 'kd': 0.0, 'duck': 0.5} elig=False newabs=10 reg=[0, 1, 7, 5, 0, 0] bud=1.01 p1hydro=0.31 p2hydro=0.02
+[train] 15/192 {'hp_c': 6.0, 'bg': 1.0, 'ks': 0.5, 'kd': 0.2, 'duck': 0.0} elig=False newabs=13 reg=[0, 1, 7, 5, 0, 0] bud=1.03 p1hydro=0.30 p2hydro=0.16
+[train] 16/192 {'hp_c': 6.0, 'bg': 1.0, 'ks': 0.5, 'kd': 0.2, 'duck': 0.5} elig=False newabs=11 reg=[0, 1, 7, 5, 0, 0] bud=1.01 p1hydro=0.31 p2hydro=0.02
+[train] 17/192 {'hp_c': 6.0, 'bg': 1.0, 'ks': 0.5, 'kd': 0.4, 'duck': 0.0} elig=False newabs=15 reg=[0, 1, 7, 8, 0, 0] bud=1.03 p1hydro=0.30 p2hydro=0.16
+[train] 18/192 {'hp_c': 6.0, 'bg': 1.0, 'ks': 0.5, 'kd': 0.4, 'duck': 0.5} elig=False newabs=13 reg=[0, 1, 7, 8, 0, 0] bud=1.01 p1hydro=0.31 p2hydro=0.02
+[train] 19/192 {'hp_c': 6.0, 'bg': 1.0, 'ks': 0.7, 'kd': 0.0, 'duck': 0.0} elig=False newabs=14 reg=[0, 1, 7, 5, 0, 0] bud=1.05 p1hydro=0.42 p2hydro=0.20
+[train] 20/192 {'hp_c': 6.0, 'bg': 1.0, 'ks': 0.7, 'kd': 0.0, 'duck': 0.5} elig=False newabs=13 reg=[0, 1, 7, 5, 0, 0] bud=1.03 p1hydro=0.43 p2hydro=0.07
+[train] 21/192 {'hp_c': 6.0, 'bg': 1.0, 'ks': 0.7, 'kd': 0.2, 'duck': 0.0} elig=False newabs=15 reg=[0, 1, 7, 5, 0, 0] bud=1.05 p1hydro=0.42 p2hydro=0.20
+[train] 22/192 {'hp_c': 6.0, 'bg': 1.0, 'ks': 0.7, 'kd': 0.2, 'duck': 0.5} elig=False newabs=14 reg=[0, 1, 7, 5, 0, 0] bud=1.03 p1hydro=0.43 p2hydro=0.07
+[train] 23/192 {'hp_c': 6.0, 'bg': 1.0, 'ks': 0.7, 'kd': 0.4, 'duck': 0.0} elig=False newabs=17 reg=[0, 1, 7, 8, 0, 0] bud=1.05 p1hydro=0.42 p2hydro=0.20
+[train] 24/192 {'hp_c': 6.0, 'bg': 1.0, 'ks': 0.7, 'kd': 0.4, 'duck': 0.5} elig=False newabs=17 reg=[0, 1, 7, 8, 0, 0] bud=1.03 p1hydro=0.43 p2hydro=0.07
+[train] 25/192 {'hp_c': 6.0, 'bg': 0.75, 'ks': 0.2, 'kd': 0.0, 'duck': 0.0} elig=False newabs=2 reg=[0, 6, 11, 12, 0, 0] bud=0.76 p1hydro=0.16 p2hydro=0.09
+[train] 26/192 {'hp_c': 6.0, 'bg': 0.75, 'ks': 0.2, 'kd': 0.0, 'duck': 0.5} elig=False newabs=2 reg=[0, 7, 11, 14, 0, 0] bud=0.74 p1hydro=0.16 p2hydro=-0.06
+[train] 27/192 {'hp_c': 6.0, 'bg': 0.75, 'ks': 0.2, 'kd': 0.2, 'duck': 0.0} elig=False newabs=2 reg=[0, 6, 11, 13, 0, 0] bud=0.76 p1hydro=0.16 p2hydro=0.09
+[train] 28/192 {'hp_c': 6.0, 'bg': 0.75, 'ks': 0.2, 'kd': 0.2, 'duck': 0.5} elig=False newabs=2 reg=[0, 7, 11, 13, 0, 0] bud=0.74 p1hydro=0.16 p2hydro=-0.06
+[train] 29/192 {'hp_c': 6.0, 'bg': 0.75, 'ks': 0.2, 'kd': 0.4, 'duck': 0.0} elig=False newabs=5 reg=[0, 6, 11, 14, 0, 0] bud=0.76 p1hydro=0.16 p2hydro=0.09
+[train] 30/192 {'hp_c': 6.0, 'bg': 0.75, 'ks': 0.2, 'kd': 0.4, 'duck': 0.5} elig=False newabs=5 reg=[0, 7, 11, 14, 0, 0] bud=0.74 p1hydro=0.16 p2hydro=-0.06
+[train] 31/192 {'hp_c': 6.0, 'bg': 0.75, 'ks': 0.35, 'kd': 0.0, 'duck': 0.0} elig=False newabs=6 reg=[0, 6, 11, 11, 0, 0] bud=0.78 p1hydro=0.28 p2hydro=0.15
+[train] 32/192 {'hp_c': 6.0, 'bg': 0.75, 'ks': 0.35, 'kd': 0.0, 'duck': 0.5} elig=False newabs=4 reg=[0, 6, 11, 12, 0, 0] bud=0.76 p1hydro=0.29 p2hydro=-0.00
+[train] 33/192 {'hp_c': 6.0, 'bg': 0.75, 'ks': 0.35, 'kd': 0.2, 'duck': 0.0} elig=False newabs=7 reg=[0, 6, 11, 13, 0, 0] bud=0.78 p1hydro=0.28 p2hydro=0.15
+[train] 34/192 {'hp_c': 6.0, 'bg': 0.75, 'ks': 0.35, 'kd': 0.2, 'duck': 0.5} elig=False newabs=5 reg=[0, 6, 11, 13, 0, 0] bud=0.76 p1hydro=0.29 p2hydro=-0.00
+[train] 35/192 {'hp_c': 6.0, 'bg': 0.75, 'ks': 0.35, 'kd': 0.4, 'duck': 0.0} elig=False newabs=9 reg=[0, 6, 11, 14, 0, 0] bud=0.78 p1hydro=0.28 p2hydro=0.15
+[train] 36/192 {'hp_c': 6.0, 'bg': 0.75, 'ks': 0.35, 'kd': 0.4, 'duck': 0.5} elig=False newabs=7 reg=[0, 6, 11, 14, 0, 0] bud=0.76 p1hydro=0.29 p2hydro=-0.00
+[train] 37/192 {'hp_c': 6.0, 'bg': 0.75, 'ks': 0.5, 'kd': 0.0, 'duck': 0.0} elig=False newabs=6 reg=[0, 6, 11, 11, 0, 0] bud=0.79 p1hydro=0.40 p2hydro=0.18
+[train] 38/192 {'hp_c': 6.0, 'bg': 0.75, 'ks': 0.5, 'kd': 0.0, 'duck': 0.5} elig=False newabs=6 reg=[0, 6, 11, 12, 0, 0] bud=0.77 p1hydro=0.41 p2hydro=0.05
+[train] 39/192 {'hp_c': 6.0, 'bg': 0.75, 'ks': 0.5, 'kd': 0.2, 'duck': 0.0} elig=False newabs=7 reg=[0, 6, 11, 12, 0, 0] bud=0.79 p1hydro=0.40 p2hydro=0.18
+[train] 40/192 {'hp_c': 6.0, 'bg': 0.75, 'ks': 0.5, 'kd': 0.2, 'duck': 0.5} elig=False newabs=7 reg=[0, 6, 11, 13, 0, 0] bud=0.77 p1hydro=0.41 p2hydro=0.05
+[train] 41/192 {'hp_c': 6.0, 'bg': 0.75, 'ks': 0.5, 'kd': 0.4, 'duck': 0.0} elig=False newabs=9 reg=[0, 6, 11, 14, 0, 0] bud=0.79 p1hydro=0.40 p2hydro=0.18
+[train] 42/192 {'hp_c': 6.0, 'bg': 0.75, 'ks': 0.5, 'kd': 0.4, 'duck': 0.5} elig=False newabs=9 reg=[0, 6, 11, 14, 0, 0] bud=0.77 p1hydro=0.41 p2hydro=0.05
+[train] 43/192 {'hp_c': 6.0, 'bg': 0.75, 'ks': 0.7, 'kd': 0.0, 'duck': 0.0} elig=False newabs=8 reg=[0, 6, 11, 10, 0, 0] bud=0.82 p1hydro=0.56 p2hydro=0.24
+[train] 44/192 {'hp_c': 6.0, 'bg': 0.75, 'ks': 0.7, 'kd': 0.0, 'duck': 0.5} elig=False newabs=8 reg=[0, 6, 11, 10, 0, 0] bud=0.80 p1hydro=0.58 p2hydro=0.13
+[train] 45/192 {'hp_c': 6.0, 'bg': 0.75, 'ks': 0.7, 'kd': 0.2, 'duck': 0.0} elig=False newabs=9 reg=[0, 6, 11, 10, 0, 0] bud=0.82 p1hydro=0.56 p2hydro=0.24
+[train] 46/192 {'hp_c': 6.0, 'bg': 0.75, 'ks': 0.7, 'kd': 0.2, 'duck': 0.5} elig=False newabs=9 reg=[0, 6, 11, 12, 0, 0] bud=0.80 p1hydro=0.58 p2hydro=0.13
+[train] 47/192 {'hp_c': 6.0, 'bg': 0.75, 'ks': 0.7, 'kd': 0.4, 'duck': 0.0} elig=False newabs=12 reg=[0, 6, 10, 12, 0, 0] bud=0.82 p1hydro=0.56 p2hydro=0.24
+[train] 48/192 {'hp_c': 6.0, 'bg': 0.75, 'ks': 0.7, 'kd': 0.4, 'duck': 0.5} elig=False newabs=12 reg=[0, 6, 10, 13, 0, 0] bud=0.80 p1hydro=0.58 p2hydro=0.13
+[train] 49/192 {'hp_c': 6.0, 'bg': 0.5, 'ks': 0.2, 'kd': 0.0, 'duck': 0.0} elig=False newabs=5 reg=[0, 10, 14, 19, 0, 0] bud=0.52 p1hydro=0.24 p2hydro=0.13
+[train] 50/192 {'hp_c': 6.0, 'bg': 0.5, 'ks': 0.2, 'kd': 0.0, 'duck': 0.5} elig=False newabs=5 reg=[0, 10, 14, 19, 0, 0] bud=0.51 p1hydro=0.25 p2hydro=-0.03
+[train] 51/192 {'hp_c': 6.0, 'bg': 0.5, 'ks': 0.2, 'kd': 0.2, 'duck': 0.0} elig=False newabs=6 reg=[0, 10, 13, 19, 0, 0] bud=0.52 p1hydro=0.24 p2hydro=0.13
+[train] 52/192 {'hp_c': 6.0, 'bg': 0.5, 'ks': 0.2, 'kd': 0.2, 'duck': 0.5} elig=False newabs=6 reg=[0, 10, 13, 19, 0, 0] bud=0.51 p1hydro=0.25 p2hydro=-0.03
+[train] 53/192 {'hp_c': 6.0, 'bg': 0.5, 'ks': 0.2, 'kd': 0.4, 'duck': 0.0} elig=False newabs=8 reg=[0, 10, 13, 20, 0, 0] bud=0.54 p1hydro=0.24 p2hydro=0.13
+[train] 54/192 {'hp_c': 6.0, 'bg': 0.5, 'ks': 0.2, 'kd': 0.4, 'duck': 0.5} elig=False newabs=8 reg=[0, 10, 13, 20, 0, 0] bud=0.53 p1hydro=0.25 p2hydro=-0.03
+[train] 55/192 {'hp_c': 6.0, 'bg': 0.5, 'ks': 0.35, 'kd': 0.0, 'duck': 0.0} elig=False newabs=9 reg=[0, 10, 14, 19, 0, 0] bud=0.54 p1hydro=0.42 p2hydro=0.17
+[train] 56/192 {'hp_c': 6.0, 'bg': 0.5, 'ks': 0.35, 'kd': 0.0, 'duck': 0.5} elig=False newabs=7 reg=[0, 10, 14, 19, 0, 0] bud=0.52 p1hydro=0.43 p2hydro=0.07
+[train] 57/192 {'hp_c': 6.0, 'bg': 0.5, 'ks': 0.35, 'kd': 0.2, 'duck': 0.0} elig=False newabs=11 reg=[0, 10, 13, 19, 0, 0] bud=0.54 p1hydro=0.42 p2hydro=0.17
+[train] 58/192 {'hp_c': 6.0, 'bg': 0.5, 'ks': 0.35, 'kd': 0.2, 'duck': 0.5} elig=False newabs=8 reg=[0, 10, 13, 19, 0, 0] bud=0.52 p1hydro=0.43 p2hydro=0.07
+[train] 59/192 {'hp_c': 6.0, 'bg': 0.5, 'ks': 0.35, 'kd': 0.4, 'duck': 0.0} elig=False newabs=12 reg=[0, 10, 13, 20, 0, 0] bud=0.55 p1hydro=0.42 p2hydro=0.17
+[train] 60/192 {'hp_c': 6.0, 'bg': 0.5, 'ks': 0.35, 'kd': 0.4, 'duck': 0.5} elig=False newabs=10 reg=[0, 10, 13, 20, 0, 0] bud=0.54 p1hydro=0.43 p2hydro=0.07
+[train] 61/192 {'hp_c': 6.0, 'bg': 0.5, 'ks': 0.5, 'kd': 0.0, 'duck': 0.0} elig=False newabs=9 reg=[0, 10, 14, 18, 0, 0] bud=0.56 p1hydro=0.60 p2hydro=0.24
+[train] 62/192 {'hp_c': 6.0, 'bg': 0.5, 'ks': 0.5, 'kd': 0.0, 'duck': 0.5} elig=False newabs=9 reg=[0, 10, 14, 19, 0, 0] bud=0.54 p1hydro=0.62 p2hydro=0.14
+[train] 63/192 {'hp_c': 6.0, 'bg': 0.5, 'ks': 0.5, 'kd': 0.2, 'duck': 0.0} elig=False newabs=10 reg=[0, 10, 13, 18, 0, 0] bud=0.56 p1hydro=0.60 p2hydro=0.24
+[train] 64/192 {'hp_c': 6.0, 'bg': 0.5, 'ks': 0.5, 'kd': 0.2, 'duck': 0.5} elig=False newabs=10 reg=[0, 10, 13, 19, 0, 0] bud=0.54 p1hydro=0.62 p2hydro=0.14
+[train] 65/192 {'hp_c': 6.0, 'bg': 0.5, 'ks': 0.5, 'kd': 0.4, 'duck': 0.0} elig=False newabs=12 reg=[0, 10, 13, 20, 0, 0] bud=0.56 p1hydro=0.60 p2hydro=0.24
+[train] 66/192 {'hp_c': 6.0, 'bg': 0.5, 'ks': 0.5, 'kd': 0.4, 'duck': 0.5} elig=False newabs=12 reg=[0, 10, 13, 20, 0, 0] bud=0.55 p1hydro=0.62 p2hydro=0.14
+[train] 67/192 {'hp_c': 6.0, 'bg': 0.5, 'ks': 0.7, 'kd': 0.0, 'duck': 0.0} elig=False newabs=9 reg=[0, 9, 13, 18, 0, 0] bud=0.59 p1hydro=0.84 p2hydro=0.32
+[train] 68/192 {'hp_c': 6.0, 'bg': 0.5, 'ks': 0.7, 'kd': 0.0, 'duck': 0.5} elig=False newabs=10 reg=[0, 9, 14, 18, 0, 0] bud=0.58 p1hydro=0.86 p2hydro=0.22
+[train] 69/192 {'hp_c': 6.0, 'bg': 0.5, 'ks': 0.7, 'kd': 0.2, 'duck': 0.0} elig=False newabs=12 reg=[0, 9, 13, 18, 0, 0] bud=0.59 p1hydro=0.84 p2hydro=0.32
+[train] 70/192 {'hp_c': 6.0, 'bg': 0.5, 'ks': 0.7, 'kd': 0.2, 'duck': 0.5} elig=False newabs=12 reg=[0, 9, 13, 18, 0, 0] bud=0.58 p1hydro=0.86 p2hydro=0.22
+[train] 71/192 {'hp_c': 6.0, 'bg': 0.5, 'ks': 0.7, 'kd': 0.4, 'duck': 0.0} elig=False newabs=14 reg=[0, 9, 12, 20, 0, 0] bud=0.59 p1hydro=0.84 p2hydro=0.32
+[train] 72/192 {'hp_c': 6.0, 'bg': 0.5, 'ks': 0.7, 'kd': 0.4, 'duck': 0.5} elig=False newabs=14 reg=[0, 9, 12, 20, 0, 0] bud=0.58 p1hydro=0.86 p2hydro=0.22
+[train] 73/192 {'hp_c': 6.0, 'bg': 0.35, 'ks': 0.2, 'kd': 0.0, 'duck': 0.0} elig=False newabs=4 reg=[0, 11, 14, 20, 0, 0] bud=0.38 p1hydro=0.34 p2hydro=0.15
+[train] 74/192 {'hp_c': 6.0, 'bg': 0.35, 'ks': 0.2, 'kd': 0.0, 'duck': 0.5} elig=False newabs=4 reg=[0, 11, 14, 20, 0, 0] bud=0.37 p1hydro=0.35 p2hydro=0.02
+[train] 75/192 {'hp_c': 6.0, 'bg': 0.35, 'ks': 0.2, 'kd': 0.2, 'duck': 0.0} elig=False newabs=4 reg=[0, 11, 14, 19, 0, 0] bud=0.38 p1hydro=0.34 p2hydro=0.15
+[train] 76/192 {'hp_c': 6.0, 'bg': 0.35, 'ks': 0.2, 'kd': 0.2, 'duck': 0.5} elig=False newabs=4 reg=[0, 11, 14, 19, 0, 0] bud=0.37 p1hydro=0.35 p2hydro=0.02
+[train] 77/192 {'hp_c': 6.0, 'bg': 0.35, 'ks': 0.2, 'kd': 0.4, 'duck': 0.0} elig=False newabs=6 reg=[0, 11, 13, 21, 0, 0] bud=0.43 p1hydro=0.34 p2hydro=0.15
+[train] 78/192 {'hp_c': 6.0, 'bg': 0.35, 'ks': 0.2, 'kd': 0.4, 'duck': 0.5} elig=False newabs=6 reg=[0, 11, 13, 21, 0, 0] bud=0.42 p1hydro=0.35 p2hydro=0.02
+[train] 79/192 {'hp_c': 6.0, 'bg': 0.35, 'ks': 0.35, 'kd': 0.0, 'duck': 0.0} elig=False newabs=7 reg=[0, 11, 14, 19, 0, 0] bud=0.40 p1hydro=0.60 p2hydro=0.23
+[train] 80/192 {'hp_c': 6.0, 'bg': 0.35, 'ks': 0.35, 'kd': 0.0, 'duck': 0.5} elig=False newabs=6 reg=[0, 11, 14, 19, 0, 0] bud=0.39 p1hydro=0.62 p2hydro=0.11
+[train] 81/192 {'hp_c': 6.0, 'bg': 0.35, 'ks': 0.35, 'kd': 0.2, 'duck': 0.0} elig=False newabs=9 reg=[0, 11, 14, 19, 0, 0] bud=0.40 p1hydro=0.60 p2hydro=0.23
+[train] 82/192 {'hp_c': 6.0, 'bg': 0.35, 'ks': 0.35, 'kd': 0.2, 'duck': 0.5} elig=False newabs=7 reg=[0, 11, 14, 19, 0, 0] bud=0.39 p1hydro=0.62 p2hydro=0.11
+[train] 83/192 {'hp_c': 6.0, 'bg': 0.35, 'ks': 0.35, 'kd': 0.4, 'duck': 0.0} elig=False newabs=9 reg=[0, 11, 13, 21, 0, 0] bud=0.44 p1hydro=0.60 p2hydro=0.23
+[train] 84/192 {'hp_c': 6.0, 'bg': 0.35, 'ks': 0.35, 'kd': 0.4, 'duck': 0.5} elig=False newabs=8 reg=[0, 11, 13, 21, 0, 0] bud=0.43 p1hydro=0.62 p2hydro=0.11
+[train] 85/192 {'hp_c': 6.0, 'bg': 0.35, 'ks': 0.5, 'kd': 0.0, 'duck': 0.0} elig=False newabs=8 reg=[0, 11, 14, 19, 0, 0] bud=0.42 p1hydro=0.86 p2hydro=0.31
+[train] 86/192 {'hp_c': 6.0, 'bg': 0.35, 'ks': 0.5, 'kd': 0.0, 'duck': 0.5} elig=False newabs=8 reg=[0, 11, 14, 19, 0, 0] bud=0.41 p1hydro=0.88 p2hydro=0.20
+[train] 87/192 {'hp_c': 6.0, 'bg': 0.35, 'ks': 0.5, 'kd': 0.2, 'duck': 0.0} elig=False newabs=10 reg=[0, 11, 14, 19, 0, 0] bud=0.42 p1hydro=0.86 p2hydro=0.31
+[train] 88/192 {'hp_c': 6.0, 'bg': 0.35, 'ks': 0.5, 'kd': 0.2, 'duck': 0.5} elig=False newabs=10 reg=[0, 11, 14, 19, 0, 0] bud=0.41 p1hydro=0.88 p2hydro=0.20
+[train] 89/192 {'hp_c': 6.0, 'bg': 0.35, 'ks': 0.5, 'kd': 0.4, 'duck': 0.0} elig=False newabs=10 reg=[0, 11, 13, 21, 0, 0] bud=0.45 p1hydro=0.86 p2hydro=0.31
+[train] 90/192 {'hp_c': 6.0, 'bg': 0.35, 'ks': 0.5, 'kd': 0.4, 'duck': 0.5} elig=False newabs=10 reg=[0, 11, 13, 20, 0, 0] bud=0.45 p1hydro=0.88 p2hydro=0.20
+[train] 91/192 {'hp_c': 6.0, 'bg': 0.35, 'ks': 0.7, 'kd': 0.0, 'duck': 0.0} elig=False newabs=9 reg=[0, 11, 14, 19, 0, 0] bud=0.46 p1hydro=1.20 p2hydro=0.37
+[train] 92/192 {'hp_c': 6.0, 'bg': 0.35, 'ks': 0.7, 'kd': 0.0, 'duck': 0.5} elig=False newabs=9 reg=[0, 11, 14, 19, 0, 0] bud=0.45 p1hydro=1.23 p2hydro=0.29
+[train] 93/192 {'hp_c': 6.0, 'bg': 0.35, 'ks': 0.7, 'kd': 0.2, 'duck': 0.0} elig=False newabs=11 reg=[0, 11, 14, 19, 0, 0] bud=0.46 p1hydro=1.20 p2hydro=0.37
+[train] 94/192 {'hp_c': 6.0, 'bg': 0.35, 'ks': 0.7, 'kd': 0.2, 'duck': 0.5} elig=False newabs=11 reg=[0, 11, 14, 19, 0, 0] bud=0.45 p1hydro=1.23 p2hydro=0.29
+[train] 95/192 {'hp_c': 6.0, 'bg': 0.35, 'ks': 0.7, 'kd': 0.4, 'duck': 0.0} elig=False newabs=13 reg=[0, 11, 13, 20, 0, 0] bud=0.48 p1hydro=1.20 p2hydro=0.37
+[train] 96/192 {'hp_c': 6.0, 'bg': 0.35, 'ks': 0.7, 'kd': 0.4, 'duck': 0.5} elig=False newabs=13 reg=[0, 11, 13, 20, 0, 0] bud=0.47 p1hydro=1.23 p2hydro=0.29
+[train] 97/192 {'hp_c': 10.0, 'bg': 1.0, 'ks': 0.2, 'kd': 0.0, 'duck': 0.0} elig=False newabs=7 reg=[0, 1, 7, 5, 0, 0] bud=1.01 p1hydro=0.09 p2hydro=0.05
+[train] 98/192 {'hp_c': 10.0, 'bg': 1.0, 'ks': 0.2, 'kd': 0.0, 'duck': 0.5} elig=False newabs=7 reg=[0, 1, 7, 6, 0, 0] bud=0.98 p1hydro=0.09 p2hydro=-0.08
+[train] 99/192 {'hp_c': 10.0, 'bg': 1.0, 'ks': 0.2, 'kd': 0.2, 'duck': 0.0} elig=False newabs=7 reg=[0, 1, 7, 5, 0, 0] bud=1.01 p1hydro=0.09 p2hydro=0.05
+[train] 100/192 {'hp_c': 10.0, 'bg': 1.0, 'ks': 0.2, 'kd': 0.2, 'duck': 0.5} elig=False newabs=7 reg=[0, 1, 7, 6, 0, 0] bud=0.98 p1hydro=0.09 p2hydro=-0.08
+[train] 101/192 {'hp_c': 10.0, 'bg': 1.0, 'ks': 0.2, 'kd': 0.4, 'duck': 0.0} elig=False newabs=10 reg=[0, 1, 7, 8, 0, 0] bud=1.01 p1hydro=0.09 p2hydro=0.05
+[train] 102/192 {'hp_c': 10.0, 'bg': 1.0, 'ks': 0.2, 'kd': 0.4, 'duck': 0.5} elig=False newabs=10 reg=[0, 1, 7, 8, 0, 0] bud=0.98 p1hydro=0.09 p2hydro=-0.08
+[train] 103/192 {'hp_c': 10.0, 'bg': 1.0, 'ks': 0.35, 'kd': 0.0, 'duck': 0.0} elig=False newabs=8 reg=[0, 1, 7, 5, 0, 0] bud=1.01 p1hydro=0.15 p2hydro=0.09
+[train] 104/192 {'hp_c': 10.0, 'bg': 1.0, 'ks': 0.35, 'kd': 0.0, 'duck': 0.5} elig=False newabs=8 reg=[0, 1, 7, 6, 0, 0] bud=0.99 p1hydro=0.16 p2hydro=-0.06
+[train] 105/192 {'hp_c': 10.0, 'bg': 1.0, 'ks': 0.35, 'kd': 0.2, 'duck': 0.0} elig=False newabs=8 reg=[0, 1, 7, 5, 0, 0] bud=1.01 p1hydro=0.15 p2hydro=0.09
+[train] 106/192 {'hp_c': 10.0, 'bg': 1.0, 'ks': 0.35, 'kd': 0.2, 'duck': 0.5} elig=False newabs=8 reg=[0, 1, 7, 5, 0, 0] bud=0.99 p1hydro=0.16 p2hydro=-0.06
+[train] 107/192 {'hp_c': 10.0, 'bg': 1.0, 'ks': 0.35, 'kd': 0.4, 'duck': 0.0} elig=False newabs=12 reg=[0, 1, 7, 8, 0, 0] bud=1.01 p1hydro=0.15 p2hydro=0.09
+[train] 108/192 {'hp_c': 10.0, 'bg': 1.0, 'ks': 0.35, 'kd': 0.4, 'duck': 0.5} elig=False newabs=12 reg=[0, 1, 7, 8, 0, 0] bud=0.99 p1hydro=0.16 p2hydro=-0.06
+[train] 109/192 {'hp_c': 10.0, 'bg': 1.0, 'ks': 0.5, 'kd': 0.0, 'duck': 0.0} elig=False newabs=9 reg=[0, 1, 7, 5, 0, 0] bud=1.02 p1hydro=0.22 p2hydro=0.11
+[train] 110/192 {'hp_c': 10.0, 'bg': 1.0, 'ks': 0.5, 'kd': 0.0, 'duck': 0.5} elig=False newabs=8 reg=[0, 1, 7, 6, 0, 0] bud=1.00 p1hydro=0.23 p2hydro=-0.03
+[train] 111/192 {'hp_c': 10.0, 'bg': 1.0, 'ks': 0.5, 'kd': 0.2, 'duck': 0.0} elig=False newabs=10 reg=[0, 1, 7, 5, 0, 0] bud=1.02 p1hydro=0.22 p2hydro=0.11
+[train] 112/192 {'hp_c': 10.0, 'bg': 1.0, 'ks': 0.5, 'kd': 0.2, 'duck': 0.5} elig=False newabs=8 reg=[0, 1, 7, 5, 0, 0] bud=1.00 p1hydro=0.23 p2hydro=-0.03
+[train] 113/192 {'hp_c': 10.0, 'bg': 1.0, 'ks': 0.5, 'kd': 0.4, 'duck': 0.0} elig=False newabs=13 reg=[0, 1, 7, 8, 0, 0] bud=1.02 p1hydro=0.22 p2hydro=0.11
+[train] 114/192 {'hp_c': 10.0, 'bg': 1.0, 'ks': 0.5, 'kd': 0.4, 'duck': 0.5} elig=False newabs=12 reg=[0, 1, 7, 8, 0, 0] bud=1.00 p1hydro=0.23 p2hydro=-0.03
+[train] 115/192 {'hp_c': 10.0, 'bg': 1.0, 'ks': 0.7, 'kd': 0.0, 'duck': 0.0} elig=False newabs=13 reg=[0, 1, 7, 5, 0, 0] bud=1.03 p1hydro=0.31 p2hydro=0.15
+[train] 116/192 {'hp_c': 10.0, 'bg': 1.0, 'ks': 0.7, 'kd': 0.0, 'duck': 0.5} elig=False newabs=10 reg=[0, 1, 7, 6, 0, 0] bud=1.01 p1hydro=0.32 p2hydro=0.01
+[train] 117/192 {'hp_c': 10.0, 'bg': 1.0, 'ks': 0.7, 'kd': 0.2, 'duck': 0.0} elig=False newabs=14 reg=[0, 1, 7, 5, 0, 0] bud=1.03 p1hydro=0.31 p2hydro=0.15
+[train] 118/192 {'hp_c': 10.0, 'bg': 1.0, 'ks': 0.7, 'kd': 0.2, 'duck': 0.5} elig=False newabs=10 reg=[0, 1, 7, 5, 0, 0] bud=1.01 p1hydro=0.32 p2hydro=0.01
+[train] 119/192 {'hp_c': 10.0, 'bg': 1.0, 'ks': 0.7, 'kd': 0.4, 'duck': 0.0} elig=False newabs=17 reg=[0, 1, 7, 8, 0, 0] bud=1.03 p1hydro=0.31 p2hydro=0.15
+[train] 120/192 {'hp_c': 10.0, 'bg': 1.0, 'ks': 0.7, 'kd': 0.4, 'duck': 0.5} elig=False newabs=14 reg=[0, 1, 7, 8, 0, 0] bud=1.01 p1hydro=0.32 p2hydro=0.01
+[train] 121/192 {'hp_c': 10.0, 'bg': 0.75, 'ks': 0.2, 'kd': 0.0, 'duck': 0.0} elig=False newabs=3 reg=[0, 6, 11, 12, 0, 0] bud=0.76 p1hydro=0.12 p2hydro=0.06
+[train] 122/192 {'hp_c': 10.0, 'bg': 0.75, 'ks': 0.2, 'kd': 0.0, 'duck': 0.5} elig=False newabs=2 reg=[0, 6, 11, 13, 0, 0] bud=0.74 p1hydro=0.12 p2hydro=-0.09
+[train] 123/192 {'hp_c': 10.0, 'bg': 0.75, 'ks': 0.2, 'kd': 0.2, 'duck': 0.0} elig=False newabs=3 reg=[0, 6, 11, 13, 0, 0] bud=0.76 p1hydro=0.12 p2hydro=0.06
+[train] 124/192 {'hp_c': 10.0, 'bg': 0.75, 'ks': 0.2, 'kd': 0.2, 'duck': 0.5} elig=False newabs=2 reg=[0, 6, 11, 13, 0, 0] bud=0.74 p1hydro=0.12 p2hydro=-0.09
+[train] 125/192 {'hp_c': 10.0, 'bg': 0.75, 'ks': 0.2, 'kd': 0.4, 'duck': 0.0} elig=False newabs=6 reg=[0, 6, 11, 14, 0, 0] bud=0.76 p1hydro=0.12 p2hydro=0.06
+[train] 126/192 {'hp_c': 10.0, 'bg': 0.75, 'ks': 0.2, 'kd': 0.4, 'duck': 0.5} elig=False newabs=5 reg=[0, 6, 11, 14, 0, 0] bud=0.74 p1hydro=0.12 p2hydro=-0.09
+[train] 127/192 {'hp_c': 10.0, 'bg': 0.75, 'ks': 0.35, 'kd': 0.0, 'duck': 0.0} elig=False newabs=4 reg=[0, 6, 11, 12, 0, 0] bud=0.77 p1hydro=0.21 p2hydro=0.10
+[train] 128/192 {'hp_c': 10.0, 'bg': 0.75, 'ks': 0.35, 'kd': 0.0, 'duck': 0.5} elig=False newabs=4 reg=[0, 6, 11, 13, 0, 0] bud=0.75 p1hydro=0.21 p2hydro=-0.03
+[train] 129/192 {'hp_c': 10.0, 'bg': 0.75, 'ks': 0.35, 'kd': 0.2, 'duck': 0.0} elig=False newabs=4 reg=[0, 6, 11, 13, 0, 0] bud=0.77 p1hydro=0.21 p2hydro=0.10
+[train] 130/192 {'hp_c': 10.0, 'bg': 0.75, 'ks': 0.35, 'kd': 0.2, 'duck': 0.5} elig=False newabs=4 reg=[0, 6, 11, 13, 0, 0] bud=0.75 p1hydro=0.21 p2hydro=-0.03
+[train] 131/192 {'hp_c': 10.0, 'bg': 0.75, 'ks': 0.35, 'kd': 0.4, 'duck': 0.0} elig=False newabs=8 reg=[0, 6, 11, 14, 0, 0] bud=0.77 p1hydro=0.21 p2hydro=0.10
+[train] 132/192 {'hp_c': 10.0, 'bg': 0.75, 'ks': 0.35, 'kd': 0.4, 'duck': 0.5} elig=False newabs=7 reg=[0, 6, 11, 14, 0, 0] bud=0.75 p1hydro=0.21 p2hydro=-0.03
+[train] 133/192 {'hp_c': 10.0, 'bg': 0.75, 'ks': 0.5, 'kd': 0.0, 'duck': 0.0} elig=False newabs=5 reg=[0, 6, 11, 11, 0, 0] bud=0.78 p1hydro=0.29 p2hydro=0.13
+[train] 134/192 {'hp_c': 10.0, 'bg': 0.75, 'ks': 0.5, 'kd': 0.0, 'duck': 0.5} elig=False newabs=4 reg=[0, 6, 11, 12, 0, 0] bud=0.76 p1hydro=0.31 p2hydro=-0.00
+[train] 135/192 {'hp_c': 10.0, 'bg': 0.75, 'ks': 0.5, 'kd': 0.2, 'duck': 0.0} elig=False newabs=5 reg=[0, 6, 11, 13, 0, 0] bud=0.78 p1hydro=0.29 p2hydro=0.13
+[train] 136/192 {'hp_c': 10.0, 'bg': 0.75, 'ks': 0.5, 'kd': 0.2, 'duck': 0.5} elig=False newabs=4 reg=[0, 6, 11, 13, 0, 0] bud=0.76 p1hydro=0.31 p2hydro=-0.00
+[train] 137/192 {'hp_c': 10.0, 'bg': 0.75, 'ks': 0.5, 'kd': 0.4, 'duck': 0.0} elig=False newabs=9 reg=[0, 6, 11, 14, 0, 0] bud=0.78 p1hydro=0.29 p2hydro=0.13
+[train] 138/192 {'hp_c': 10.0, 'bg': 0.75, 'ks': 0.5, 'kd': 0.4, 'duck': 0.5} elig=False newabs=8 reg=[0, 6, 11, 14, 0, 0] bud=0.76 p1hydro=0.31 p2hydro=-0.00
+[train] 139/192 {'hp_c': 10.0, 'bg': 0.75, 'ks': 0.7, 'kd': 0.0, 'duck': 0.0} elig=False newabs=7 reg=[0, 6, 11, 11, 0, 0] bud=0.79 p1hydro=0.41 p2hydro=0.17
+[train] 140/192 {'hp_c': 10.0, 'bg': 0.75, 'ks': 0.7, 'kd': 0.0, 'duck': 0.5} elig=False newabs=7 reg=[0, 6, 11, 12, 0, 0] bud=0.77 p1hydro=0.43 p2hydro=0.04
+[train] 141/192 {'hp_c': 10.0, 'bg': 0.75, 'ks': 0.7, 'kd': 0.2, 'duck': 0.0} elig=False newabs=8 reg=[0, 6, 11, 12, 0, 0] bud=0.79 p1hydro=0.41 p2hydro=0.17
+[train] 142/192 {'hp_c': 10.0, 'bg': 0.75, 'ks': 0.7, 'kd': 0.2, 'duck': 0.5} elig=False newabs=7 reg=[0, 6, 11, 13, 0, 0] bud=0.77 p1hydro=0.43 p2hydro=0.04
+[train] 143/192 {'hp_c': 10.0, 'bg': 0.75, 'ks': 0.7, 'kd': 0.4, 'duck': 0.0} elig=False newabs=11 reg=[0, 6, 11, 14, 0, 0] bud=0.79 p1hydro=0.41 p2hydro=0.17
+[train] 144/192 {'hp_c': 10.0, 'bg': 0.75, 'ks': 0.7, 'kd': 0.4, 'duck': 0.5} elig=False newabs=11 reg=[0, 6, 11, 14, 0, 0] bud=0.77 p1hydro=0.43 p2hydro=0.04
+[train] 145/192 {'hp_c': 10.0, 'bg': 0.5, 'ks': 0.2, 'kd': 0.0, 'duck': 0.0} elig=False newabs=5 reg=[0, 10, 14, 19, 0, 0] bud=0.52 p1hydro=0.18 p2hydro=0.09
+[train] 146/192 {'hp_c': 10.0, 'bg': 0.5, 'ks': 0.2, 'kd': 0.0, 'duck': 0.5} elig=False newabs=5 reg=[0, 10, 14, 19, 0, 0] bud=0.50 p1hydro=0.18 p2hydro=-0.06
+[train] 147/192 {'hp_c': 10.0, 'bg': 0.5, 'ks': 0.2, 'kd': 0.2, 'duck': 0.0} elig=False newabs=6 reg=[0, 10, 13, 19, 0, 0] bud=0.52 p1hydro=0.18 p2hydro=0.09
+[train] 148/192 {'hp_c': 10.0, 'bg': 0.5, 'ks': 0.2, 'kd': 0.2, 'duck': 0.5} elig=False newabs=6 reg=[0, 10, 14, 19, 0, 0] bud=0.50 p1hydro=0.18 p2hydro=-0.06
+[train] 149/192 {'hp_c': 10.0, 'bg': 0.5, 'ks': 0.2, 'kd': 0.4, 'duck': 0.0} elig=False newabs=8 reg=[0, 10, 13, 20, 0, 0] bud=0.54 p1hydro=0.18 p2hydro=0.09
+[train] 150/192 {'hp_c': 10.0, 'bg': 0.5, 'ks': 0.2, 'kd': 0.4, 'duck': 0.5} elig=False newabs=8 reg=[0, 10, 13, 20, 0, 0] bud=0.52 p1hydro=0.18 p2hydro=-0.06
+[train] 151/192 {'hp_c': 10.0, 'bg': 0.5, 'ks': 0.35, 'kd': 0.0, 'duck': 0.0} elig=False newabs=7 reg=[0, 10, 14, 19, 0, 0] bud=0.52 p1hydro=0.31 p2hydro=0.13
+[train] 152/192 {'hp_c': 10.0, 'bg': 0.5, 'ks': 0.35, 'kd': 0.0, 'duck': 0.5} elig=False newabs=7 reg=[0, 10, 14, 19, 0, 0] bud=0.51 p1hydro=0.32 p2hydro=-0.01
+[train] 153/192 {'hp_c': 10.0, 'bg': 0.5, 'ks': 0.35, 'kd': 0.2, 'duck': 0.0} elig=False newabs=8 reg=[0, 10, 13, 19, 0, 0] bud=0.52 p1hydro=0.31 p2hydro=0.13
+[train] 154/192 {'hp_c': 10.0, 'bg': 0.5, 'ks': 0.35, 'kd': 0.2, 'duck': 0.5} elig=False newabs=8 reg=[0, 10, 13, 19, 0, 0] bud=0.51 p1hydro=0.32 p2hydro=-0.01
+[train] 155/192 {'hp_c': 10.0, 'bg': 0.5, 'ks': 0.35, 'kd': 0.4, 'duck': 0.0} elig=False newabs=11 reg=[0, 10, 13, 20, 0, 0] bud=0.54 p1hydro=0.31 p2hydro=0.13
+[train] 156/192 {'hp_c': 10.0, 'bg': 0.5, 'ks': 0.35, 'kd': 0.4, 'duck': 0.5} elig=False newabs=10 reg=[0, 10, 13, 20, 0, 0] bud=0.53 p1hydro=0.32 p2hydro=-0.01
+[train] 157/192 {'hp_c': 10.0, 'bg': 0.5, 'ks': 0.5, 'kd': 0.0, 'duck': 0.0} elig=False newabs=8 reg=[0, 10, 14, 19, 0, 0] bud=0.54 p1hydro=0.44 p2hydro=0.17
+[train] 158/192 {'hp_c': 10.0, 'bg': 0.5, 'ks': 0.5, 'kd': 0.0, 'duck': 0.5} elig=False newabs=7 reg=[0, 10, 14, 19, 0, 0] bud=0.52 p1hydro=0.46 p2hydro=0.06
+[train] 159/192 {'hp_c': 10.0, 'bg': 0.5, 'ks': 0.5, 'kd': 0.2, 'duck': 0.0} elig=False newabs=9 reg=[0, 10, 13, 19, 0, 0] bud=0.54 p1hydro=0.44 p2hydro=0.17
+[train] 160/192 {'hp_c': 10.0, 'bg': 0.5, 'ks': 0.5, 'kd': 0.2, 'duck': 0.5} elig=False newabs=8 reg=[0, 10, 13, 19, 0, 0] bud=0.52 p1hydro=0.46 p2hydro=0.06
+[train] 161/192 {'hp_c': 10.0, 'bg': 0.5, 'ks': 0.5, 'kd': 0.4, 'duck': 0.0} elig=False newabs=12 reg=[0, 10, 13, 20, 0, 0] bud=0.55 p1hydro=0.44 p2hydro=0.17
+[train] 162/192 {'hp_c': 10.0, 'bg': 0.5, 'ks': 0.5, 'kd': 0.4, 'duck': 0.5} elig=False newabs=11 reg=[0, 10, 13, 20, 0, 0] bud=0.54 p1hydro=0.46 p2hydro=0.06
+[train] 163/192 {'hp_c': 10.0, 'bg': 0.5, 'ks': 0.7, 'kd': 0.0, 'duck': 0.0} elig=False newabs=10 reg=[0, 10, 14, 19, 0, 0] bud=0.56 p1hydro=0.62 p2hydro=0.22
+[train] 164/192 {'hp_c': 10.0, 'bg': 0.5, 'ks': 0.7, 'kd': 0.0, 'duck': 0.5} elig=False newabs=10 reg=[0, 10, 14, 19, 0, 0] bud=0.54 p1hydro=0.64 p2hydro=0.14
+[train] 165/192 {'hp_c': 10.0, 'bg': 0.5, 'ks': 0.7, 'kd': 0.2, 'duck': 0.0} elig=False newabs=11 reg=[0, 10, 13, 18, 0, 0] bud=0.56 p1hydro=0.62 p2hydro=0.22
+[train] 166/192 {'hp_c': 10.0, 'bg': 0.5, 'ks': 0.7, 'kd': 0.2, 'duck': 0.5} elig=False newabs=11 reg=[0, 10, 13, 18, 0, 0] bud=0.54 p1hydro=0.64 p2hydro=0.14
+[train] 167/192 {'hp_c': 10.0, 'bg': 0.5, 'ks': 0.7, 'kd': 0.4, 'duck': 0.0} elig=False newabs=14 reg=[0, 10, 12, 20, 0, 0] bud=0.56 p1hydro=0.62 p2hydro=0.22
+[train] 168/192 {'hp_c': 10.0, 'bg': 0.5, 'ks': 0.7, 'kd': 0.4, 'duck': 0.5} elig=False newabs=14 reg=[0, 10, 13, 20, 0, 0] bud=0.55 p1hydro=0.64 p2hydro=0.14
+[train] 169/192 {'hp_c': 10.0, 'bg': 0.35, 'ks': 0.2, 'kd': 0.0, 'duck': 0.0} elig=False newabs=4 reg=[0, 11, 14, 20, 0, 0] bud=0.37 p1hydro=0.25 p2hydro=0.12
+[train] 170/192 {'hp_c': 10.0, 'bg': 0.35, 'ks': 0.2, 'kd': 0.0, 'duck': 0.5} elig=False newabs=4 reg=[0, 11, 14, 20, 0, 0] bud=0.36 p1hydro=0.26 p2hydro=-0.02
+[train] 171/192 {'hp_c': 10.0, 'bg': 0.35, 'ks': 0.2, 'kd': 0.2, 'duck': 0.0} elig=False newabs=4 reg=[0, 11, 14, 19, 0, 0] bud=0.37 p1hydro=0.25 p2hydro=0.12
+[train] 172/192 {'hp_c': 10.0, 'bg': 0.35, 'ks': 0.2, 'kd': 0.2, 'duck': 0.5} elig=False newabs=4 reg=[0, 11, 14, 19, 0, 0] bud=0.37 p1hydro=0.26 p2hydro=-0.02
+[train] 173/192 {'hp_c': 10.0, 'bg': 0.35, 'ks': 0.2, 'kd': 0.4, 'duck': 0.0} elig=False newabs=6 reg=[0, 11, 13, 21, 0, 0] bud=0.42 p1hydro=0.25 p2hydro=0.12
+[train] 174/192 {'hp_c': 10.0, 'bg': 0.35, 'ks': 0.2, 'kd': 0.4, 'duck': 0.5} elig=False newabs=6 reg=[0, 11, 13, 21, 0, 0] bud=0.42 p1hydro=0.26 p2hydro=-0.02
+[train] 175/192 {'hp_c': 10.0, 'bg': 0.35, 'ks': 0.35, 'kd': 0.0, 'duck': 0.0} elig=False newabs=5 reg=[0, 11, 14, 19, 0, 0] bud=0.38 p1hydro=0.44 p2hydro=0.17
+[train] 176/192 {'hp_c': 10.0, 'bg': 0.35, 'ks': 0.35, 'kd': 0.0, 'duck': 0.5} elig=False newabs=6 reg=[0, 11, 14, 19, 0, 0] bud=0.38 p1hydro=0.46 p2hydro=0.05
+[train] 177/192 {'hp_c': 10.0, 'bg': 0.35, 'ks': 0.35, 'kd': 0.2, 'duck': 0.0} elig=False newabs=5 reg=[0, 11, 14, 19, 0, 0] bud=0.38 p1hydro=0.44 p2hydro=0.17
+[train] 178/192 {'hp_c': 10.0, 'bg': 0.35, 'ks': 0.35, 'kd': 0.2, 'duck': 0.5} elig=False newabs=7 reg=[0, 11, 14, 19, 0, 0] bud=0.38 p1hydro=0.46 p2hydro=0.05
+[train] 179/192 {'hp_c': 10.0, 'bg': 0.35, 'ks': 0.35, 'kd': 0.4, 'duck': 0.0} elig=False newabs=7 reg=[0, 11, 13, 21, 0, 0] bud=0.43 p1hydro=0.44 p2hydro=0.17
+[train] 180/192 {'hp_c': 10.0, 'bg': 0.35, 'ks': 0.35, 'kd': 0.4, 'duck': 0.5} elig=False newabs=8 reg=[0, 11, 13, 21, 0, 0] bud=0.42 p1hydro=0.46 p2hydro=0.05
+[train] 181/192 {'hp_c': 10.0, 'bg': 0.35, 'ks': 0.5, 'kd': 0.0, 'duck': 0.0} elig=False newabs=6 reg=[0, 11, 14, 19, 0, 0] bud=0.40 p1hydro=0.63 p2hydro=0.21
+[train] 182/192 {'hp_c': 10.0, 'bg': 0.35, 'ks': 0.5, 'kd': 0.0, 'duck': 0.5} elig=False newabs=6 reg=[0, 11, 14, 19, 0, 0] bud=0.39 p1hydro=0.65 p2hydro=0.13
+[train] 183/192 {'hp_c': 10.0, 'bg': 0.35, 'ks': 0.5, 'kd': 0.2, 'duck': 0.0} elig=False newabs=7 reg=[0, 11, 14, 19, 0, 0] bud=0.40 p1hydro=0.63 p2hydro=0.21
+[train] 184/192 {'hp_c': 10.0, 'bg': 0.35, 'ks': 0.5, 'kd': 0.2, 'duck': 0.5} elig=False newabs=7 reg=[0, 11, 14, 19, 0, 0] bud=0.39 p1hydro=0.65 p2hydro=0.13
+[train] 185/192 {'hp_c': 10.0, 'bg': 0.35, 'ks': 0.5, 'kd': 0.4, 'duck': 0.0} elig=False newabs=9 reg=[0, 11, 13, 21, 0, 0] bud=0.44 p1hydro=0.63 p2hydro=0.21
+[train] 186/192 {'hp_c': 10.0, 'bg': 0.35, 'ks': 0.5, 'kd': 0.4, 'duck': 0.5} elig=False newabs=9 reg=[0, 11, 13, 20, 0, 0] bud=0.43 p1hydro=0.65 p2hydro=0.13
+[train] 187/192 {'hp_c': 10.0, 'bg': 0.35, 'ks': 0.7, 'kd': 0.0, 'duck': 0.0} elig=False newabs=9 reg=[0, 11, 14, 19, 0, 0] bud=0.42 p1hydro=0.88 p2hydro=0.27
+[train] 188/192 {'hp_c': 10.0, 'bg': 0.35, 'ks': 0.7, 'kd': 0.0, 'duck': 0.5} elig=False newabs=9 reg=[0, 11, 14, 19, 0, 0] bud=0.41 p1hydro=0.92 p2hydro=0.21
+[train] 189/192 {'hp_c': 10.0, 'bg': 0.35, 'ks': 0.7, 'kd': 0.2, 'duck': 0.0} elig=False newabs=10 reg=[0, 11, 14, 19, 0, 0] bud=0.42 p1hydro=0.88 p2hydro=0.27
+[train] 190/192 {'hp_c': 10.0, 'bg': 0.35, 'ks': 0.7, 'kd': 0.2, 'duck': 0.5} elig=False newabs=10 reg=[0, 11, 14, 19, 0, 0] bud=0.41 p1hydro=0.92 p2hydro=0.21
+[train] 191/192 {'hp_c': 10.0, 'bg': 0.35, 'ks': 0.7, 'kd': 0.4, 'duck': 0.0} elig=False newabs=12 reg=[0, 11, 13, 21, 0, 0] bud=0.45 p1hydro=0.88 p2hydro=0.27
+[train] 192/192 {'hp_c': 10.0, 'bg': 0.35, 'ks': 0.7, 'kd': 0.4, 'duck': 0.5} elig=False newabs=12 reg=[0, 11, 13, 20, 0, 0] bud=0.44 p1hydro=0.92 p2hydro=0.21
+=== R7 train2 (class-split) 2026-12-07 23:52
+noise baseline: {'per_class': {'hydroT': {'new_abs': 8, 'reg_wc': 0}, 'tractorC': {'new_abs': 2, 'reg_wc': 2}, 'truck': {'new_abs': 3, 'reg_wc': 3}, 'quad': {'new_abs': 1, 'reg_wc': 0}, 'artic': {'new_abs': 8, 'reg_wc': 0}, 'tracks': {'new_abs': 4, 'reg_wc': 0}}, 'worst': {'A1': 0.0, 'A3': 0.3410911957073628, 'A4': 0.0, 'A5': 21.06001837443155}}
+[train2] 1/108 {'mech': 'keep', 'kd': 0.0, 'bg': 1.0, 'ks': 0.1, 'bg_n': 0.6, 'ks_n': 0.2, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=True newabs=[0, 2, 3, 1, 0, 0] reg=[0, 1, 1, 0, 0, 0] bud=0.98 p1h=0.21
+[train2] 2/108 {'mech': 'keep', 'kd': 0.0, 'bg': 1.0, 'ks': 0.1, 'bg_n': 0.6, 'ks_n': 0.35, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=True newabs=[2, 2, 3, 1, 0, 0] reg=[0, 1, 1, 0, 0, 0] bud=0.98 p1h=0.36
+[train2] 3/108 {'mech': 'keep', 'kd': 0.0, 'bg': 1.0, 'ks': 0.1, 'bg_n': 0.6, 'ks_n': 0.5, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=True newabs=[2, 2, 3, 1, 0, 2] reg=[0, 1, 1, 0, 0, 0] bud=0.98 p1h=0.51
+[train2] 4/108 {'mech': 'keep', 'kd': 0.0, 'bg': 1.0, 'ks': 0.1, 'bg_n': 0.35, 'ks_n': 0.2, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=True newabs=[0, 2, 3, 1, 0, 0] reg=[0, 1, 1, 0, 0, 0] bud=0.98 p1h=0.35
+[train2] 5/108 {'mech': 'keep', 'kd': 0.0, 'bg': 1.0, 'ks': 0.1, 'bg_n': 0.35, 'ks_n': 0.35, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=True newabs=[2, 2, 3, 1, 0, 0] reg=[0, 1, 1, 0, 0, 0] bud=0.98 p1h=0.62
+[train2] 6/108 {'mech': 'keep', 'kd': 0.0, 'bg': 1.0, 'ks': 0.1, 'bg_n': 0.35, 'ks_n': 0.5, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=True newabs=[2, 2, 3, 1, 0, 2] reg=[0, 1, 1, 0, 0, 0] bud=0.98 p1h=0.88
+[train2] 7/108 {'mech': 'keep', 'kd': 0.0, 'bg': 1.0, 'ks': 0.1, 'bg_n': 0.15, 'ks_n': 0.2, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=True newabs=[0, 2, 3, 1, 0, 0] reg=[0, 1, 1, 0, 0, 0] bud=0.98 p1h=0.82
+[train2] 8/108 {'mech': 'keep', 'kd': 0.0, 'bg': 1.0, 'ks': 0.1, 'bg_n': 0.15, 'ks_n': 0.35, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=True newabs=[2, 2, 3, 1, 0, 0] reg=[0, 1, 1, 0, 0, 0] bud=0.98 p1h=1.43
+[train2] 9/108 {'mech': 'keep', 'kd': 0.0, 'bg': 1.0, 'ks': 0.1, 'bg_n': 0.15, 'ks_n': 0.5, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=True newabs=[2, 2, 3, 1, 0, 2] reg=[0, 1, 1, 0, 0, 0] bud=0.98 p1h=2.05
+[train2] 10/108 {'mech': 'keep', 'kd': 0.0, 'bg': 1.0, 'ks': 0.2, 'bg_n': 0.6, 'ks_n': 0.2, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=True newabs=[0, 2, 3, 1, 0, 0] reg=[0, 1, 1, 0, 0, 0] bud=0.98 p1h=0.21
+[train2] 11/108 {'mech': 'keep', 'kd': 0.0, 'bg': 1.0, 'ks': 0.2, 'bg_n': 0.6, 'ks_n': 0.35, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=True newabs=[2, 2, 3, 1, 0, 0] reg=[0, 1, 1, 0, 0, 0] bud=0.98 p1h=0.36
+[train2] 12/108 {'mech': 'keep', 'kd': 0.0, 'bg': 1.0, 'ks': 0.2, 'bg_n': 0.6, 'ks_n': 0.5, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=True newabs=[2, 2, 3, 1, 0, 2] reg=[0, 1, 1, 0, 0, 0] bud=0.98 p1h=0.51
+[train2] 13/108 {'mech': 'keep', 'kd': 0.0, 'bg': 1.0, 'ks': 0.2, 'bg_n': 0.35, 'ks_n': 0.2, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=True newabs=[0, 2, 3, 1, 0, 0] reg=[0, 1, 1, 0, 0, 0] bud=0.98 p1h=0.35
+[train2] 14/108 {'mech': 'keep', 'kd': 0.0, 'bg': 1.0, 'ks': 0.2, 'bg_n': 0.35, 'ks_n': 0.35, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=True newabs=[2, 2, 3, 1, 0, 0] reg=[0, 1, 1, 0, 0, 0] bud=0.98 p1h=0.62
+[train2] 15/108 {'mech': 'keep', 'kd': 0.0, 'bg': 1.0, 'ks': 0.2, 'bg_n': 0.35, 'ks_n': 0.5, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=True newabs=[2, 2, 3, 1, 0, 2] reg=[0, 1, 1, 0, 0, 0] bud=0.98 p1h=0.88
+[train2] 16/108 {'mech': 'keep', 'kd': 0.0, 'bg': 1.0, 'ks': 0.2, 'bg_n': 0.15, 'ks_n': 0.2, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=True newabs=[0, 2, 3, 1, 0, 0] reg=[0, 1, 1, 0, 0, 0] bud=0.98 p1h=0.82
+[train2] 17/108 {'mech': 'keep', 'kd': 0.0, 'bg': 1.0, 'ks': 0.2, 'bg_n': 0.15, 'ks_n': 0.35, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=True newabs=[2, 2, 3, 1, 0, 0] reg=[0, 1, 1, 0, 0, 0] bud=0.98 p1h=1.43
+[train2] 18/108 {'mech': 'keep', 'kd': 0.0, 'bg': 1.0, 'ks': 0.2, 'bg_n': 0.15, 'ks_n': 0.5, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=True newabs=[2, 2, 3, 1, 0, 2] reg=[0, 1, 1, 0, 0, 0] bud=0.98 p1h=2.05
+[train2] 19/108 {'mech': 'keep', 'kd': 0.0, 'bg': 1.0, 'ks': 0.3, 'bg_n': 0.6, 'ks_n': 0.2, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=False newabs=[0, 2, 3, 2, 0, 0] reg=[0, 1, 1, 0, 0, 0] bud=0.99 p1h=0.21
+[train2] 20/108 {'mech': 'keep', 'kd': 0.0, 'bg': 1.0, 'ks': 0.3, 'bg_n': 0.6, 'ks_n': 0.35, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=False newabs=[2, 2, 3, 2, 0, 0] reg=[0, 1, 1, 0, 0, 0] bud=0.99 p1h=0.36
+[train2] 21/108 {'mech': 'keep', 'kd': 0.0, 'bg': 1.0, 'ks': 0.3, 'bg_n': 0.6, 'ks_n': 0.5, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=False newabs=[2, 2, 3, 2, 0, 2] reg=[0, 1, 1, 0, 0, 0] bud=0.99 p1h=0.51
+[train2] 22/108 {'mech': 'keep', 'kd': 0.0, 'bg': 1.0, 'ks': 0.3, 'bg_n': 0.35, 'ks_n': 0.2, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=False newabs=[0, 2, 3, 2, 0, 0] reg=[0, 1, 1, 0, 0, 0] bud=0.99 p1h=0.35
+[train2] 23/108 {'mech': 'keep', 'kd': 0.0, 'bg': 1.0, 'ks': 0.3, 'bg_n': 0.35, 'ks_n': 0.35, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=False newabs=[2, 2, 3, 2, 0, 0] reg=[0, 1, 1, 0, 0, 0] bud=0.99 p1h=0.62
+[train2] 24/108 {'mech': 'keep', 'kd': 0.0, 'bg': 1.0, 'ks': 0.3, 'bg_n': 0.35, 'ks_n': 0.5, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=False newabs=[2, 2, 3, 2, 0, 2] reg=[0, 1, 1, 0, 0, 0] bud=0.99 p1h=0.88
+[train2] 25/108 {'mech': 'keep', 'kd': 0.0, 'bg': 1.0, 'ks': 0.3, 'bg_n': 0.15, 'ks_n': 0.2, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=False newabs=[0, 2, 3, 2, 0, 0] reg=[0, 1, 1, 0, 0, 0] bud=0.99 p1h=0.82
+[train2] 26/108 {'mech': 'keep', 'kd': 0.0, 'bg': 1.0, 'ks': 0.3, 'bg_n': 0.15, 'ks_n': 0.35, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=False newabs=[2, 2, 3, 2, 0, 0] reg=[0, 1, 1, 0, 0, 0] bud=0.99 p1h=1.43
+[train2] 27/108 {'mech': 'keep', 'kd': 0.0, 'bg': 1.0, 'ks': 0.3, 'bg_n': 0.15, 'ks_n': 0.5, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=False newabs=[2, 2, 3, 2, 0, 2] reg=[0, 1, 1, 0, 0, 0] bud=0.99 p1h=2.05
+[train2] 28/108 {'mech': 'keep', 'kd': 0.0, 'bg': 0.9, 'ks': 0.1, 'bg_n': 0.6, 'ks_n': 0.2, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=True newabs=[0, 1, 1, 0, 0, 0] reg=[0, 2, 0, 0, 0, 0] bud=0.91 p1h=0.21
+[train2] 29/108 {'mech': 'keep', 'kd': 0.0, 'bg': 0.9, 'ks': 0.1, 'bg_n': 0.6, 'ks_n': 0.35, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=True newabs=[2, 1, 1, 0, 0, 0] reg=[0, 2, 0, 0, 0, 0] bud=0.91 p1h=0.36
+[train2] 30/108 {'mech': 'keep', 'kd': 0.0, 'bg': 0.9, 'ks': 0.1, 'bg_n': 0.6, 'ks_n': 0.5, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=True newabs=[2, 1, 1, 0, 0, 2] reg=[0, 2, 0, 0, 0, 0] bud=0.91 p1h=0.51
+[train2] 31/108 {'mech': 'keep', 'kd': 0.0, 'bg': 0.9, 'ks': 0.1, 'bg_n': 0.35, 'ks_n': 0.2, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=True newabs=[0, 1, 1, 0, 0, 0] reg=[0, 2, 0, 0, 0, 0] bud=0.91 p1h=0.35
+[train2] 32/108 {'mech': 'keep', 'kd': 0.0, 'bg': 0.9, 'ks': 0.1, 'bg_n': 0.35, 'ks_n': 0.35, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=True newabs=[2, 1, 1, 0, 0, 0] reg=[0, 2, 0, 0, 0, 0] bud=0.91 p1h=0.62
+[train2] 33/108 {'mech': 'keep', 'kd': 0.0, 'bg': 0.9, 'ks': 0.1, 'bg_n': 0.35, 'ks_n': 0.5, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=True newabs=[2, 1, 1, 0, 0, 2] reg=[0, 2, 0, 0, 0, 0] bud=0.91 p1h=0.88
+[train2] 34/108 {'mech': 'keep', 'kd': 0.0, 'bg': 0.9, 'ks': 0.1, 'bg_n': 0.15, 'ks_n': 0.2, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=True newabs=[0, 1, 1, 0, 0, 0] reg=[0, 2, 0, 0, 0, 0] bud=0.91 p1h=0.82
+[train2] 35/108 {'mech': 'keep', 'kd': 0.0, 'bg': 0.9, 'ks': 0.1, 'bg_n': 0.15, 'ks_n': 0.35, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=True newabs=[2, 1, 1, 0, 0, 0] reg=[0, 2, 0, 0, 0, 0] bud=0.91 p1h=1.43
+[train2] 36/108 {'mech': 'keep', 'kd': 0.0, 'bg': 0.9, 'ks': 0.1, 'bg_n': 0.15, 'ks_n': 0.5, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=True newabs=[2, 1, 1, 0, 0, 2] reg=[0, 2, 0, 0, 0, 0] bud=0.91 p1h=2.05
+[train2] 37/108 {'mech': 'keep', 'kd': 0.0, 'bg': 0.9, 'ks': 0.2, 'bg_n': 0.6, 'ks_n': 0.2, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=True newabs=[0, 1, 1, 0, 0, 0] reg=[0, 2, 1, 0, 0, 0] bud=0.92 p1h=0.21
+[train2] 38/108 {'mech': 'keep', 'kd': 0.0, 'bg': 0.9, 'ks': 0.2, 'bg_n': 0.6, 'ks_n': 0.35, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=True newabs=[2, 1, 1, 0, 0, 0] reg=[0, 2, 1, 0, 0, 0] bud=0.92 p1h=0.36
+[train2] 39/108 {'mech': 'keep', 'kd': 0.0, 'bg': 0.9, 'ks': 0.2, 'bg_n': 0.6, 'ks_n': 0.5, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=True newabs=[2, 1, 1, 0, 0, 2] reg=[0, 2, 1, 0, 0, 0] bud=0.92 p1h=0.51
+[train2] 40/108 {'mech': 'keep', 'kd': 0.0, 'bg': 0.9, 'ks': 0.2, 'bg_n': 0.35, 'ks_n': 0.2, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=True newabs=[0, 1, 1, 0, 0, 0] reg=[0, 2, 1, 0, 0, 0] bud=0.92 p1h=0.35
+[train2] 41/108 {'mech': 'keep', 'kd': 0.0, 'bg': 0.9, 'ks': 0.2, 'bg_n': 0.35, 'ks_n': 0.35, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=True newabs=[2, 1, 1, 0, 0, 0] reg=[0, 2, 1, 0, 0, 0] bud=0.92 p1h=0.62
+[train2] 42/108 {'mech': 'keep', 'kd': 0.0, 'bg': 0.9, 'ks': 0.2, 'bg_n': 0.35, 'ks_n': 0.5, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=True newabs=[2, 1, 1, 0, 0, 2] reg=[0, 2, 1, 0, 0, 0] bud=0.92 p1h=0.88
+[train2] 43/108 {'mech': 'keep', 'kd': 0.0, 'bg': 0.9, 'ks': 0.2, 'bg_n': 0.15, 'ks_n': 0.2, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=True newabs=[0, 1, 1, 0, 0, 0] reg=[0, 2, 1, 0, 0, 0] bud=0.92 p1h=0.82
+[train2] 44/108 {'mech': 'keep', 'kd': 0.0, 'bg': 0.9, 'ks': 0.2, 'bg_n': 0.15, 'ks_n': 0.35, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=True newabs=[2, 1, 1, 0, 0, 0] reg=[0, 2, 1, 0, 0, 0] bud=0.92 p1h=1.43
+[train2] 45/108 {'mech': 'keep', 'kd': 0.0, 'bg': 0.9, 'ks': 0.2, 'bg_n': 0.15, 'ks_n': 0.5, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=True newabs=[2, 1, 1, 0, 0, 2] reg=[0, 2, 1, 0, 0, 0] bud=0.92 p1h=2.05
+[train2] 46/108 {'mech': 'keep', 'kd': 0.0, 'bg': 0.9, 'ks': 0.3, 'bg_n': 0.6, 'ks_n': 0.2, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=True newabs=[0, 1, 1, 0, 0, 0] reg=[0, 2, 1, 0, 0, 0] bud=0.92 p1h=0.21
+[train2] 47/108 {'mech': 'keep', 'kd': 0.0, 'bg': 0.9, 'ks': 0.3, 'bg_n': 0.6, 'ks_n': 0.35, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=True newabs=[2, 1, 1, 0, 0, 0] reg=[0, 2, 1, 0, 0, 0] bud=0.92 p1h=0.36
+[train2] 48/108 {'mech': 'keep', 'kd': 0.0, 'bg': 0.9, 'ks': 0.3, 'bg_n': 0.6, 'ks_n': 0.5, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=True newabs=[2, 1, 1, 0, 0, 2] reg=[0, 2, 1, 0, 0, 0] bud=0.92 p1h=0.51
+[train2] 49/108 {'mech': 'keep', 'kd': 0.0, 'bg': 0.9, 'ks': 0.3, 'bg_n': 0.35, 'ks_n': 0.2, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=True newabs=[0, 1, 1, 0, 0, 0] reg=[0, 2, 1, 0, 0, 0] bud=0.92 p1h=0.35
+[train2] 50/108 {'mech': 'keep', 'kd': 0.0, 'bg': 0.9, 'ks': 0.3, 'bg_n': 0.35, 'ks_n': 0.35, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=True newabs=[2, 1, 1, 0, 0, 0] reg=[0, 2, 1, 0, 0, 0] bud=0.92 p1h=0.62
+[train2] 51/108 {'mech': 'keep', 'kd': 0.0, 'bg': 0.9, 'ks': 0.3, 'bg_n': 0.35, 'ks_n': 0.5, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=True newabs=[2, 1, 1, 0, 0, 2] reg=[0, 2, 1, 0, 0, 0] bud=0.92 p1h=0.88
+[train2] 52/108 {'mech': 'keep', 'kd': 0.0, 'bg': 0.9, 'ks': 0.3, 'bg_n': 0.15, 'ks_n': 0.2, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=True newabs=[0, 1, 1, 0, 0, 0] reg=[0, 2, 1, 0, 0, 0] bud=0.92 p1h=0.82
+[train2] 53/108 {'mech': 'keep', 'kd': 0.0, 'bg': 0.9, 'ks': 0.3, 'bg_n': 0.15, 'ks_n': 0.35, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=True newabs=[2, 1, 1, 0, 0, 0] reg=[0, 2, 1, 0, 0, 0] bud=0.92 p1h=1.43
+[train2] 54/108 {'mech': 'keep', 'kd': 0.0, 'bg': 0.9, 'ks': 0.3, 'bg_n': 0.15, 'ks_n': 0.5, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=True newabs=[2, 1, 1, 0, 0, 2] reg=[0, 2, 1, 0, 0, 0] bud=0.92 p1h=2.05
+[train2] 55/108 {'mech': 'replace', 'kd': 0.3, 'bg': 1.0, 'ks': 0.1, 'bg_n': 0.6, 'ks_n': 0.2, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=False newabs=[0, 2, 2, 2, 0, 0] reg=[0, 1, 7, 5, 0, 0] bud=0.92 p1h=0.21
+[train2] 56/108 {'mech': 'replace', 'kd': 0.3, 'bg': 1.0, 'ks': 0.1, 'bg_n': 0.6, 'ks_n': 0.35, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=False newabs=[2, 2, 2, 2, 0, 0] reg=[0, 1, 7, 5, 0, 0] bud=0.92 p1h=0.36
+[train2] 57/108 {'mech': 'replace', 'kd': 0.3, 'bg': 1.0, 'ks': 0.1, 'bg_n': 0.6, 'ks_n': 0.5, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=False newabs=[2, 2, 2, 2, 0, 2] reg=[0, 1, 7, 5, 0, 0] bud=0.92 p1h=0.51
+[train2] 58/108 {'mech': 'replace', 'kd': 0.3, 'bg': 1.0, 'ks': 0.1, 'bg_n': 0.35, 'ks_n': 0.2, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=False newabs=[0, 2, 2, 2, 0, 0] reg=[0, 1, 7, 5, 0, 0] bud=0.92 p1h=0.35
+[train2] 59/108 {'mech': 'replace', 'kd': 0.3, 'bg': 1.0, 'ks': 0.1, 'bg_n': 0.35, 'ks_n': 0.35, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=False newabs=[2, 2, 2, 2, 0, 0] reg=[0, 1, 7, 5, 0, 0] bud=0.92 p1h=0.62
+[train2] 60/108 {'mech': 'replace', 'kd': 0.3, 'bg': 1.0, 'ks': 0.1, 'bg_n': 0.35, 'ks_n': 0.5, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=False newabs=[2, 2, 2, 2, 0, 2] reg=[0, 1, 7, 5, 0, 0] bud=0.92 p1h=0.88
+[train2] 61/108 {'mech': 'replace', 'kd': 0.3, 'bg': 1.0, 'ks': 0.1, 'bg_n': 0.15, 'ks_n': 0.2, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=False newabs=[0, 2, 2, 2, 0, 0] reg=[0, 1, 7, 5, 0, 0] bud=0.92 p1h=0.82
+[train2] 62/108 {'mech': 'replace', 'kd': 0.3, 'bg': 1.0, 'ks': 0.1, 'bg_n': 0.15, 'ks_n': 0.35, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=False newabs=[2, 2, 2, 2, 0, 0] reg=[0, 1, 7, 5, 0, 0] bud=0.92 p1h=1.43
+[train2] 63/108 {'mech': 'replace', 'kd': 0.3, 'bg': 1.0, 'ks': 0.1, 'bg_n': 0.15, 'ks_n': 0.5, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=False newabs=[2, 2, 2, 2, 0, 2] reg=[0, 1, 7, 5, 0, 0] bud=0.92 p1h=2.05
+[train2] 64/108 {'mech': 'replace', 'kd': 0.3, 'bg': 1.0, 'ks': 0.2, 'bg_n': 0.6, 'ks_n': 0.2, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=False newabs=[0, 2, 2, 2, 0, 0] reg=[0, 1, 7, 6, 0, 0] bud=0.92 p1h=0.21
+[train2] 65/108 {'mech': 'replace', 'kd': 0.3, 'bg': 1.0, 'ks': 0.2, 'bg_n': 0.6, 'ks_n': 0.35, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=False newabs=[2, 2, 2, 2, 0, 0] reg=[0, 1, 7, 6, 0, 0] bud=0.92 p1h=0.36
+[train2] 66/108 {'mech': 'replace', 'kd': 0.3, 'bg': 1.0, 'ks': 0.2, 'bg_n': 0.6, 'ks_n': 0.5, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=False newabs=[2, 2, 2, 2, 0, 2] reg=[0, 1, 7, 6, 0, 0] bud=0.92 p1h=0.51
+[train2] 67/108 {'mech': 'replace', 'kd': 0.3, 'bg': 1.0, 'ks': 0.2, 'bg_n': 0.35, 'ks_n': 0.2, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=False newabs=[0, 2, 2, 2, 0, 0] reg=[0, 1, 7, 6, 0, 0] bud=0.92 p1h=0.35
+[train2] 68/108 {'mech': 'replace', 'kd': 0.3, 'bg': 1.0, 'ks': 0.2, 'bg_n': 0.35, 'ks_n': 0.35, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=False newabs=[2, 2, 2, 2, 0, 0] reg=[0, 1, 7, 6, 0, 0] bud=0.92 p1h=0.62
+[train2] 69/108 {'mech': 'replace', 'kd': 0.3, 'bg': 1.0, 'ks': 0.2, 'bg_n': 0.35, 'ks_n': 0.5, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=False newabs=[2, 2, 2, 2, 0, 2] reg=[0, 1, 7, 6, 0, 0] bud=0.92 p1h=0.88
+[train2] 70/108 {'mech': 'replace', 'kd': 0.3, 'bg': 1.0, 'ks': 0.2, 'bg_n': 0.15, 'ks_n': 0.2, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=False newabs=[0, 2, 2, 2, 0, 0] reg=[0, 1, 7, 6, 0, 0] bud=0.92 p1h=0.82
+[train2] 71/108 {'mech': 'replace', 'kd': 0.3, 'bg': 1.0, 'ks': 0.2, 'bg_n': 0.15, 'ks_n': 0.35, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=False newabs=[2, 2, 2, 2, 0, 0] reg=[0, 1, 7, 6, 0, 0] bud=0.92 p1h=1.43
+[train2] 72/108 {'mech': 'replace', 'kd': 0.3, 'bg': 1.0, 'ks': 0.2, 'bg_n': 0.15, 'ks_n': 0.5, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=False newabs=[2, 2, 2, 2, 0, 2] reg=[0, 1, 7, 6, 0, 0] bud=0.92 p1h=2.05
+[train2] 73/108 {'mech': 'replace', 'kd': 0.3, 'bg': 1.0, 'ks': 0.3, 'bg_n': 0.6, 'ks_n': 0.2, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=False newabs=[0, 2, 2, 2, 0, 0] reg=[0, 1, 7, 6, 0, 0] bud=0.92 p1h=0.21
+[train2] 74/108 {'mech': 'replace', 'kd': 0.3, 'bg': 1.0, 'ks': 0.3, 'bg_n': 0.6, 'ks_n': 0.35, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=False newabs=[2, 2, 2, 2, 0, 0] reg=[0, 1, 7, 6, 0, 0] bud=0.92 p1h=0.36
+[train2] 75/108 {'mech': 'replace', 'kd': 0.3, 'bg': 1.0, 'ks': 0.3, 'bg_n': 0.6, 'ks_n': 0.5, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=False newabs=[2, 2, 2, 2, 0, 2] reg=[0, 1, 7, 6, 0, 0] bud=0.92 p1h=0.51
+[train2] 76/108 {'mech': 'replace', 'kd': 0.3, 'bg': 1.0, 'ks': 0.3, 'bg_n': 0.35, 'ks_n': 0.2, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=False newabs=[0, 2, 2, 2, 0, 0] reg=[0, 1, 7, 6, 0, 0] bud=0.92 p1h=0.35
+[train2] 77/108 {'mech': 'replace', 'kd': 0.3, 'bg': 1.0, 'ks': 0.3, 'bg_n': 0.35, 'ks_n': 0.35, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=False newabs=[2, 2, 2, 2, 0, 0] reg=[0, 1, 7, 6, 0, 0] bud=0.92 p1h=0.62
+[train2] 78/108 {'mech': 'replace', 'kd': 0.3, 'bg': 1.0, 'ks': 0.3, 'bg_n': 0.35, 'ks_n': 0.5, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=False newabs=[2, 2, 2, 2, 0, 2] reg=[0, 1, 7, 6, 0, 0] bud=0.92 p1h=0.88
+[train2] 79/108 {'mech': 'replace', 'kd': 0.3, 'bg': 1.0, 'ks': 0.3, 'bg_n': 0.15, 'ks_n': 0.2, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=False newabs=[0, 2, 2, 2, 0, 0] reg=[0, 1, 7, 6, 0, 0] bud=0.92 p1h=0.82
+[train2] 80/108 {'mech': 'replace', 'kd': 0.3, 'bg': 1.0, 'ks': 0.3, 'bg_n': 0.15, 'ks_n': 0.35, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=False newabs=[2, 2, 2, 2, 0, 0] reg=[0, 1, 7, 6, 0, 0] bud=0.92 p1h=1.43
+[train2] 81/108 {'mech': 'replace', 'kd': 0.3, 'bg': 1.0, 'ks': 0.3, 'bg_n': 0.15, 'ks_n': 0.5, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=False newabs=[2, 2, 2, 2, 0, 2] reg=[0, 1, 7, 6, 0, 0] bud=0.92 p1h=2.05
+[train2] 82/108 {'mech': 'replace', 'kd': 0.3, 'bg': 0.9, 'ks': 0.1, 'bg_n': 0.6, 'ks_n': 0.2, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=False newabs=[0, 1, 1, 2, 0, 0] reg=[0, 2, 8, 7, 0, 0] bud=0.83 p1h=0.21
+[train2] 83/108 {'mech': 'replace', 'kd': 0.3, 'bg': 0.9, 'ks': 0.1, 'bg_n': 0.6, 'ks_n': 0.35, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=False newabs=[2, 1, 1, 2, 0, 0] reg=[0, 2, 8, 7, 0, 0] bud=0.83 p1h=0.36
+[train2] 84/108 {'mech': 'replace', 'kd': 0.3, 'bg': 0.9, 'ks': 0.1, 'bg_n': 0.6, 'ks_n': 0.5, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=False newabs=[2, 1, 1, 2, 0, 2] reg=[0, 2, 8, 7, 0, 0] bud=0.83 p1h=0.51
+[train2] 85/108 {'mech': 'replace', 'kd': 0.3, 'bg': 0.9, 'ks': 0.1, 'bg_n': 0.35, 'ks_n': 0.2, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=False newabs=[0, 1, 1, 2, 0, 0] reg=[0, 2, 8, 7, 0, 0] bud=0.83 p1h=0.35
+[train2] 86/108 {'mech': 'replace', 'kd': 0.3, 'bg': 0.9, 'ks': 0.1, 'bg_n': 0.35, 'ks_n': 0.35, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=False newabs=[2, 1, 1, 2, 0, 0] reg=[0, 2, 8, 7, 0, 0] bud=0.83 p1h=0.62
+[train2] 87/108 {'mech': 'replace', 'kd': 0.3, 'bg': 0.9, 'ks': 0.1, 'bg_n': 0.35, 'ks_n': 0.5, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=False newabs=[2, 1, 1, 2, 0, 2] reg=[0, 2, 8, 7, 0, 0] bud=0.83 p1h=0.88
+[train2] 88/108 {'mech': 'replace', 'kd': 0.3, 'bg': 0.9, 'ks': 0.1, 'bg_n': 0.15, 'ks_n': 0.2, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=False newabs=[0, 1, 1, 2, 0, 0] reg=[0, 2, 8, 7, 0, 0] bud=0.83 p1h=0.82
+[train2] 89/108 {'mech': 'replace', 'kd': 0.3, 'bg': 0.9, 'ks': 0.1, 'bg_n': 0.15, 'ks_n': 0.35, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=False newabs=[2, 1, 1, 2, 0, 0] reg=[0, 2, 8, 7, 0, 0] bud=0.83 p1h=1.43
+[train2] 90/108 {'mech': 'replace', 'kd': 0.3, 'bg': 0.9, 'ks': 0.1, 'bg_n': 0.15, 'ks_n': 0.5, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=False newabs=[2, 1, 1, 2, 0, 2] reg=[0, 2, 8, 7, 0, 0] bud=0.83 p1h=2.05
+[train2] 91/108 {'mech': 'replace', 'kd': 0.3, 'bg': 0.9, 'ks': 0.2, 'bg_n': 0.6, 'ks_n': 0.2, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=False newabs=[0, 1, 1, 2, 0, 0] reg=[0, 2, 8, 7, 0, 0] bud=0.83 p1h=0.21
+[train2] 92/108 {'mech': 'replace', 'kd': 0.3, 'bg': 0.9, 'ks': 0.2, 'bg_n': 0.6, 'ks_n': 0.35, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=False newabs=[2, 1, 1, 2, 0, 0] reg=[0, 2, 8, 7, 0, 0] bud=0.83 p1h=0.36
+[train2] 93/108 {'mech': 'replace', 'kd': 0.3, 'bg': 0.9, 'ks': 0.2, 'bg_n': 0.6, 'ks_n': 0.5, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=False newabs=[2, 1, 1, 2, 0, 2] reg=[0, 2, 8, 7, 0, 0] bud=0.83 p1h=0.51
+[train2] 94/108 {'mech': 'replace', 'kd': 0.3, 'bg': 0.9, 'ks': 0.2, 'bg_n': 0.35, 'ks_n': 0.2, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=False newabs=[0, 1, 1, 2, 0, 0] reg=[0, 2, 8, 7, 0, 0] bud=0.83 p1h=0.35
+[train2] 95/108 {'mech': 'replace', 'kd': 0.3, 'bg': 0.9, 'ks': 0.2, 'bg_n': 0.35, 'ks_n': 0.35, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=False newabs=[2, 1, 1, 2, 0, 0] reg=[0, 2, 8, 7, 0, 0] bud=0.83 p1h=0.62
+[train2] 96/108 {'mech': 'replace', 'kd': 0.3, 'bg': 0.9, 'ks': 0.2, 'bg_n': 0.35, 'ks_n': 0.5, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=False newabs=[2, 1, 1, 2, 0, 2] reg=[0, 2, 8, 7, 0, 0] bud=0.83 p1h=0.88
+[train2] 97/108 {'mech': 'replace', 'kd': 0.3, 'bg': 0.9, 'ks': 0.2, 'bg_n': 0.15, 'ks_n': 0.2, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=False newabs=[0, 1, 1, 2, 0, 0] reg=[0, 2, 8, 7, 0, 0] bud=0.83 p1h=0.82
+[train2] 98/108 {'mech': 'replace', 'kd': 0.3, 'bg': 0.9, 'ks': 0.2, 'bg_n': 0.15, 'ks_n': 0.35, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=False newabs=[2, 1, 1, 2, 0, 0] reg=[0, 2, 8, 7, 0, 0] bud=0.83 p1h=1.43
+[train2] 99/108 {'mech': 'replace', 'kd': 0.3, 'bg': 0.9, 'ks': 0.2, 'bg_n': 0.15, 'ks_n': 0.5, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=False newabs=[2, 1, 1, 2, 0, 2] reg=[0, 2, 8, 7, 0, 0] bud=0.83 p1h=2.05
+[train2] 100/108 {'mech': 'replace', 'kd': 0.3, 'bg': 0.9, 'ks': 0.3, 'bg_n': 0.6, 'ks_n': 0.2, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=False newabs=[0, 1, 1, 2, 0, 0] reg=[0, 2, 8, 8, 0, 0] bud=0.84 p1h=0.21
+[train2] 101/108 {'mech': 'replace', 'kd': 0.3, 'bg': 0.9, 'ks': 0.3, 'bg_n': 0.6, 'ks_n': 0.35, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=False newabs=[2, 1, 1, 2, 0, 0] reg=[0, 2, 8, 8, 0, 0] bud=0.84 p1h=0.36
+[train2] 102/108 {'mech': 'replace', 'kd': 0.3, 'bg': 0.9, 'ks': 0.3, 'bg_n': 0.6, 'ks_n': 0.5, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=False newabs=[2, 1, 1, 2, 0, 2] reg=[0, 2, 8, 8, 0, 0] bud=0.84 p1h=0.51
+[train2] 103/108 {'mech': 'replace', 'kd': 0.3, 'bg': 0.9, 'ks': 0.3, 'bg_n': 0.35, 'ks_n': 0.2, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=False newabs=[0, 1, 1, 2, 0, 0] reg=[0, 2, 8, 8, 0, 0] bud=0.84 p1h=0.35
+[train2] 104/108 {'mech': 'replace', 'kd': 0.3, 'bg': 0.9, 'ks': 0.3, 'bg_n': 0.35, 'ks_n': 0.35, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=False newabs=[2, 1, 1, 2, 0, 0] reg=[0, 2, 8, 8, 0, 0] bud=0.84 p1h=0.62
+[train2] 105/108 {'mech': 'replace', 'kd': 0.3, 'bg': 0.9, 'ks': 0.3, 'bg_n': 0.35, 'ks_n': 0.5, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=False newabs=[2, 1, 1, 2, 0, 2] reg=[0, 2, 8, 8, 0, 0] bud=0.84 p1h=0.88
+[train2] 106/108 {'mech': 'replace', 'kd': 0.3, 'bg': 0.9, 'ks': 0.3, 'bg_n': 0.15, 'ks_n': 0.2, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=False newabs=[0, 1, 1, 2, 0, 0] reg=[0, 2, 8, 8, 0, 0] bud=0.84 p1h=0.82
+[train2] 107/108 {'mech': 'replace', 'kd': 0.3, 'bg': 0.9, 'ks': 0.3, 'bg_n': 0.15, 'ks_n': 0.35, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=False newabs=[2, 1, 1, 2, 0, 0] reg=[0, 2, 8, 8, 0, 0] bud=0.84 p1h=1.43
+[train2] 108/108 {'mech': 'replace', 'kd': 0.3, 'bg': 0.9, 'ks': 0.3, 'bg_n': 0.15, 'ks_n': 0.5, 'duck': 0.5, 'hp_c': 6.0} lit=False r7a=False newabs=[2, 1, 1, 2, 0, 2] reg=[0, 2, 8, 8, 0, 0] bud=0.84 p1h=2.05
+R7a-eligible on train: 45 of 108; literal: 0
+[holdout] noise baseline {'per_class': {'hydroT': {'new_abs': 8, 'reg_wc': 0}, 'tractorC': {'new_abs': 2, 'reg_wc': 4}, 'truck': {'new_abs': 4, 'reg_wc': 2}, 'quad': {'new_abs': 9, 'reg_wc': 3}, 'artic': {'new_abs': 14, 'reg_wc': 0}, 'tracks': {'new_abs': 11, 'reg_wc': 0}}, 'worst': {'A1': 0.0, 'A3': 1.278430993665066, 'A4': 0.0, 'A5': 22.312676626150804}}
+[csldd] noise baseline {'per_class': {'hydroT': {'new_abs': 1, 'reg_wc': 0}, 'tractorC': {'new_abs': 1, 'reg_wc': 2}, 'truck': {'new_abs': 3, 'reg_wc': 1}, 'quad': {'new_abs': 2, 'reg_wc': 2}, 'artic': {'new_abs': 3, 'reg_wc': 0}, 'tracks': {'new_abs': 1, 'reg_wc': 0}}, 'worst': {'A1': 0.0, 'A3': 0.660294288178628, 'A4': 0.0, 'A5': 0.6850333883654969}}
+candidate {'mech': 'keep', 'kd': 0.0, 'bg': 1.0, 'ks': 0.1, 'bg_n': 0.15, 'ks_n': 0.5, 'duck': 0.5, 'hp_c': 6.0} [holdout] literal FAIL R7a FAIL newabs=[1, 5, 5, 6, 2, 0] reg=[0, 7, 0, 0, 0, 0] mw={'A1': 0.0, 'A3': 0.37316796405895847, 'A4': 0.0, 'A5': 20.017703118228553}
+candidate {'mech': 'keep', 'kd': 0.0, 'bg': 1.0, 'ks': 0.1, 'bg_n': 0.15, 'ks_n': 0.5, 'duck': 0.5, 'hp_c': 6.0} [csldd] literal FAIL R7a PASS newabs=[0, 1, 2, 1, 2, 0] reg=[0, 0, 0, 1, 0, 0] mw={'A1': 0.0, 'A3': 0.20474054254518137, 'A4': 0.0, 'A5': 0.0}
+candidate {'mech': 'keep', 'kd': 0.0, 'bg': 1.0, 'ks': 0.2, 'bg_n': 0.15, 'ks_n': 0.5, 'duck': 0.5, 'hp_c': 6.0} [holdout] literal FAIL R7a FAIL newabs=[1, 5, 5, 5, 2, 0] reg=[0, 7, 0, 0, 0, 0] mw={'A1': 0.0, 'A3': 0.43127431433687846, 'A4': 0.0, 'A5': 20.017703118228553}
+candidate {'mech': 'keep', 'kd': 0.0, 'bg': 1.0, 'ks': 0.2, 'bg_n': 0.15, 'ks_n': 0.5, 'duck': 0.5, 'hp_c': 6.0} [csldd] literal FAIL R7a PASS newabs=[0, 1, 3, 2, 2, 0] reg=[0, 0, 0, 1, 0, 0] mw={'A1': 0.0, 'A3': 0.19445353180898195, 'A4': 0.0, 'A5': 0.0}
+candidate {'mech': 'keep', 'kd': 0.0, 'bg': 0.9, 'ks': 0.1, 'bg_n': 0.15, 'ks_n': 0.5, 'duck': 0.5, 'hp_c': 6.0} [holdout] literal FAIL R7a FAIL newabs=[1, 4, 2, 4, 2, 0] reg=[0, 12, 0, 1, 0, 0] mw={'A1': 0.0, 'A3': 0.4305664659716726, 'A4': 0.0, 'A5': 20.017703118228553}
+candidate {'mech': 'keep', 'kd': 0.0, 'bg': 0.9, 'ks': 0.1, 'bg_n': 0.15, 'ks_n': 0.5, 'duck': 0.5, 'hp_c': 6.0} [csldd] literal FAIL R7a PASS newabs=[0, 1, 2, 2, 2, 0] reg=[0, 0, 0, 0, 0, 0] mw={'A1': 0.0, 'A3': 0.4545821976161548, 'A4': 0.0, 'A5': 0.0}

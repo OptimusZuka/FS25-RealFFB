@@ -393,6 +393,7 @@ namespace FS25RealFFB
             "Start", "Iniciar", "Iniciar", "Démarrer",
             "Close", "Fechar", "Cerrar", "Fermer",
             "Done.", "Concluído.", "Listo.", "Terminé.",
+            "Advanced Structural (measured tyre forces)", "Advanced Estrutural (forças reais dos pneus)", "Advanced Estructural (fuerzas reales de los neumáticos)", "Advanced Structurel (forces réelles des pneus)",
             "Test Lab (experimental)", "Laboratório de testes (experimental)", "Laboratorio de pruebas (experimental)", "Labo de test (expérimental)",
             "Experimental. Classic is the 0.19 force feedback and stays the default. The choice below applies to this session only; closing this window goes back to the saved engine.", "Experimental. O Classic é o force feedback da 0.19 e continua a ser o padrão. A escolha abaixo vale só para esta sessão; fechar esta janela volta ao motor salvo.", "Experimental. Classic es el force feedback de la 0.19 y sigue siendo el predeterminado. La elección de abajo vale solo para esta sesión; al cerrar esta ventana se vuelve al motor guardado.", "Expérimental. Classic est le retour de force de la 0.19 et reste celui par défaut. Le choix ci-dessous ne vaut que pour cette session ; fermer cette fenêtre revient au moteur enregistré.",
             "Force feedback engine", "Motor de force feedback", "Motor de force feedback", "Moteur de retour de force",

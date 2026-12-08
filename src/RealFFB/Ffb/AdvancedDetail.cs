@@ -1,10 +1,10 @@
 // FS25 RealFFB - Copyright (c) 2026 OptimusZuka. All rights reserved. See LICENSE.
 // 0.20 (experimental, off by default): Advanced FFB.
 //
-// One new steering-torque source, from the physics of the front axle: the kingpin torque of the two front tyres,
+// One new steering-torque source: a ground-slope PROXY of the front tyres' kingpin torque. Motivated by
 //   tau = r_s * (Fx_left - Fx_right),  Fx = Fz * slope of the ground under that tyre,
-// transmitted to the steering wheel according to the steering system (mechanical, hydraulically assisted,
-// hydrostatic). The ground detail below the game's own resolution is generated from the distance travelled
+// but computed as gain * MaxNm * roughness * (slope_left - slope_right): Fz and r_s are not used (no measured value).
+// Transmitted by steering hardware: mechanical yes; hydrostatic / articulated / tracks (non-reactive) no (round 7). The ground detail below the game's own resolution is generated from the distance travelled
 // (1D value noise, ISO 8608 equal-slope octaves 0.12-4 m), so it is the same every time the same path is driven.
 // It depends ONLY on the distance, the speed and the ground: never on the wheel's position or speed (no governor, no
 // return-speed control, no hands-on detection). Natural irregularities in the return are therefore allowed; a loop
@@ -108,9 +108,7 @@ namespace FS25RealFFB
                 case "soft": return 0.45;
                 case "snow": return 0.2;
                 case "water": return 0.15;
-                case "air": return 0.0;
-                case "unknown": return 0.0;
-                default: return 0.25;
+                default: return 0.0;   // air, unknown, "na", "other": no ground detail is generated for ground we do not know
             }
         }
     }
@@ -139,6 +137,14 @@ namespace FS25RealFFB
             }
         }
 
+        private static bool Ok(double x) { return !double.IsNaN(x) && !double.IsInfinity(x); }
+
+        // filters and outputs only (the ground position is kept)
+        public void ResetFilters()
+        {
+            double d = Distance; Reset(); Distance = d;
+        }
+
         public void Reset()
         {
             Distance = 0; TerrainNm = 0; EnhAmp = 1; EnhFreq = 1; SlopeL = 0; SlopeR = 0;
@@ -149,11 +155,14 @@ namespace FS25RealFFB
 
         // One step. v: speed (m/s, >= 0), roughL/R: ground class roughness under each front tyre, trans/lpHz: steering
         // system, maxNm: the user's Maximum force, gear: gear/belt wheel. Returns the terrain torque (Nm).
+        // v is SIGNED (reverse < 0): the ground stays where it is when the vehicle stops, reverses or starts again.
         public double Step(double v, double dt, double roughL, double roughR, double trans, double lpHz, double maxNm, bool gear)
         {
+            if (!Ok(v) || !Ok(dt) || !Ok(roughL) || !Ok(roughR) || !Ok(trans) || !Ok(maxNm)) { ResetFilters(); return 0; }
             if (dt <= 0) return TerrainNm;
-            if (v < 0.2) { Reset(); return 0; }   // parked: nothing rolls, nothing is generated
+            if (Math.Abs(v) < 0.2) { ResetFilters(); return 0; }   // stopped: nothing rolls; the distance is kept
             Distance += v * dt;
+            v = Math.Abs(v);
             double lo = P.FadeLoHz, hi = P.FadeHiHz;
             double sL = TerrainNoise.Slope(Distance, v, SeedL, lo, hi, P.MaxLambda);
             double sR = TerrainNoise.Slope(Distance, v, SeedR, lo, hi, P.MaxLambda);

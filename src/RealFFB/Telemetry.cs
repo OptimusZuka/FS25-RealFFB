@@ -25,6 +25,7 @@ namespace FS25RealFFB
         // 0.18 (prepared): tyre lateral slip and contact force per wheel, raw from the mod ("lat,load;lat,load..."),
         // null when the game did not give them. Logged and traced only; not used for forces until validated in game.
         public string TyreRaw;
+        public double[] TyreLoad = new double[0], TyreSlip = new double[0];   // 0.20: parsed TyreRaw (NaN where unknown)
         // 0.18: FS25's own force-feedback output (force 0..~1.3, targetState -1..1), captured by the mod
         public bool HasGameFfb; public double GameFfbForce, GameFfbTarget;
         public bool Active;
@@ -208,6 +209,7 @@ namespace FS25RealFFB
                 }
             }
             if (wheels != null) ParseWheels(f, wheels);
+            if (!string.IsNullOrEmpty(f.TyreRaw)) ParseTyres(f);
             return f;
         }
 
@@ -249,6 +251,19 @@ namespace FS25RealFFB
                 latestAtMs = clock.ElapsedMilliseconds;
             }
             Interlocked.Increment(ref frameCount);
+        }
+
+        // 0.20: "lat,load;lat,load;..." per wheel, same order as "w"
+        internal static void ParseTyres(TelemetryFrame f)
+        {
+            string[] ws = f.TyreRaw.Split(';');
+            f.TyreLoad = new double[ws.Length]; f.TyreSlip = new double[ws.Length];
+            for (int i = 0; i < ws.Length; i++)
+            {
+                string[] c = ws[i].Split(',');
+                f.TyreSlip[i] = c.Length >= 1 ? Num(c[0]) : double.NaN;
+                f.TyreLoad[i] = c.Length >= 2 ? Num(c[1]) : double.NaN;
+            }
         }
 
         private static void ParseWheels(TelemetryFrame f, string s)

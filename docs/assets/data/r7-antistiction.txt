@@ -1,0 +1,12 @@
+classic  rest 5.80  stops 0.014  t25 1.36
+bg 1.00 hz x1.0  rest 5.80  stops 0.014  t25 1.36
+bg 0.75 hz x0.5  rest 6.26  stops 0.029  t25 1.36
+bg 0.75 hz x1.0  rest 6.31  stops 0.016  t25 1.32
+bg 0.75 hz x2.0  rest 6.46  stops 0.009  t25 1.34
+bg 0.50 hz x0.5  rest 6.78  stops 0.032  t25 1.36
+bg 0.50 hz x1.0  rest 6.82  stops 0.020  t25 1.37
+bg 0.50 hz x2.0  rest 6.89  stops 0.012  t25 1.37
+bg 0.25 hz x0.5  rest 7.20  stops 0.029  t25 1.40
+bg 0.25 hz x1.0  rest 7.21  stops 0.023  t25 1.40
+bg 0.25 hz x2.0  rest 7.23  stops 0.017  t25 1.40
+bg 0.00 hz x1.0  rest 7.31  stops 0.022  t25 1.37

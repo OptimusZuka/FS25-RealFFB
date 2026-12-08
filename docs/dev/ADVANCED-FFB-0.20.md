@@ -25,8 +25,9 @@ the train run (R6a, commit 77a3cc7) and extended once before R6-ext (commit a432
 
 ### What Advanced does now (physics)
 
-- **Kingpin torque of the two front tyres**: `tau = r_s (Fx_left - Fx_right)`, `Fx = Fz x slope of the ground under
-  that tyre`. The ground below the game's resolution is generated from the distance travelled (value noise, ISO 8608
+- **Ground-slope proxy of the front tyres' kingpin torque**: motivated by `tau = r_s (Fx_left - Fx_right)`,
+  `Fx = Fz x slope`, but the code computes `gain x MaxNm x roughness x (slope_left - slope_right)`: it does not use `Fz`
+  or `r_s` (corrected in round 7). The ground below the game's resolution is generated from the distance travelled (value noise, ISO 8608
   equal-slope octaves). Each front tyre has its own ground and its own ground class (per-wheel surface from the mod;
   front axle found by wheel position, not by index).
 - **Steering system**: unassisted mechanical (quad, ATV): full torque, ~25 Hz; hydraulically assisted mechanical
@@ -104,3 +105,108 @@ the low-frequency, long-wavelength part of the generated detail, which the game 
 - `tests/Ffb/AdvancedFfbTests.cs`, `tests/Ffb/FfbEngineReference.cs` (frozen 0.19 engine, never edit)
 - `tools/sim/advanced_ffb_sim.py` (`--round6`, `--stage ext`), `tools/sim/make_parity.py`, `tools/sim/plot_r6.py`
 - `docs/assets/data/r6*.json`, `r6*.out`, `r6.log`
+
+---
+
+# Round 7 - physical redistribution (2026-12-07/08)
+
+Criteria: `docs/dev/CRITERIA-R7.md` (written before tuning; one specification error found during the run, reported
+there with the R7a amendment, which is **not** self-applied). Simulator: `tools/sim/r7_sim.py`. R6 tools unchanged.
+
+## What changed in the physics
+
+- **Steering hardware decides what reaches the wheel, not the centering preference.** The John Deere 3650 has
+  hydrostatic steering. Non-reactive hydrostatic units feed no wheel force back to the steering wheel and have no
+  self-aligning action. Hydrostatic, articulated and tracked vehicles are now modelled as non-reactive in every Advanced
+  profile (R6 Conservative included: on these vehicles it now adds nothing). Classic's spring stays the centering preference.
+- **Measured data first.** The game's own tyre contact forces (`TyreRaw`) are real: ~64 Hz while driving, front-axle
+  load varying 34-53 % of its mean with 55-75 % of that above 3 Hz (trace sessions 7-9). Units are unconfirmed (the
+  8.1 t vehicle's loads sum to 41 against 79 kN), so loads are normalised by their running mean. The physical test
+  recording has no `TyreRaw` (the trace file was full); the recorder now stores the steered wheels' forces.
+- **Doc vs code (R6):** the R6 code computed `rough x slope` and never used `Fz` or `r_s`; the documentation is corrected:
+  R6 is a ground-slope proxy, not a kingpin-torque model.
+- **CSL DD model** recalibrated with 10 clean returns of the recording: viscous friction x1.35 of the bench value
+  (return time bias from -23 % to ~0; scatter +-40 % per return, hands not excluded).
+
+## Anti-stiction (CSL DD, centering vehicles, 240 scenarios)
+
+| background sine | x0.5 Hz | x1 Hz | x2 Hz |
+|---|---|---|---|
+| 100 % (Classic) | - | rest 5.8 deg | - |
+| 75 % | 6.3 | 6.3 | 6.5 |
+| 50 % | 6.8 | 6.8 | 6.9 |
+| 25 % | 7.2 | 7.2 | 7.2 |
+| 0 % | - | 7.3 | - |
+
+The amplitude decides the resting point; the frequency barely does (a lower frequency gives slightly more stops, a
+higher one slightly worse rest). Return time hardly changes. So the sine has to stay in vehicles that center, and can
+give way in vehicles that do not.
+
+## Architecture tested (Advanced Structural)
+
+Background (Classic sine share), common structural excitation (measured front-axle load, second-order high-pass
+6 Hz: column / cabin vibration), directional reaction (measured left-right load, mechanical steering only, either
+replacing Classic's road bump or not used: never both), event emphasis (background recedes smoothly on events).
+Gear bases: x0.4 and 12 Hz smoothing (no physical validation of gear noise). Spring, damper and friction untouched.
+Without valid tyre data (multiplayer client, no contact, invalid numbers) the output is exactly Classic.
+
+## Results
+
+- **Grid 1 (192 candidates, same parameters for every class): 0 eligible**, literal or R7a. Removing Classic's road
+  bump on mechanical steering worsened returns even when the measured reaction replaced it; a free (non-centering)
+  wheel crept up to 35-50 deg under structural vibration with a 3 Hz band (fixed by the 6-10 Hz second-order band).
+- **Specification error**: Classic against itself (another random seed) already fails "zero new absolute failures"
+  in every class (1-8 per class) and reaches 3 % regression on trucks. Literal R7 cannot be met by the reference.
+- **Grid 2 (108 class-split candidates)**: literal 0, R7a 45. Best by the rule:
+  vehicles that center: background 100 %, structural 0.1; vehicles that do not: background 15 %, structural 0.5;
+  mechanical: Classic's road bump kept, no directional reaction.
+- **Validation (new sets): FAILED** (3 tries used). Per class, best candidate:
+
+| class | holdout: new abs (noise) | regression (noise) | event contrast P1 (Classic) | information P2 (Classic) | vibration budget |
+|---|---|---|---|---|---|
+| hydrostatic tractor, centering off | 1 (8) | 0 (0) | **1.98** (0.31) | **0.37** (-0.01) | 0.26 |
+| hydrostatic tractor, centering ON | **5 (2)** | **7 (4)** | 0.06 (0.97) | -0.06 (-0.01) | 0.91 |
+| truck / pickup | 5 (4) | 0 (2) | 0.05 (0.97) | -0.02 (0.00) | 0.99 |
+| quad | 6 (9) | 0 (3) | 0.07 (0.97) | -0.02 (-0.01) | 0.99 |
+| articulated | 2 (14) | 0 (0) | **2.25** (0.29) | **0.34** (0.01) | 0.27 |
+| tracks | 0 (11) | 0 (0) | **2.32** (0.31) | **0.37** (0.01) | 0.25 |
+
+CSL DD set: every class within its noise baseline. Literal criteria: failed everywhere.
+
+**Advanced Structural is LOCKED.** It fails on the class that matters most for the owner's setup: a hydrostatic tractor
+with centering ON (the John Deere 3650 with Realistic centering off). There, dropping Classic's one-sided road bump
+(physically right for non-reactive steering) made returns worse than Classic's own noise, and the small structural
+part adds no contrast (0.06 against Classic's bump 0.97).
+
+Where it works: vehicles that do **not** center (hydrostatic with realistic centering, articulated, tracks): event
+contrast 6-8 x Classic, the felt vibration follows the measured ground (correlation 0.34-0.37 against ~0), 55 % of the
+vibration outside the sine's frequency, a quarter of Classic's vibration in total, no regression, absolute failures
+inside the noise baseline. This part passes R7a on every set, but R7a is not approved and literal fails.
+
+## Findings about Classic (not hidden)
+
+- Released wheels of vehicles that do not center creep more than 5 deg under Classic's own vibration (15-16 of 200
+  holdout scenarios per such class): stick-slip under the sine and the one-sided road bump. Advanced Structural on
+  those vehicles: 0-2.
+- Slow motion that does not decay after the ground becomes smooth in 6-9 of 200 holdout scenarios of centering vehicles.
+- Both are chaotic: Classic against itself with another seed flips them.
+
+## Code fixes in this round
+
+Advanced follows the Texture slider (structural) and Bumps (directional); procedural ground keeps its position when
+the vehicle stops, reverses or restarts (signed distance); steered pair chosen by steering angle (rear-steered
+machines), front-most only as fallback; per-wheel contact and invalid numbers zero the components; unknown ground
+generates nothing; the 5 Hz / 8 Hz filter pair of R6 no longer meets on tractors (no link there); the mixer leaves
+room for the adapter's helper force in Advanced (Classic unchanged: reserve 0); limits are documented as request
+limits (DirectInput cannot verify the real torque); the damper is documented as a speed reaction outside the budget.
+Mixer + DirectInput mapping parity test between C# and the simulators' port (`tools/sim/mixmap.py`). Gear bases:
+two-mass plant with a real gap instead of a timed interruption.
+
+## Next step (needs the owner's decision)
+
+1. Approve or reject R7a (noise-calibrated comparison).
+2. If approved, one hypothesis for R8: Structural only where the vehicle does not center (Classic everywhere else),
+   validated as its own candidate on new sets. On the owner's setup (centering on for every vehicle) this changes
+   nothing; it helps with Realistic centering on.
+3. For a perceptible difference on a centering hydrostatic tractor, the question is no longer physics but preference:
+   Classic's directional road push is not physical on that steering, yet removing it degrades the return in simulation.

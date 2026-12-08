@@ -57,6 +57,12 @@ namespace FS25RealFFB
         public readonly AdvancedDetail Adv = new AdvancedDetail();
         public FfbLabMask Lab = new FfbLabMask();
         public double ClassicBumpNm, ClassicTextureNm, ClassicTextureHz, AdvTerrainNm;
+        // 0.20 round 7 ("Advanced Structural"): measured tyre forces, redistributed vibration budget (Ffb/AdvancedR7.cs)
+        public bool Structural;
+        public readonly AdvancedR7 R7 = new AdvancedR7();
+        public SteerKind SteerHw = SteerKind.Unknown;   // steering hardware (NOT the centering preference)
+        public bool QuadHw;
+        public double R7StructNm, R7DirNm;
 
         // 0.12.1: STOP/panico. Antes, depois do STOP o ganho descia em 0,25 s e a mola so podia baixar
         // ~2,4 Nm/s (limite de seguranca), e o ciclo voltava a ligar os efeitos logo a seguir: a centragem
@@ -118,7 +124,7 @@ namespace FS25RealFFB
 
             if (f == null || !active)
             {
-                if (Advanced) { Adv.Reset(); AdvTerrainNm = 0; }
+                if (Advanced) { Adv.Reset(); AdvTerrainNm = 0; R7.Reset(); R7StructNm = 0; R7DirNm = 0; }
                 bump = 0; bumpOut = 0; kickSlow = 0;
                 o.TextureHz = 10;
                 Following = false; TakeOver = false; followOverride = false; followTgt = double.NaN; followFar = 0; followAge = 0;
@@ -178,6 +184,21 @@ namespace FS25RealFFB
                 o.SpringNm = Math.Max(o.SpringNm, o.GameSpringNm);
             }
             double noCenter = 1 - centerSm;
+
+            // 0.20 R7: measured contact forces of the steered pair (before the bumps: valid data replaces the road bump)
+            bool r7On = Advanced && Structural && !f.MpClient && !f.ContactUnknown;
+            double r7Trans = 0;
+            if (r7On)
+            {
+                int rl, rr;
+                R7.SteeredPair(f, out rl, out rr);
+                double fl = TyreAt(f, rl), fr = TyreAt(f, rr);
+                double lp;
+                AdvancedR7.Transmission(SteerHw, QuadHw, out r7Trans, out lp);
+                R7.Step(dt, fl, fr, v, s.GearDriven, r7Trans, lp, CenterFactor >= 0.5);
+            }
+            else if (Advanced) R7.Reset();
+            bool r7Valid = r7On && R7.Valid;
 
             // Direcao hidraulica (orbitrol) parado ou quase parado: o volante nao centra, mas tem peso
             // viscoso (o oleo a passar na valvula) e o pneu arrasta no chao. Plena ate ~1 km/h e some
@@ -326,6 +347,9 @@ namespace FS25RealFFB
             // went on, or was pushed away from the centre at random. Capped to 0.5 Nm x Bumps (0.3 Nm at 0.6).
             // Collisions (jolt) keep their force.
             if (!s.GearDriven) road = Clamp(road, -0.5 * s.Bumps, 0.5 * s.Bumps);
+            // 0.20 R7: non-reactive steering: the one-sided road push is not physical; mechanical: replaced only when the
+            // measured directional reaction takes its place (never both)
+            if (r7Valid && (r7Trans == 0 || R7.P.ReplaceMech)) road = 0;
             o.BumpNm = (road + jolt * (1 - 0.4 * noCenter)) * (s.InvertBumps ? -1 : 1);
             o.CollCount = collCount; o.CollDv = collDv; o.CollLevel = collLevel; o.CollX = collX; o.CollZ = collZ;
             // Logitech: os efeitos sao relativos a forca maxima, por isso num G29 (2,2 Nm) as pancadas
@@ -377,7 +401,7 @@ namespace FS25RealFFB
             // texture is ducked by Classic's bumps only, as before.
             ClassicBumpNm = o.BumpNm; ClassicTextureNm = o.TextureNm; ClassicTextureHz = o.TextureHz;
             double advTerr = 0;
-            if (Advanced)
+            if (Advanced && !Structural)
             {
                 if (!f.ContactUnknown && !f.MpClient)
                 {
@@ -386,7 +410,8 @@ namespace FS25RealFFB
                     double trans, lpHz;
                     AdvancedDetail.Steer(AdvSteerKind, out trans, out lpHz);
                     trans *= 1 - noCenter;
-                    advTerr = Adv.Step(v, dt, WheelRough(f, li), WheelRough(f, ri), trans, lpHz, s.MaxNm, s.GearDriven);
+                    double vs = Ok(f.Vz) ? f.Vz : v;   // signed: reversing goes back over the same ground
+                    advTerr = Adv.Step(vs, dt, WheelRough(f, li), WheelRough(f, ri), trans, lpHz, s.MaxNm, s.GearDriven);
                     if (Adv.P.Enhanced)
                     {
                         o.TextureNm *= Adv.EnhAmp;
@@ -396,6 +421,16 @@ namespace FS25RealFFB
                 else Adv.Reset();
                 if (!Lab.Terrain) advTerr = 0;
                 AdvTerrainNm = advTerr;
+            }
+            R7StructNm = 0; R7DirNm = 0;
+            if (r7Valid)
+            {
+                double mount = SteerHw == SteerKind.Mechanical && !QuadHw ? 0.7 : 1.0;
+                R7StructNm = s.Texture * s.MaxNm * mount * R7.Structural;
+                R7DirNm = s.Bumps * s.MaxNm * R7.Directional;
+                if (s.GearDriven) { R7StructNm *= 0.4; R7DirNm *= 0.4; }
+                if (!Lab.Terrain) { R7StructNm = 0; R7DirNm = 0; }
+                o.TextureNm *= R7.BgScale;
             }
 
             // Motor: vibracao a frequencia de combustao (6 cilindros, 4 tempos: rpm/20 Hz),
@@ -485,10 +520,19 @@ namespace FS25RealFFB
             if (o.TextureNm + o.EngineNm > 1e-6) o.EngineNm *= 1 - 0.6 * o.TextureNm / (o.TextureNm + o.EngineNm);
 
             if (Advanced && advTerr != 0) o.BumpNm += advTerr * (s.InvertBumps ? -1 : 1);
+            if (r7Valid) o.BumpNm += (R7StructNm + R7DirNm) * (s.InvertBumps ? -1 : 1);
             if (!Lab.IsDefault) { if (!Lab.Bumps) o.BumpNm -= ClassicBumpNm; Lab.Apply(o); }
 
             ApplyFollow(f, o, s, dt);
             return o;
+        }
+
+        // 0.20 R7: contact force of one wheel, NaN when unknown or without ground contact
+        private static double TyreAt(TelemetryFrame f, int i)
+        {
+            if (f.TyreLoad == null || i < 0 || i >= f.TyreLoad.Length) return double.NaN;
+            if (f.WheelContact != null && i < f.WheelContact.Length && !f.WheelContact[i]) return double.NaN;
+            return f.TyreLoad[i];
         }
 
         // 0.20: ground class under one wheel (per-wheel surface from the mod; "air" when it has no contact)

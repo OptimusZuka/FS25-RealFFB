@@ -35,8 +35,8 @@ namespace FS25RealFFB
         }
 
         private readonly IHost host;
-        private readonly RadioButton[] modeBtns = new RadioButton[3];
-        private static readonly string[] Modes = { "classic", "conservative", "enhanced" };
+        private readonly RadioButton[] modeBtns = new RadioButton[4];
+        private static readonly string[] Modes = { "classic", "conservative", "enhanced", "structural" };
         private readonly CheckBox[] comp = new CheckBox[6];
         private readonly Label live, recStatus;
         private readonly Button recBtn;
@@ -51,7 +51,7 @@ namespace FS25RealFFB
             BackColor = Theme.Bg; ForeColor = Theme.Text; Font = Theme.UI(9.5f);
             FormBorderStyle = FormBorderStyle.FixedSingle; MaximizeBox = false;
             StartPosition = FormStartPosition.CenterParent;
-            ClientSize = new Size(560, 700);
+            ClientSize = new Size(560, 730);
             const int W = 520;
 
             FlowLayoutPanel flow = new FlowLayoutPanel();
@@ -65,9 +65,9 @@ namespace FS25RealFFB
             flow.Controls.Add(intro);
 
             flow.Controls.Add(Theme.Section(L.T("Force feedback engine"), W));
-            string[] names = { L.T("Classic (0.19)"), L.T("Advanced Conservative"), L.T("Advanced Enhanced") };
-            bool[] ok = { true, AdvancedParams.ConservativeValidated, AdvancedParams.EnhancedValidated };
-            for (int i = 0; i < 3; i++)
+            string[] names = { L.T("Classic (0.19)"), L.T("Advanced Conservative"), L.T("Advanced Enhanced"), L.T("Advanced Structural (measured tyre forces)") };
+            bool[] ok = { true, AdvancedParams.ConservativeValidated, AdvancedParams.EnhancedValidated, R7Params.Validated };
+            for (int i = 0; i < 4; i++)
             {
                 RadioButton rb = new RadioButton();
                 rb.Width = W; rb.Height = 24; rb.ForeColor = ok[i] ? Theme.Text : Theme.Muted;
@@ -174,7 +174,7 @@ namespace FS25RealFFB
         {
             LabSnapshot s = host.Snapshot();
             loading = true;
-            for (int i = 0; i < 3; i++) if (modeBtns[i].Checked != (s.Mode == Modes[i])) modeBtns[i].Checked = s.Mode == Modes[i];
+            for (int i = 0; i < 4; i++) if (modeBtns[i].Checked != (s.Mode == Modes[i])) modeBtns[i].Checked = s.Mode == Modes[i];
             loading = false;
             live.Text = string.Format(System.Globalization.CultureInfo.InvariantCulture,
                 "engine   {0}  ({1})\nvehicle  {2}\nspeed    {3,5:0.0} km/h   ground {4}   wheel {5,6:0.0} deg\n" +

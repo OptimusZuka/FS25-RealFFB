@@ -20,6 +20,7 @@ namespace FS25RealFFB
             string m = Settings.NormalizeMode(labSessionMode ?? settings.FfbMode);
             if (m == "enhanced" && !AdvancedParams.EnhancedValidated) m = AdvancedParams.ConservativeValidated ? "conservative" : "classic";
             if (m == "conservative" && !AdvancedParams.ConservativeValidated) m = "classic";
+            if (m == "structural" && !R7Params.Validated) m = "classic";
             return m;
         }
 
@@ -32,7 +33,9 @@ namespace FS25RealFFB
                 case SteerKind.Mechanical:
                     return c.Contains("QUAD") || c.Contains("ATV") || t.Contains("quad") || t.Contains("atv") ? AdvSteer.Unassisted : AdvSteer.Assisted;
                 case SteerKind.Unknown: return AdvSteer.Assisted;
-                default: return AdvSteer.TractorCentering;   // centering on for this vehicle: assisted link; off: CenterFactor removes it
+                // 0.20 R7: hydrostatic / articulated / tracks / levers are non-reactive: no wheel torque reaches the wheel,
+                // whatever the centering preference (the preference is Classic's spring, not a mechanical link)
+                default: return AdvSteer.NoLink;
             }
         }
 
@@ -46,13 +49,22 @@ namespace FS25RealFFB
                 string asked = Settings.NormalizeMode(labSessionMode ?? settings.FfbMode);
                 appliedMode = m;
                 engine.Advanced = m != "classic";
+                engine.Structural = m == "structural";
                 engine.Adv.P = m == "enhanced" ? AdvancedParams.EnhancedSet() : AdvancedParams.Conservative();
                 engine.Adv.Reset();
+                engine.R7.P = R7Params.Selected();
+                engine.R7.Reset();
                 Log("Force feedback engine: " + m + (asked != m ? " (" + asked + " is locked: it did not pass the simulation criteria)" : "")
                     + (labSessionMode != null ? " [Test Lab, this session only]" : ""));
                 if (recorder.Recording) recorder.Event("engine " + m);
             }
             engine.AdvSteerKind = AdvSteerFor(centerKind, f);
+            engine.SteerHw = centerKind;
+            string cat = f != null ? (f.Category ?? "").ToUpperInvariant() : "", typ = f != null ? (f.VehicleType ?? "").ToLowerInvariant() : "";
+            engine.QuadHw = cat.Contains("QUAD") || cat.Contains("ATV") || typ.Contains("quad") || typ.Contains("atv");
+            // 0.20: in Advanced, the vibrations also leave room for the adapter's centering helper force (NewCentering), which
+            // Classic's mixer does not count. Classic: 0 (unchanged).
+            mixer.ReserveNm = engine.Advanced && settings.NewCentering && !settings.GearDriven ? DiConditionMapper.AuxNm(settings) : 0.0;
         }
 
         // ---------------------------------------------------------------- Test Lab host
@@ -103,7 +115,8 @@ namespace FS25RealFFB
             s.WheelDeg = double.IsNaN(engine.WheelPos) ? double.NaN : engine.WheelPos * WheelHalfDeg();
             ForceRequest r = lastReq;
             if (r != null) { s.SpringNm = r.SpringNm; s.ConstNm = r.BumpNm; s.TextureNm = r.TextureNm; s.TextureHz = r.TextureHz; s.State = r.State; }
-            s.ClassicBumpNm = engine.ClassicBumpNm; s.TerrainNm = engine.AdvTerrainNm; s.ClassicTextureNm = engine.ClassicTextureNm;
+            s.ClassicBumpNm = engine.ClassicBumpNm; s.TerrainNm = engine.Structural ? engine.R7StructNm + engine.R7DirNm : engine.AdvTerrainNm; s.ClassicTextureNm = engine.ClassicTextureNm;
+            if (engine.Structural) { s.EnhAmp = engine.R7.BgScale; s.EnhFreq = 1; }
             s.EnhAmp = engine.Advanced ? engine.Adv.EnhAmp : 1; s.EnhFreq = engine.Advanced ? engine.Adv.EnhFreq : 1;
             s.CapNm = settings.ForceCapNm;
             return s;
@@ -162,9 +175,19 @@ namespace FS25RealFFB
                 o.SpringNm, o.DamperNm, o.FrictionNm, o.BumpNm, engine.ClassicBumpNm, engine.AdvTerrainNm,
                 o.TextureNm, o.TextureHz, engine.ClassicTextureNm, engine.Advanced ? engine.Adv.EnhAmp : 1.0, engine.Advanced ? engine.Adv.EnhFreq : 1.0,
                 o.EngineNm, o.EngineHz, engine.Advanced ? engine.Adv.SlopeL : 0.0, engine.Advanced ? engine.Adv.SlopeR : 0.0,
-                act ? f.SuspSpreadRate : double.NaN, act ? f.VertAcc : double.NaN, settings.ForceCapNm, age, o.State
+                act ? f.SuspSpreadRate : double.NaN, act ? f.VertAcc : double.NaN,
+                engine.R7StructNm, engine.R7DirNm, engine.Structural ? engine.R7.BgScale : 1.0, TyreFor(f, act, true), TyreFor(f, act, false),
+                settings.ForceCapNm, age, o.State
             };
             recorder.Row(v);
+        }
+
+        private double TyreFor(TelemetryFrame f, bool act, bool left)
+        {
+            if (!act || f.TyreLoad == null || f.TyreLoad.Length == 0) return double.NaN;
+            int l, r; engine.R7.SteeredPair(f, out l, out r);
+            int i = left ? l : r;
+            return i >= 0 && i < f.TyreLoad.Length ? f.TyreLoad[i] : double.NaN;
         }
 
         // ---------------------------------------------------------------- controls
@@ -174,7 +197,7 @@ namespace FS25RealFFB
         private void SyncModeBox()
         {
             syncingMode = true;
-            int i = Array.IndexOf(new[] { "classic", "conservative", "enhanced" }, Settings.NormalizeMode(settings.FfbMode));
+            int i = Array.IndexOf(new[] { "classic", "conservative", "enhanced", "structural" }, Settings.NormalizeMode(settings.FfbMode));
             ffbModeBox.SelectedIndex = Math.Max(0, i);
             syncingMode = false;
         }
@@ -189,12 +212,14 @@ namespace FS25RealFFB
             ffbModeBox.Items.Add(L.T("Classic (0.19) - recommended"));
             ffbModeBox.Items.Add(L.T("Advanced Conservative") + (AdvancedParams.ConservativeValidated ? "" : " - " + L.T("locked")));
             ffbModeBox.Items.Add(L.T("Advanced Enhanced") + (AdvancedParams.EnhancedValidated ? "" : " - " + L.T("locked")));
+            ffbModeBox.Items.Add(L.T("Advanced Structural (measured tyre forces)") + (R7Params.Validated ? "" : " - " + L.T("locked")));
             SyncModeBox();
             ffbModeBox.SelectedIndexChanged += delegate
             {
                 if (syncingMode) return;
-                string m = new[] { "classic", "conservative", "enhanced" }[Math.Max(0, ffbModeBox.SelectedIndex)];
-                bool ok = m == "classic" || (m == "conservative" && AdvancedParams.ConservativeValidated) || (m == "enhanced" && AdvancedParams.EnhancedValidated);
+                string m = new[] { "classic", "conservative", "enhanced", "structural" }[Math.Max(0, ffbModeBox.SelectedIndex)];
+                bool ok = m == "classic" || (m == "conservative" && AdvancedParams.ConservativeValidated) || (m == "enhanced" && AdvancedParams.EnhancedValidated)
+                       || (m == "structural" && R7Params.Validated);
                 if (!ok)
                 {
                     MessageBox.Show(this, L.T("This engine is locked: it did not pass the stability criteria in simulation."), Text);

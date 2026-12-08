@@ -17,6 +17,11 @@ namespace FS25RealFFB
     internal sealed class FfbMixer
     {
         private double lastSpringNm = double.NaN;
+        // 0.20 (Advanced only, 0 in Classic): torque the vibrations leave free for the adapter's centering helper force,
+        // which is added after this mixer. All limits here are limits on the REQUEST: DirectInput gives no way to verify
+        // the torque the base really produces. The damper is a reaction to the wheel's speed, capped by its saturation
+        // (<= cap), and is not part of this budget.
+        public double ReserveNm;
 
         public void Reset() { lastSpringNm = 0; }
 
@@ -76,7 +81,7 @@ namespace FS25RealFFB
                 o.SpringNm *= kh; o.FrictionNm *= kh; hold = holdMax;
             }
             double vib = o.EngineNm + o.TextureNm + Math.Abs(o.BumpNm);
-            double vibRoom = Math.Max(0, cap - hold);
+            double vibRoom = Math.Max(0, cap - hold - Math.Max(0, ReserveNm));
             if (vib > vibRoom + 1e-9 && vib > 0)
             {
                 double k = vibRoom / vib;
