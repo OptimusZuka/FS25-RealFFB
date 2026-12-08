@@ -51,7 +51,9 @@ namespace FS25RealFFB
         // Enhanced: no candidate was eligible on train (best: 11 of 400 failures where Classic passes > 2 %). LOCKED.
         // Kept here (closest to passing) only for the record and the tests; it never runs while locked.
         public const double SelectedEnhGain = 0.10, SelectedEnhCap = 0.20, SelectedEnhHp = 5.0, SelectedEnhLam = 0.5;
-        public const bool ConservativeValidated = true, EnhancedValidated = false;
+        // 0.20: Advanced FFB CLOSED by the project owner after round 9 (2026-12-08). Code kept for the record and the
+        // tests; no profile runs (MainForm.Lab EffectiveMode always falls back to Classic).
+        public const bool ConservativeValidated = false, EnhancedValidated = false;
     }
 
     internal static class TerrainNoise

@@ -270,3 +270,11 @@ the game really provides, no Advanced profile gives a clearly better feel than C
   degrading the return in vehicles that center;
 - every gain in perceived detail on a free (non-centering) wheel costs creep.
 Advanced Structural stays as validated in R8 (experimental, off by default) unless the owner decides to close it.
+
+
+## Closed (2026-12-08)
+
+The project owner closed Advanced FFB after round 9. Classic is the only engine. The Advanced profiles were removed
+from the interface and are locked in code (kept for the record and the tests). The Test Lab stays without an engine
+choice: switching single forces off, live values and the session recorder (which now also stores the steered wheels'
+measured tyre forces).

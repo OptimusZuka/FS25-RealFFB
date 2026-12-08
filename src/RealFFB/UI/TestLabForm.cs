@@ -35,8 +35,6 @@ namespace FS25RealFFB
         }
 
         private readonly IHost host;
-        private readonly RadioButton[] modeBtns = new RadioButton[4];
-        private static readonly string[] Modes = { "classic", "conservative", "enhanced", "structural" };
         private readonly CheckBox[] comp = new CheckBox[6];
         private readonly Label live, recStatus;
         private readonly Button recBtn;
@@ -47,11 +45,11 @@ namespace FS25RealFFB
         public TestLabForm(IHost host)
         {
             this.host = host;
-            Text = L.T("Test Lab (experimental)");
+            Text = L.T("Test Lab");
             BackColor = Theme.Bg; ForeColor = Theme.Text; Font = Theme.UI(9.5f);
             FormBorderStyle = FormBorderStyle.FixedSingle; MaximizeBox = false;
             StartPosition = FormStartPosition.CenterParent;
-            ClientSize = new Size(560, 730);
+            ClientSize = new Size(560, 600);
             const int W = 520;
 
             FlowLayoutPanel flow = new FlowLayoutPanel();
@@ -61,32 +59,8 @@ namespace FS25RealFFB
 
             Label intro = new Label();
             intro.Width = W; intro.Height = 58; intro.ForeColor = Theme.Soft;
-            intro.Text = L.T("Experimental. Classic is the 0.19 force feedback and stays the default. The choice below applies to this session only; closing this window goes back to the saved engine.");
+            intro.Text = L.T("Switch single forces off to feel the others alone, see the forces live and record a session with markers. Closing this window turns every force back on.");
             flow.Controls.Add(intro);
-
-            flow.Controls.Add(Theme.Section(L.T("Force feedback engine"), W));
-            string[] names = { L.T("Classic (0.19)"), L.T("Advanced Conservative"), L.T("Advanced Enhanced"), L.T("Advanced Structural (measured tyre forces)") };
-            bool[] ok = { true, AdvancedParams.ConservativeValidated, AdvancedParams.EnhancedValidated, R7Params.Validated };
-            for (int i = 0; i < 4; i++)
-            {
-                RadioButton rb = new RadioButton();
-                rb.Width = W; rb.Height = 24; rb.ForeColor = ok[i] ? Theme.Text : Theme.Muted;
-                rb.Text = names[i] + (ok[i] ? "" : "  -  " + L.T("LOCKED: did not pass the stability criteria in simulation"));
-                rb.Enabled = ok[i];
-                rb.Checked = host.SessionMode == Modes[i];
-                int idx = i;
-                rb.CheckedChanged += delegate { if (!loading && rb.Checked) host.SetSessionMode(Modes[idx]); };
-                modeBtns[i] = rb;
-                flow.Controls.Add(rb);
-            }
-            Button def = Theme.Btn(L.T("Use the selected engine by default"), 260, 30, false);
-            def.Click += delegate
-            {
-                string m = host.SessionMode;
-                if (MessageBox.Show(this, L.F("Save \"{0}\" as the default force feedback engine?", m), Text,
-                    MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes) host.SaveDefaultMode(m);
-            };
-            flow.Controls.Add(def);
 
             flow.Controls.Add(Theme.Section(L.T("Components (switch off to feel the others alone)"), W));
             string[] cn = { L.T("Centering"), L.T("Weight (damping and friction)"), L.T("Suspension bumps"), L.T("Terrain at the front wheels (Advanced)"), L.T("Terrain texture"), L.T("Engine vibration") };
@@ -173,9 +147,6 @@ namespace FS25RealFFB
         private void UpdateLive()
         {
             LabSnapshot s = host.Snapshot();
-            loading = true;
-            for (int i = 0; i < 4; i++) if (modeBtns[i].Checked != (s.Mode == Modes[i])) modeBtns[i].Checked = s.Mode == Modes[i];
-            loading = false;
             live.Text = string.Format(System.Globalization.CultureInfo.InvariantCulture,
                 "engine   {0}  ({1})\nvehicle  {2}\nspeed    {3,5:0.0} km/h   ground {4}   wheel {5,6:0.0} deg\n" +
                 "center   {6,5:0.00} Nm   constant {7,6:0.00} Nm (bumps {8,5:0.00}, terrain {9,5:0.00})\n" +

@@ -237,7 +237,7 @@ namespace FS25RealFFB
         // System page: Test Lab button
         private void AddTestLabButton(FlowLayoutPanel flow)
         {
-            Button b = Theme.Btn(L.T("Test Lab (experimental)"), 220, 32, false);
+            Button b = Theme.Btn(L.T("Test Lab"), 220, 32, false);
             b.Click += delegate
             {
                 if (labForm != null && !labForm.IsDisposed) { labForm.Activate(); return; }

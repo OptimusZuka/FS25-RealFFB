@@ -474,7 +474,6 @@ namespace FS25RealFFB
             invertBox.CheckedChanged += delegate { settings.InvertBumps = invertBox.Checked; if (!loadingProfile) TuningChanged(); };
             flow.Controls.Add(invertBox);
             tips.SetToolTip(invertBox, L.T("Use it if bumps push the wheel the wrong way."));
-            AddFfbModeControls(flow, W);   // 0.20
 
             flow = pages[1];
             flow.Controls.Add(Theme.Section(L.T("Steering and pedals"), W));

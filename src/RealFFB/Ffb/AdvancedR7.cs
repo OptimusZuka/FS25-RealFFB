@@ -21,7 +21,7 @@ namespace FS25RealFFB
         // --- round 8 (docs/assets/data/r8-validate.json): round 7's best candidate restricted to vehicles that do not
         // center. Passed R7a (noise-calibrated, approved by the project owner on 2026-12-08) on two new sets; literal R7
         // criteria fail (as for every candidate: Classic against itself fails them too).
-        public const bool Validated = true;
+        public const bool Validated = false;   // closed after round 9 (2026-12-08); see ADVANCED-FFB-0.20.md
         public static R7Params Selected()
         {
             R7Params p = new R7Params();
