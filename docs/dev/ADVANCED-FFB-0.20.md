@@ -239,3 +239,34 @@ hydrostatic, articulated and tracked vehicles get the measured-tyre structure (e
 vibration following the measured ground, a quarter of Classic's total vibration); every vehicle that centers is
 exactly Classic. With Realistic centering off (every vehicle centers), Advanced Structural changes nothing.
 Not validated on real hardware; gear-noise behaviour on Logitech bases not physically validated.
+
+---
+
+# Round 9 (final, 2026-12-08)
+
+Trigger: the physical test of Advanced Structural (R8) felt "not that different". The recording (John Deere 3650,
+Realistic centering on, tyre data valid 99 % of the time) showed:
+- the R8 profile cut the total vibration on field to ~30 % of Classic (sine 0.68 -> 0.12 Nm, structure 0.12 Nm RMS):
+  calmer, not richer;
+- the R7 perception metric (event peak / background) rewarded lowering the background: a flaw of the metric;
+- the simulator's surface assumption was wrong: measured tyre-load fluctuation on road is 50-80 % of field
+  (12-22 km/h: 0.14 vs 0.17; 22-40 km/h: 0.12 vs 0.24), not 35 %.
+
+R9 (criteria `docs/dev/CRITERIA-R9.md`, pre-registered): real JD 3650 loads per surface, no invented gains; total
+vibration 0.8-1.0 x Classic; events at least 1.5 x Classic's bump peak in Nm; field/road contrast at least 0.8 x
+Classic's; safety and regression with R7a.
+
+- Train: 2 of 50 eligible (background 75 %, structure 0.8). The window is narrow: more structure raises road almost as
+  much as field (the measured signal barely tells them apart), lowers the field/road contrast, and makes released
+  non-centering wheels creep beyond the noise baseline.
+- Validation: **FAILED** on both new sets. CSL DD: events only 1.15 x Classic's bump (need 1.5 x); holdout: events
+  1.51 x but creep failures on articulated / tracked vehicles above the noise baseline.
+
+**Conclusion of the Advanced FFB investigation.** Within the safety limits, the vibration budget and the information
+the game really provides, no Advanced profile gives a clearly better feel than Classic on a hydrostatic tractor:
+- FS25's tyre contact forces vary almost as much on asphalt as in a ploughed field, so they carry little ground
+  information beyond what Classic's texture already shows;
+- on non-reactive steering, directional wheel forces are not physical, and Classic's road push cannot be removed without
+  degrading the return in vehicles that center;
+- every gain in perceived detail on a free (non-centering) wheel costs creep.
+Advanced Structural stays as validated in R8 (experimental, off by default) unless the owner decides to close it.

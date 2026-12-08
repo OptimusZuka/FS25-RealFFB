@@ -70,6 +70,23 @@ class Scen:
     pass
 
 
+JD = os.path.join(OUT, "r9-jd3650-tyres.npz")
+
+
+def load_jd(part):
+    """R9: the John Deere 3650 recording (2026-12-08), 9.5 s windows per surface, alternating train / holdout."""
+    z = np.load(JD); out = {}
+    w = int(9.5 * 64)
+    for i in range(int(z["n"])):
+        fl, fr, sf = z[f"fl{i}"], z[f"fr{i}"], str(z[f"surf{i}"])
+        k = 0
+        for st in range(0, len(fl) - w + 1, w):
+            if (k % 2 == 0) == (part == "train"):
+                out.setdefault(sf, []).append((fl[st:st + w], fr[st:st + w], 100 + i))
+            k += 1
+    return out
+
+
 def make_scenarios(n, seed, part, bases=None, classes=None):
     rng = np.random.default_rng(seed)
     lib = load_library(part)
@@ -94,6 +111,7 @@ def make_scenarios(n, seed, part, bases=None, classes=None):
     S.libflip = rng.random(n) < 0.5          # swap left/right
     S.libgain = rng.uniform(0.6, 1.4, n)     # surfaces rougher / smoother than the recording
     S.part = part
+    S.r9 = False
     S.kind = np.array([{"hydroT": "hydro", "tractorC": "tractorC", "truck": "car", "quad": "quad", "artic": "hydro", "tracks": "hydro"}[c] for c in S.cls])
     S.n = n
     return S
@@ -177,6 +195,16 @@ def simulate(S, mode="classic", P=None, settings=None, seed=1234):
         FL[i] = fl; FR[i] = fr_
     # surface-dependent gain on the fluctuation around the mean (road smoother than the recorded runs)
     sg = np.array([{"road": 0.35, "hard": 0.8, "field": 1.0, "soft": 0.9, "snow": 0.6}[s] for s in surf]) * S.libgain
+    if getattr(S, "r9", False):
+        # R9: measured JD 3650 loads of the scenario's own surface where recorded; no invented surface gains
+        jd = load_jd(S.part); jrng = np.random.default_rng(int(S.gseed[0]) + 9)
+        for i in range(n):
+            if surf[i] in jd:
+                fl, fr_, _ = jd[surf[i]][jrng.integers(0, len(jd[surf[i]]))]
+                if S.libflip[i]:
+                    fl, fr_ = fr_, fl
+                FL[i] = fl; FR[i] = fr_
+        sg = np.ones(n)
     mL = FL.mean(1, keepdims=True); mR = FR.mean(1, keepdims=True)
     FL = mL + (FL - mL) * sg[:, None]; FR = mR + (FR - mR) * sg[:, None]
 
@@ -558,6 +586,47 @@ def eligible_r7a(T, mw, NB):
     return True
 
 
+def vmetrics(S, R, RC):
+    """R9 V1-V3 on class hydroT (released and held scenarios together)."""
+    out = {}
+    a, b = idx(1.5), idx(6.0)
+    def vib(X):
+        return np.sqrt((X["tex"][:, a:b] ** 2 / 2 + X["kick"][:, a:b] ** 2).mean(1))
+    va, vc = vib(R), vib(RC)
+    w = int(0.5 * FS); nw = (b - a) // w
+    def medpeak(x):
+        return np.median(np.stack([np.abs(x[:, i * w:(i + 1) * w]).max(1) for i in range(nw)], 1), 1)
+    newp = medpeak((R["struct"] + R["dirn"])[:, a:b]); clp = medpeak(RC["kick"][:, a:b])
+    h = S.cls == "hydroT"
+    for sf in ("field", "road"):
+        m = h & (S.surf == sf)
+        out[f"v1_{sf}"] = float(va[m].mean() / max(vc[m].mean(), 1e-9)) if m.any() else float("nan")
+    m = h & (S.surf == "field")
+    out["v2_new_peak_Nm"] = float(np.median(newp[m])); out["v2_classic_bump_peak_Nm"] = float(np.median(clp[m]))
+    mf, mr = h & (S.surf == "field"), h & (S.surf == "road")
+    out["v3_adv_field_road"] = float(va[mf].mean() / max(va[mr].mean(), 1e-9)); out["v3_classic_field_road"] = float(vc[mf].mean() / max(vc[mr].mean(), 1e-9))
+    out["ok"] = bool(0.8 <= out["v1_field"] <= 1.0 and 0.8 <= out["v1_road"] <= 1.0
+                     and out["v2_new_peak_Nm"] >= 1.5 * out["v2_classic_bump_peak_Nm"]
+                     and out["v3_adv_field_road"] >= 0.8 * out["v3_classic_field_road"])
+    return out
+
+
+def eligible_r9(T, mw, NB, V):
+    """R7a safety / regression (no budget cap: V1 replaces it) and V1-V3."""
+    for c in CLASS_NAMES:
+        r = T[c]; b = NB["per_class"][c]
+        if r["new_abs"] > b["new_abs"] or r["reg_wc"] > b["reg_wc"]:
+            return False
+    for k, v_ in mw.items():
+        if v_ > 2 * NB["worst"].get(k, 0.0) + 1e-9:
+            return False
+    return V["ok"]
+
+
+GRID9 = [dict(mech="keep", kd=0.0, bg=1.0, ks=0.1, bg_n=bg, ks_n=ks, duck=d, hp_c=6.0, only_noncenter=True)
+         for bg in (0.3, 0.45, 0.6, 0.75, 0.9) for ks in (0.5, 0.8, 1.1, 1.4, 1.8) for d in (0.3, 0.6)]
+
+
 def eligible(T):
     for cl in CLASS_NAMES:
         r = T[cl]
@@ -667,6 +736,45 @@ def main():
                 f"noise={[NB['per_class'][c]['new_abs'] for c in CLASS_NAMES]} reg={[T[c]['reg_wc'] for c in CLASS_NAMES]} "
                 f"noise_reg={[NB['per_class'][c]['reg_wc'] for c in CLASS_NAMES]} mw={mw} worst={NB['worst']}")
         json.dump(out, open(os.path.join(OUT, "r8-validate.json"), "w"), indent=1, default=float)
+    if a.stage in ("r9", "r9val"):
+        def mk(nn, seed, part, bases=None):
+            S = make_scenarios(nn, seed, part, bases=bases, classes=None)
+            S.r9 = True
+            # more hydrostatic field / road scenarios: half of the hydroT scenarios on field, a third on road
+            hi = np.where(S.cls == "hydroT")[0]
+            S.surf[hi[: len(hi) // 2]] = "field"; S.surf[hi[len(hi) // 2: len(hi) // 2 + len(hi) // 3]] = "road"
+            return S
+        def evalset(S, Ps, label):
+            RC = simulate(S, "classic"); MC = evaluate(S, RC); JC = judge(S, MC, MC); NB = noise_baseline(S, MC, JC)
+            log(f"[{label}] noise {NB}")
+            res = []
+            for i, P in enumerate(Ps):
+                RA = simulate(S, "adv", P); MA = evaluate(S, RA); JA = judge(S, MA, MC)
+                T = tally(S, JA, JC, MA, MC); mw = max_worse(S, JA, JC); V = vmetrics(S, RA, RC)
+                e = eligible_r9(T, mw, NB, V)
+                res.append(dict(P=P, T=T, mw=mw, V=V, NB=NB, ok=e))
+                log(f"[{label}] {i+1}/{len(Ps)} bg_n={P['bg_n']} ks_n={P['ks_n']} duck={P['duck']} ok={e} newabs={[T[c]['new_abs'] for c in CLASS_NAMES]} "
+                    f"reg={[T[c]['reg_wc'] for c in CLASS_NAMES]} V1 {V['v1_field']:.2f}/{V['v1_road']:.2f} V2 {V['v2_new_peak_Nm']:.3f} vs {V['v2_classic_bump_peak_Nm']:.3f} "
+                    f"V3 {V['v3_adv_field_road']:.2f} vs {V['v3_classic_field_road']:.2f}")
+            return res
+        if a.stage == "r9":
+            log(f"=== R9 train {time.strftime('%Y-%m-%d %H:%M')}")
+            res = evalset(mk(600, 9101, "train"), GRID9, "r9train")
+            json.dump(res, open(os.path.join(OUT, "r9-train.json"), "w"), indent=1, default=float)
+        else:
+            res = json.load(open(os.path.join(OUT, "r9-train.json")))
+            el = sorted([r for r in res if r["ok"]], key=lambda r: -r["V"]["v2_new_peak_Nm"])
+            log(f"R9 eligible on train: {len(el)} of {len(res)}")
+            final = dict(tried=[], chosen=None)
+            for r in el[:3]:
+                h = evalset(mk(1200, 9311, "holdout"), [r["P"]], "r9holdout")[0]
+                c = evalset(mk(300, 9433, "holdout", bases=["csldd8"]), [r["P"]], "r9csldd")[0]
+                e = dict(P=r["P"], train=r, holdout=h, csldd=c, passed=bool(h["ok"] and c["ok"]))
+                final["tried"].append(e)
+                log(f"R9 candidate {r['P']}: holdout {'PASS' if h['ok'] else 'FAIL'} csldd {'PASS' if c['ok'] else 'FAIL'}")
+                if e["passed"]:
+                    final["chosen"] = e; break
+            json.dump(final, open(os.path.join(OUT, "r9-final.json"), "w"), indent=1, default=float)
     if a.stage == "validate":
         D = json.load(open(os.path.join(OUT, "r7-train.json")))
         el = [r for r in D["results"] if eligible(r["T"])]

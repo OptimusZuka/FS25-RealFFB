@@ -1,0 +1,11 @@
+R9 eligible on train: 2 of 50
+[r9holdout] noise {'per_class': {'hydroT': {'new_abs': 19, 'reg_wc': 0}, 'tractorC': {'new_abs': 7, 'reg_wc': 3}, 'truck': {'new_abs': 4, 'reg_wc': 3}, 'quad': {'new_abs': 6, 'reg_wc': 2}, 'artic': {'new_abs': 5, 'reg_wc': 0}, 'tracks': {'new_abs': 10, 'reg_wc': 0}}, 'worst': {'A1': 0.0, 'A3': 1.2763847200805003, 'A4': 0.0, 'A5': 23.7037625917919}}
+[r9holdout] 1/1 bg_n=0.75 ks_n=0.8 duck=0.3 ok=False newabs=[1, 0, 1, 0, 11, 9] reg=[0, 0, 0, 0, 0, 0] V1 0.80/0.83 V2 0.186 vs 0.123 V3 2.57 vs 2.66
+[r9csldd] noise {'per_class': {'hydroT': {'new_abs': 3, 'reg_wc': 0}, 'tractorC': {'new_abs': 2, 'reg_wc': 0}, 'truck': {'new_abs': 2, 'reg_wc': 1}, 'quad': {'new_abs': 1, 'reg_wc': 1}, 'artic': {'new_abs': 1, 'reg_wc': 0}, 'tracks': {'new_abs': 2, 'reg_wc': 0}}, 'worst': {'A1': 0.0, 'A3': 0.5362382638680137, 'A4': 0.0, 'A5': 5.5391960581347774}}
+[r9csldd] 1/1 bg_n=0.75 ks_n=0.8 duck=0.3 ok=False newabs=[2, 0, 1, 0, 1, 1] reg=[0, 0, 0, 0, 0, 0] V1 0.80/0.87 V2 0.311 vs 0.271 V3 2.04 vs 2.21
+R9 candidate {'mech': 'keep', 'kd': 0.0, 'bg': 1.0, 'ks': 0.1, 'bg_n': 0.75, 'ks_n': 0.8, 'duck': 0.3, 'hp_c': 6.0, 'only_noncenter': True}: holdout FAIL csldd FAIL
+[r9holdout] noise {'per_class': {'hydroT': {'new_abs': 19, 'reg_wc': 0}, 'tractorC': {'new_abs': 7, 'reg_wc': 3}, 'truck': {'new_abs': 4, 'reg_wc': 3}, 'quad': {'new_abs': 6, 'reg_wc': 2}, 'artic': {'new_abs': 5, 'reg_wc': 0}, 'tracks': {'new_abs': 10, 'reg_wc': 0}}, 'worst': {'A1': 0.0, 'A3': 1.2763847200805003, 'A4': 0.0, 'A5': 23.7037625917919}}
+[r9holdout] 1/1 bg_n=0.75 ks_n=0.8 duck=0.6 ok=False newabs=[1, 0, 1, 0, 10, 9] reg=[0, 0, 0, 0, 0, 0] V1 0.80/0.82 V2 0.186 vs 0.123 V3 2.59 vs 2.66
+[r9csldd] noise {'per_class': {'hydroT': {'new_abs': 3, 'reg_wc': 0}, 'tractorC': {'new_abs': 2, 'reg_wc': 0}, 'truck': {'new_abs': 2, 'reg_wc': 1}, 'quad': {'new_abs': 1, 'reg_wc': 1}, 'artic': {'new_abs': 1, 'reg_wc': 0}, 'tracks': {'new_abs': 2, 'reg_wc': 0}}, 'worst': {'A1': 0.0, 'A3': 0.5362382638680137, 'A4': 0.0, 'A5': 5.5391960581347774}}
+[r9csldd] 1/1 bg_n=0.75 ks_n=0.8 duck=0.6 ok=False newabs=[2, 0, 1, 0, 1, 1] reg=[0, 0, 0, 0, 0, 0] V1 0.80/0.86 V2 0.311 vs 0.271 V3 2.06 vs 2.21
+R9 candidate {'mech': 'keep', 'kd': 0.0, 'bg': 1.0, 'ks': 0.1, 'bg_n': 0.75, 'ks_n': 0.8, 'duck': 0.6, 'hp_c': 6.0, 'only_noncenter': True}: holdout FAIL csldd FAIL
