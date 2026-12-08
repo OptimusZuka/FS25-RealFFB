@@ -3,13 +3,13 @@
 </p>
 
 <p align="center">
-  <a href="../../releases"><img src="https://img.shields.io/github/v/release/OptimusZuka/fs25-realffb?include_prereleases&sort=semver&label=version&color=FFCC00&labelColor=111111&cacheSeconds=3600" alt="version"></a>
-  <a href="../../releases"><img src="https://img.shields.io/github/downloads/OptimusZuka/fs25-realffb/total?label=downloads&color=FFCC00&labelColor=111111" alt="downloads"></a>
+  <a href="../../releases"><img src="docs/badges/version.svg" alt="version"></a>
+  <a href="../../releases"><img src="docs/badges/downloads.svg" alt="downloads"></a>
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-FFCC00?labelColor=111111" alt="Windows 10 and 11">
   <img src="https://img.shields.io/badge/languages-EN%20%7C%20PT%20%7C%20ES%20%7C%20FR-FFCC00?labelColor=111111" alt="languages">
   <img src="https://img.shields.io/badge/price-free%20to%20download-FFCC00?labelColor=111111" alt="free to download">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-all%20rights%20reserved-FFCC00?labelColor=111111" alt="all rights reserved"></a>
-  <a href="https://ko-fi.com/optimuszuka"><img src="https://img.shields.io/badge/support-Ko--fi-FFCC00?logo=kofi&logoColor=white&labelColor=111111" alt="support on Ko-fi"></a>
+  <a href="https://ko-fi.com/optimuszuka"><img src="docs/badges/kofi.svg" alt="support on Ko-fi"></a>
 </p>
 
 <p align="center">

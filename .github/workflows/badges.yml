@@ -1,0 +1,40 @@
+# Refreshes the README badges (docs/badges/*.svg) from the GitHub releases.
+# Local SVGs never show as broken images, unlike live shields.io badges.
+name: badges
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_run:
+    workflows: [release]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: badges
+  cancel-in-progress: false
+
+jobs:
+  badges:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Generate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/${{ github.repository }}/releases?per_page=100" > "$RUNNER_TEMP/releases.json"
+          python3 tools/badges/make_badges.py "$RUNNER_TEMP/releases.json"
+      - name: Commit if changed
+        run: |
+          git add docs/badges
+          if git diff --cached --quiet; then echo "No change"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update README badges"
+          git push origin HEAD:main
