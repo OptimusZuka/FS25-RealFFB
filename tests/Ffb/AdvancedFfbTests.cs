@@ -415,6 +415,22 @@ namespace FS25RealFFB.Tests
                 if (Diff(a, b) != null) sameNoTyre = false;
             }
             ok("adv r7: without tyre data the output is exactly Classic", sameNoTyre);
+            // R8 selection: a vehicle that centers stays exactly Classic, even with tyre data; one that does not gets the structure
+            FfbEngine e4 = new FfbEngine(); FfbEngineReference r4 = new FfbEngineReference(); SetRng(e4, 9); SetRng(r4, 9);
+            e4.Advanced = true; e4.Structural = true; e4.SteerHw = SteerKind.Hydrostatic; e4.R7.P = R7Params.Selected();
+            bool sameCentering = true; bool gotStruct = false;
+            for (int k = 0; k < 3000; k++)
+            {
+                double t = k * 0.005;
+                e4.CenterFactor = r4.CenterFactor = k < 1500 ? 1.0 : 0.0;
+                TelemetryFrame f = TyreFrame(k / 4 + 1, t, true, "sp");
+                ForceRequest a = e4.Update(f, 10, true, 0.005, s);
+                ForceRequest b = r4.Update(f, 10, true, 0.005, s);
+                if (k < 1500 && Diff(a, b) != null) sameCentering = false;
+                if (k > 2000 && e4.R7StructNm != 0) gotStruct = true;
+            }
+            ok("adv r8: a vehicle that centers is exactly Classic in Structural mode", sameCentering);
+            ok("adv r8: a vehicle that does not center gets the measured structure", gotStruct);
             // multiplayer client: nothing new even with tyre data
             FfbEngine e3 = new FfbEngine(); e3.Advanced = true; e3.Structural = true; e3.SteerHw = SteerKind.Mechanical; e3.R7.P = p;
             double mx = 0;

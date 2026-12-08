@@ -210,3 +210,32 @@ two-mass plant with a real gap instead of a timed interruption.
    nothing; it helps with Realistic centering on.
 3. For a perceptible difference on a centering hydrostatic tractor, the question is no longer physics but preference:
    Classic's directional road push is not physical on that steering, yet removing it degrades the return in simulation.
+
+
+---
+
+# Round 8 (2026-12-08) - owner decisions and result
+
+The project owner approved **R7a** (noise-calibrated comparison) and the build on the experimental branch.
+Round 7's best candidate failed even under R7a, on hydrostatic tractors with centering on. Round 8 tests the one
+hypothesis named in round 7's report: Advanced Structural **only on vehicles that do not center**; vehicles that center
+stay exactly Classic. Validated once, on two new sets never used before (holdout3: 1200 scenarios, seed 9601;
+CSL DD3: 300 scenarios, seed 9733).
+
+| class | holdout3 new abs (noise) | regression (noise) | CSL DD3 new abs (noise) | regression (noise) |
+|---|---|---|---|---|
+| hydrostatic tractor, centering off | 1 (12) | 0 (0) | 2 (2) | 0 (0) |
+| hydrostatic tractor, centering on | 0 (3) | 0 (3) | 0 (2) | 0 (0) |
+| truck / pickup | 0 (3) | 0 (3) | 0 (1) | 0 (0) |
+| quad | 0 (4) | 0 (2) | 0 (2) | 0 (2) |
+| articulated | 2 (14) | 0 (0) | 0 (2) | 0 (0) |
+| tracks | 2 (14) | 0 (0) | 0 (2) | 0 (0) |
+
+Largest "worse than Classic" values: A5 creep 32.8 deg on holdout3 against a Classic-vs-Classic noise of 36.8 deg
+(R7a allows 2 x); A3 0. **R7a: PASS on both sets. Literal R7: FAIL** (as every candidate, and Classic against itself).
+
+**Advanced Structural is unlocked** (experimental, off by default). In practice: with **Realistic centering on**,
+hydrostatic, articulated and tracked vehicles get the measured-tyre structure (event contrast 6-8 x Classic, felt
+vibration following the measured ground, a quarter of Classic's total vibration); every vehicle that centers is
+exactly Classic. With Realistic centering off (every vehicle centers), Advanced Structural changes nothing.
+Not validated on real hardware; gear-noise behaviour on Logitech bases not physically validated.

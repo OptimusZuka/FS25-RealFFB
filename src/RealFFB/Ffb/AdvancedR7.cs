@@ -18,14 +18,15 @@ namespace FS25RealFFB
 {
     internal sealed class R7Params
     {
-        // --- round 7 (docs/assets/data/r7-final.json, docs/dev/ADVANCED-FFB-0.20.md): best candidate on train.
-        // LOCKED: it failed validation (literal criteria and R7a) on the hydrostatic-tractor-with-centering class.
-        // Kept for investigation only; it never runs while locked.
-        public const bool Validated = false;
+        // --- round 8 (docs/assets/data/r8-validate.json): round 7's best candidate restricted to vehicles that do not
+        // center. Passed R7a (noise-calibrated, approved by the project owner on 2026-12-08) on two new sets; literal R7
+        // criteria fail (as for every candidate: Classic against itself fails them too).
+        public const bool Validated = true;
         public static R7Params Selected()
         {
             R7Params p = new R7Params();
             p.Bg = 1.0; p.Ks = 0.1; p.BgN = 0.15; p.KsN = 0.5; p.Kd = 0.0; p.Duck = 0.5; p.HpC = 6.0; p.ReplaceMech = false;
+            p.OnlyNonCenter = true;
             return p;
         }
 
@@ -35,6 +36,8 @@ namespace FS25RealFFB
         // false keeps Classic's road bump there and no directional reaction (never both: no double counting).
         public double BgN = 1.0, KsN;
         public bool ReplaceMech = true;
+        // R8: only vehicles that do not center use the structural components; vehicles that center stay exactly Classic.
+        public bool OnlyNonCenter;
         public double Bg = 1.0, Ks, Kd, HpC = 6.0, HpD = 2.0, SmoothHz = 25.0, Duck, EvK = 2.0;
         public double EvAtt = 0.015, EvRel = 0.15, LvlTau = 1.5, MeanTau = 2.0;
         public R7Params Clone() { return (R7Params)MemberwiseClone(); }

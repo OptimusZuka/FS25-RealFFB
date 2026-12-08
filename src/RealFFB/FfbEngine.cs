@@ -186,7 +186,7 @@ namespace FS25RealFFB
             double noCenter = 1 - centerSm;
 
             // 0.20 R7: measured contact forces of the steered pair (before the bumps: valid data replaces the road bump)
-            bool r7On = Advanced && Structural && !f.MpClient && !f.ContactUnknown;
+            bool r7On = Advanced && Structural && !f.MpClient && !f.ContactUnknown && !(R7.P.OnlyNonCenter && CenterFactor >= 0.5);
             double r7Trans = 0;
             if (r7On)
             {

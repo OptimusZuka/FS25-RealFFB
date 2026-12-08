@@ -1,0 +1,3 @@
+=== R8 (single hypothesis, R7a approved by the owner) {'mech': 'keep', 'kd': 0.0, 'bg': 1.0, 'ks': 0.1, 'bg_n': 0.15, 'ks_n': 0.5, 'duck': 0.5, 'hp_c': 6.0, 'only_noncenter': True}
+[holdout3] literal FAIL R7a PASS newabs=[1, 0, 0, 0, 2, 2] noise=[12, 3, 3, 4, 14, 14] reg=[0, 0, 0, 0, 0, 0] noise_reg=[0, 3, 3, 2, 0, 0] mw={'A1': 0.0, 'A3': 0.0, 'A4': 0.0, 'A5': 32.76212510418091} worst={'A1': 0.0, 'A3': 0.6449312281156958, 'A4': 0.0, 'A5': 36.811096170050234}
+[csldd3] literal FAIL R7a PASS newabs=[2, 0, 0, 0, 0, 0] noise=[2, 2, 1, 2, 2, 2] reg=[0, 0, 0, 0, 0, 0] noise_reg=[0, 0, 0, 2, 0, 0] mw={'A1': 0.0, 'A3': 0.0, 'A4': 0.0, 'A5': 0.0} worst={'A1': 0.0, 'A3': 0.592111131952973, 'A4': 0.0, 'A5': 2.656701864815062}

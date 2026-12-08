@@ -267,6 +267,8 @@ def simulate(S, mode="classic", P=None, settings=None, seed=1234):
                 # non-reactive steering: the one-sided road push is not physical -> dropped; mechanical: dropped only when
                 # the measured directional reaction replaces it (mech == "replace")
                 drop = (C["trans"] == 0) | (P.get("mech", "replace") == "replace")
+                if P.get("only_noncenter"):
+                    drop = drop & (C["center"] <= 0)
                 road = np.where(drop, 0.0, road)     # Advanced: the measured per-wheel loads replace the suspension-spread road bump
             bumpNm = road + jolt * (1 - 0.4 * noC)
             bumpNm = np.where(gear, bumpNm * 0.4, bumpNm)
@@ -304,6 +306,9 @@ def simulate(S, mode="classic", P=None, settings=None, seed=1234):
                 Pc["bg"] = np.where(cen, P["bg"], P.get("bg_n", P["bg"]))
                 Pc["ks"] = np.where(cen, P["ks"], P.get("ks_n", P["ks"]))
                 Pc["kd"] = P["kd"] if P.get("mech", "replace") == "replace" else 0.0
+                if P.get("only_noncenter"):
+                    Pc["bg"] = np.where(cen, 1.0, P.get("bg_n", P["bg"])); Pc["ks"] = np.where(cen, 0.0, P.get("ks_n", P["ks"]))
+                    Pc["kd"] = 0.0; Pc["duck"] = np.where(cen, 0.0, P["duck"])
                 structN, dirnN, bgs_new, aS = r7_step(AS, Pc, adt, telL, telR, v, gear, C["trans"], C["lp"])
                 struct = st["Texture"] * maxnm * C["mount"] * structN
                 dirn = st["Bumps"] * maxnm * dirnN
@@ -648,6 +653,20 @@ def main():
             if ok_all:
                 final["chosen"] = e; break
         json.dump(final, open(os.path.join(OUT, "r7-final.json"), "w"), indent=1, default=float)
+    if a.stage == "r8":
+        P = dict(mech="keep", kd=0.0, bg=1.0, ks=0.1, bg_n=0.15, ks_n=0.5, duck=0.5, hp_c=6.0, only_noncenter=True)
+        log(f"=== R8 (single hypothesis, R7a approved by the owner) {P}")
+        out = dict(P=P)
+        for name, S in (("holdout3", make_scenarios(1200, 9601, "holdout")), ("csldd3", make_scenarios(300, 9733, "holdout", bases=["csldd8"]))):
+            RC = simulate(S, "classic"); MC = evaluate(S, RC); JC = judge(S, MC, MC); NB = noise_baseline(S, MC, JC)
+            RA = simulate(S, "adv", P); MA = evaluate(S, RA); JA = judge(S, MA, MC)
+            T = tally(S, JA, JC, MA, MC); mw = max_worse(S, JA, JC)
+            lit, r7a = eligible(T), eligible_r7a(T, mw, NB)
+            out[name] = dict(T=T, mw=mw, NB=NB, literal=lit, r7a=r7a)
+            log(f"[{name}] literal {'PASS' if lit else 'FAIL'} R7a {'PASS' if r7a else 'FAIL'} newabs={[T[c]['new_abs'] for c in CLASS_NAMES]} "
+                f"noise={[NB['per_class'][c]['new_abs'] for c in CLASS_NAMES]} reg={[T[c]['reg_wc'] for c in CLASS_NAMES]} "
+                f"noise_reg={[NB['per_class'][c]['reg_wc'] for c in CLASS_NAMES]} mw={mw} worst={NB['worst']}")
+        json.dump(out, open(os.path.join(OUT, "r8-validate.json"), "w"), indent=1, default=float)
     if a.stage == "validate":
         D = json.load(open(os.path.join(OUT, "r7-train.json")))
         el = [r for r in D["results"] if eligible(r["T"])]
