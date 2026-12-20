@@ -47,6 +47,12 @@ namespace FS25RealFFB
         public bool[] WheelContact = new bool[0];
         public string VehicleType = "";
         public string Category = "";   // 0.12: categoria da loja do jogo
+        // 0.19.1: aspeto para o desenho: marca da loja, cor base configurada (linear 0..1, como o jogo a guarda;
+        // NaN = sem cor) e de onde veio ("cfg" | "item"), tamanho do veiculo (m; NaN = desconhecido)
+        public string Brand = "";
+        public double ColR = double.NaN, ColG = double.NaN, ColB = double.NaN;
+        public string ColSource = "";
+        public double SizeW = double.NaN, SizeL = double.NaN;
         // 0.15: sp | host | client ("" = mod antigo). Em "client" (servidor dedicado / jogo de outra pessoa) o contacto
         // das rodas nao e calculado neste PC e a velocidade chega aos degraus pela rede.
         public string Session = "";
@@ -170,6 +176,23 @@ namespace FS25RealFFB
                     case "veh": f.Vehicle = v.Trim(); break;
                     case "vtype": f.VehicleType = v.Trim(); break;
                     case "cat": f.Category = v.Trim(); break;
+                    case "brand": f.Brand = v.Trim(); break;
+                    case "col":
+                        {
+                            string[] c = v.Split(',');
+                            if (c.Length >= 3)
+                            {
+                                double r = Num(c[0]), gg = Num(c[1]), bb = Num(c[2]);
+                                if (!double.IsNaN(r) && !double.IsNaN(gg) && !double.IsNaN(bb)) { f.ColR = r; f.ColG = gg; f.ColB = bb; f.ColSource = c.Length >= 4 ? c[3].Trim() : ""; }
+                            }
+                        }
+                        break;
+                    case "vsize":
+                        {
+                            string[] z = v.Split(',');
+                            if (z.Length >= 2) { f.SizeW = Num(z[0]); f.SizeL = Num(z[1]); }
+                        }
+                        break;
                     case "ses": f.Session = v.Trim(); break;
                     case "art": f.Articulated = v == "1"; break;
                     case "crawl": f.Crawler = v == "1"; break;
@@ -240,6 +263,7 @@ namespace FS25RealFFB
             {
                 lastVehicle = f.Vehicle;
                 Post(string.Format(CultureInfo.InvariantCulture, "Vehicle: {0} | mass {1:0.0} t | wheels {2}", f.Vehicle, f.MassT, f.Wheels));
+                try { Post(VehicleLook.Describe(f)); } catch { }
             }
 
             lock (gate)

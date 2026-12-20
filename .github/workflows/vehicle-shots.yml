@@ -1,0 +1,27 @@
+# TEMPORARY (branch fix/0.19.1 only): draws the vehicle view with simulated telemetry so the new drawing can be
+# checked without a PC. Uploads the images as an artifact; commits and pushes nothing. Remove before merging.
+name: vehicle-shots
+on:
+  push:
+    branches: [fix/0.19.1]
+permissions:
+  contents: read
+jobs:
+  shots:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        shell: cmd
+        run: build.bat notest
+      - name: Vehicle view images (simulated telemetry)
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force shots | Out-Null
+          Start-Process -FilePath dist\app\RealFFB.exe -ArgumentList '--readme-shots', "$PWD\shots" -Wait
+          Get-ChildItem shots
+          if (Test-Path shots\error.txt) { Get-Content shots\error.txt; exit 1 }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vehicle-shots
+          path: shots

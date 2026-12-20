@@ -11,6 +11,8 @@ Fixes from your reports after 0.19.0: MOZA bases without force feedback, the tel
 - **Thrustmaster T598.** In Advanced Mode it reports the same USB ID as the T248/T128 and was treated as a belt wheel (issue #17). Choose **Thrustmaster T598** in Hardware > Calibrate force: the app then uses the direct drive profile and 5 Nm. The log now points this out for shared USB IDs.
 
 ### New
+- **New live vehicle view.** Tractors, combines, trucks and pickups are drawn again from scratch: shaped hood and cab, roof, mirrors, work lights and beacon, lugged tyres that roll with the vehicle, header with reel, grain tank, trailer, light and soft shadow. The force colours on the wheels work as before.
+- **The vehicle view takes the colours of the vehicle you drive**: the base colour chosen in the game's shop when there is one, otherwise the brand's usual colours (John Deere, Case IH, Fendt, Claas, New Holland, Massey Ferguson, Kubota and more), otherwise a colour per vehicle type. Only colours: no logos. The app log says where the colour came from.
 - **"Wheel follows AI workers" and "Wheel follows GPS steering" are separate options** (requested by **Muecke74**, issue #19). Your current choice is kept for both.
 
 ## [0.19.0] - 2026-12-06 (beta)

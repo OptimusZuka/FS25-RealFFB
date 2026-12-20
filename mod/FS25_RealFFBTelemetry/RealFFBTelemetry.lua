@@ -106,6 +106,53 @@ local function gameFfb(vehicle, steer)
     return "gff=" .. fmt(force) .. "," .. fmt(targetState) .. ",0"
 end
 
+-- 0.19.1: aspeto do veiculo para o desenho da app: marca, cor base escolhida na loja e tamanho.
+-- O codigo do FS25 nao se pode ler: os nomes vem do FS22 e de mods do FS25, e cada acesso e protegido.
+-- A cor vai tal como o jogo a guarda (linear, 0..1); a app converte. Sem cor, a app usa a marca ou o tipo.
+local function rgbOf(v)
+    if type(v) ~= "table" then return nil end
+    local r, g, b = v[1], v[2], v[3]
+    if r == nil then r, g, b = v.r, v.g, v.b end
+    if isNum(r) and isNum(g) and isNum(b) then return r, g, b end
+    return nil
+end
+
+local function lookInfo(vehicle)
+    local out = {}
+    local item = nil
+    if g_storeManager ~= nil and type(g_storeManager.getItemByXMLFilename) == "function" and vehicle.configFileName ~= nil then
+        item = try(function() return g_storeManager:getItemByXMLFilename(vehicle.configFileName) end)
+    end
+    if type(item) == "table" and item.brandIndex ~= nil and g_brandManager ~= nil and type(g_brandManager.getBrandByIndex) == "function" then
+        local br = try(function() return g_brandManager:getBrandByIndex(item.brandIndex) end)
+        if type(br) == "table" and br.name ~= nil then table.insert(out, "brand=" .. clean(br.name)) end
+    end
+    local r, g, b, src = nil, nil, nil, nil
+    local cfg = type(vehicle.configurations) == "table" and vehicle.configurations.baseColor or nil
+    if cfg ~= nil then
+        if ConfigurationUtil ~= nil and type(ConfigurationUtil.getColorByConfigId) == "function" then
+            local cr, cg, cb = try(function() return ConfigurationUtil.getColorByConfigId(vehicle, "baseColor", cfg) end)
+            if isNum(cr) and isNum(cg) and isNum(cb) then r, g, b, src = cr, cg, cb, "cfg" end
+        end
+        if r == nil and type(item) == "table" and type(item.configurations) == "table" and type(item.configurations.baseColor) == "table" then
+            local c = item.configurations.baseColor[cfg]
+            if type(c) == "table" then
+                local col = c.color
+                if type(col) == "string" and g_brandColorManager ~= nil and type(g_brandColorManager.getBrandColorByName) == "function" then
+                    col = try(function() return g_brandColorManager:getBrandColorByName(col) end)
+                end
+                local ir, ig, ib = rgbOf(col)
+                if ir ~= nil then r, g, b, src = ir, ig, ib, "item" end
+            end
+        end
+    end
+    if r ~= nil then table.insert(out, string.format("col=%.4f,%.4f,%.4f,%s", r, g, b, src)) end
+    local sz = vehicle.size
+    if type(sz) == "table" and isNum(sz.width) and isNum(sz.length) then table.insert(out, "vsize=" .. fmt(sz.width) .. "," .. fmt(sz.length)) end
+    return table.concat(out, "|")
+end
+RealFFBTelemetry.lookInfo = lookInfo   -- for the tests outside the game (tests/lua/look_test.lua)
+
 local function steerInfo(vehicle)
     if steerInfoCache.vehicle == vehicle then return steerInfoCache.text end
     local cat = "?"
@@ -121,6 +168,9 @@ local function steerInfo(vehicle)
     local crawl = (type(cr) == "table" and type(cr.crawlers) == "table" and #cr.crawlers > 0) and "1" or "0"
     steerInfoCache.vehicle = vehicle
     steerInfoCache.text = "cat=" .. clean(cat) .. "|art=" .. art .. "|crawl=" .. crawl
+    local lk = try(function() return lookInfo(vehicle) end)
+    if type(lk) == "string" and lk ~= "" then steerInfoCache.text = steerInfoCache.text .. "|" .. lk end
+    dprint("[RealFFB] aspeto: " .. tostring(lk))
     -- 0.17: ritmo a que o proprio jogo devolve a direcao ao centro (o que se sente ao largar a tecla).
     -- Os nomes dos campos ainda nao estao confirmados no FS25: procura-se por nome e regista-se o que existir.
     local rb, rbs, found = nil, nil, {}

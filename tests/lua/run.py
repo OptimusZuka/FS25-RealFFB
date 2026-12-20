@@ -23,4 +23,8 @@ if err:
     print("FAIL RealFFBTelemetry.lua does not compile:", err); fails = int(fails or 0) + 1
 else:
     print("ok   RealFFBTelemetry.lua compiles")
+    # 0.19.1: run the telemetry script with the game stubbed just enough to load it, then test the vehicle look
+    lua.execute("addModEventListener = function() end")
+    run(os.path.join(root, "mod", "FS25_RealFFBTelemetry", "RealFFBTelemetry.lua"))
+    fails = int(fails or 0) + int(run(os.path.join(here, "look_test.lua")) or 0)
 sys.exit(int(fails or 0))

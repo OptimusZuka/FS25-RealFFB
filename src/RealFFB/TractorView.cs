@@ -53,16 +53,26 @@ namespace FS25RealFFB
 
         private static Kind KindOf(TelemetryFrame f)
         {
-            string t = ((f.VehicleType ?? "") + " " + (f.Vehicle ?? "")).ToLowerInvariant();
-            if (t.Contains("combine") || t.Contains("harvester") || t.Contains("forage") || t.Contains("beet") || t.Contains("potato")) return Kind.Combine;
-            if (t.Contains("tractor")) return Kind.Tractor;
-            if (t.Contains("truck") || t.Contains("semi") || t.Contains("lorry")) return Kind.Truck;
-            if (t.Contains("car") || t.Contains("pickup") || t.Contains("suv")) return Kind.Car;
-            if (f.Wheels >= 6) return Kind.Truck;
-            return f.Wheels == 4 ? Kind.Tractor : Kind.Other;
+            switch (VehicleLook.KindOf(f))
+            {
+                case "tractor": return Kind.Tractor;
+                case "combine": return Kind.Combine;
+                case "truck": return Kind.Truck;
+                case "car": return Kind.Car;
+                default: return Kind.Other;
+            }
         }
 
+        // 0.19.1: ultimo erro de desenho (as capturas do CI mostram-no; na app o painel continua a funcionar)
+        public static Exception LastPaintError;
+
         protected override void OnPaint(PaintEventArgs e)
+        {
+            try { PaintView(e); }
+            catch (Exception ex) { LastPaintError = ex; }
+        }
+
+        private void PaintView(PaintEventArgs e)
         {
             Graphics g = e.Graphics;
             g.SmoothingMode = SmoothingMode.AntiAlias;
@@ -131,9 +141,11 @@ namespace FS25RealFFB
             Func<double, float> SX = x => cx - (float)((x - midX) * sc);
             Func<double, float> SY = z => top + (float)((front - z) * sc);
 
-            // 0.10.0: cores mais claras (o desenho ficava escuro demais sobre o fundo grafite)
-            Color body = Color.FromArgb(98, 106, 118), bodyHi = Color.FromArgb(136, 145, 158), edge = Color.FromArgb(178, 186, 198),
-                  glass = Color.FromArgb(62, 98, 132), dark = Color.FromArgb(62, 66, 74);
+            // 0.19.1: cores do veiculo conduzido: cor escolhida na loja > cores da marca > cor do tipo (VehicleLook)
+            VehicleLook look = VehicleLook.Resolve(f);
+            Color body = look.Body, bodyHi = Light(body, 0.3f), roofC = look.Roof;
+            Color glass = Color.FromArgb(86, 140, 184), dark = Color.FromArgb(40, 44, 50), metal = Color.FromArgb(140, 148, 158),
+                  tail = Color.FromArgb(224, 51, 43), amber = Color.FromArgb(255, 191, 58), lamp = Color.FromArgb(255, 244, 194);
             float bodyW = (float)(track * sc * 0.72);
             float m1 = (float)sc;   // 1 metro em pixeis
 
@@ -144,99 +156,29 @@ namespace FS25RealFFB
             using (Pen rowPen = new Pen(Color.FromArgb(30, 255, 255, 255), 1))
                 for (float gy = (float)groundOff; gy < Height - 32; gy += gap) g.DrawLine(rowPen, 6, gy, Width - 6, gy);
 
-            // sombra no chao
-            using (SolidBrush sh = new SolidBrush(Color.FromArgb(70, 0, 0, 0)))
-                g.FillEllipse(sh, cx - (float)(halfW * sc), SY(front) + 4, (float)(2 * halfW * sc), SY(back) - SY(front));
-
-            // carrocaria por categoria (desenhos originais e genericos)
-            RectangleF engineRect;
-            switch (kind)
+            // sombra suave (camadas), ligeiramente deslocada para baixo/direita como a luz do desenho
             {
-                case Kind.Tractor:
+                float shW = (float)(2 * halfW * sc), shH = SY(back) - SY(front);
+                for (int k = 0; k < 4; k++)
                 {
-                    float hoodW = bodyW * 0.5f;
-                    // pesos frontais
-                    RectangleF weights = new RectangleF(cx - hoodW * 0.65f, SY(front) - 2, hoodW * 1.3f, 0.35f * m1);
-                    Fill(g, weights, dark, 3);
-                    using (Pen p = new Pen(edge, 1)) for (float xx = weights.X + 5; xx < weights.Right - 3; xx += 5) g.DrawLine(p, xx, weights.Y + 2, xx, weights.Bottom - 2);
-                    // capo com grelha e escape
-                    RectangleF hood = new RectangleF(cx - hoodW / 2, weights.Bottom + 1, hoodW, (float)((front - minZ - 0.6) * sc * 0.55));
-                    engineRect = hood;
-                    Glow(g, hood, gEng, 8, CEngine);
-                    Shade(g, hood, body, bodyHi, 6);
-                    using (Pen p = new Pen(dark, 1.2f)) for (int k = 1; k < 4; k++) g.DrawLine(p, hood.X + 4, hood.Y + k * 4, hood.Right - 4, hood.Y + k * 4);
-                    using (SolidBrush b = new SolidBrush(dark)) g.FillEllipse(b, hood.Right - 9, hood.Bottom - 12, 6, 6);
-                    // guarda-lamas sobre as rodas traseiras
-                    float fenderY = SY(minZ + 0.75);
-                    Fill(g, new RectangleF(cx - bodyW * 0.95f, fenderY, bodyW * 0.32f, 1.5f * m1), body, 8);
-                    Fill(g, new RectangleF(cx + bodyW * 0.63f, fenderY, bodyW * 0.32f, 1.5f * m1), body, 8);
-                    // cabine: tejadilho, vidros, porta-vidro traseiro
-                    RectangleF cab = new RectangleF(cx - bodyW * 0.5f, hood.Bottom - 2, bodyW, 1.5f * m1);
-                    Shade(g, cab, edge, bodyHi, 7);
-                    Fill(g, Inset(cab, 4), glass, 5);
-                    using (SolidBrush hl = new SolidBrush(Color.FromArgb(80, 255, 255, 255))) g.FillRectangle(hl, cab.X + 6, cab.Y + 6, cab.Width * 0.35f, 3);
-                    // engate traseiro
-                    Fill(g, new RectangleF(cx - 0.35f * m1, cab.Bottom + 2, 0.7f * m1, 0.3f * m1), dark, 2);
-                    break;
-                }
-                case Kind.Combine:
-                {
-                    // plataforma de corte: barra, sem-fim e molinete
-                    RectangleF header = new RectangleF(cx - (float)(halfW * sc), SY(front) + 2, (float)(2 * halfW * sc), 1.0f * m1);
-                    Shade(g, header, edge, bodyHi, 4);
-                    using (Pen p = new Pen(dark, 1.4f))
-                    {
-                        g.DrawLine(p, header.X + 4, header.Y + header.Height * 0.35f, header.Right - 4, header.Y + header.Height * 0.35f);
-                        for (float xx = header.X + 6; xx < header.Right - 4; xx += 7) g.DrawLine(p, xx, header.Bottom - 5, xx + 2, header.Bottom - 1);
-                    }
-                    RectangleF hull = new RectangleF(cx - bodyW / 2, header.Bottom + 4, bodyW, SY(back + 0.2) - header.Bottom - 4);
-                    Shade(g, hull, body, bodyHi, 8);
-                    // cabine envidracada a frente
-                    RectangleF cab = new RectangleF(cx - bodyW * 0.3f, hull.Y + 4, bodyW * 0.6f, 1.1f * m1);
-                    Fill(g, cab, glass, 5);
-                    using (SolidBrush hl = new SolidBrush(Color.FromArgb(80, 255, 255, 255))) g.FillRectangle(hl, cab.X + 4, cab.Y + 4, cab.Width * 0.4f, 3);
-                    // tanque de grao com tampas
-                    RectangleF tank = new RectangleF(cx - bodyW * 0.4f, cab.Bottom + 6, bodyW * 0.8f, hull.Height * 0.35f);
-                    Fill(g, tank, dark, 6);
-                    using (Pen p = new Pen(edge, 1)) g.DrawLine(p, tank.X + tank.Width / 2, tank.Y + 3, tank.X + tank.Width / 2, tank.Bottom - 3);
-                    // tubo de descarga (dobrado, lado esquerdo)
-                    using (Pen p = new Pen(edge, 0.25f * m1)) g.DrawLine(p, hull.X, tank.Y + 6, hull.X - 0.5f * m1, tank.Y + 6);
-                    engineRect = new RectangleF(cx - bodyW * 0.35f, hull.Bottom - 1.1f * m1, bodyW * 0.7f, 0.85f * m1);
-                    Glow(g, engineRect, gEng, 8, CEngine);
-                    Fill(g, engineRect, edge, 4);
-                    using (Pen p = new Pen(dark, 1)) for (int k = 1; k < 4; k++) g.DrawLine(p, engineRect.X + 4, engineRect.Y + k * engineRect.Height / 4, engineRect.Right - 4, engineRect.Y + k * engineRect.Height / 4);
-                    break;
-                }
-                case Kind.Truck:
-                {
-                    RectangleF cab = new RectangleF(cx - bodyW / 2, SY(front) + 2, bodyW, 2.0f * m1);
-                    engineRect = new RectangleF(cab.X + 4, cab.Y + 4, cab.Width - 8, cab.Height * 0.45f);
-                    Glow(g, engineRect, gEng, 8, CEngine);
-                    Shade(g, cab, body, bodyHi, 7);
-                    Fill(g, new RectangleF(cab.X + 5, cab.Y + 4, cab.Width - 10, cab.Height * 0.28f), glass, 3);
-                    // espelhos
-                    Fill(g, new RectangleF(cab.X - 5, cab.Y + 6, 4, 8), dark, 1);
-                    Fill(g, new RectangleF(cab.Right + 1, cab.Y + 6, 4, 8), dark, 1);
-                    // caixa com nervuras
-                    RectangleF box = new RectangleF(cx - bodyW / 2, cab.Bottom + 5, bodyW, SY(back + 0.1) - cab.Bottom - 5);
-                    Shade(g, box, edge, bodyHi, 4);
-                    using (Pen p = new Pen(body, 1)) for (float yy = box.Y + 6; yy < box.Bottom - 3; yy += 6) g.DrawLine(p, box.X + 3, yy, box.Right - 3, yy);
-                    break;
-                }
-                default:
-                {
-                    RectangleF hull = new RectangleF(cx - bodyW / 2, SY(front) + 2, bodyW, SY(back + 0.1) - SY(front) - 2);
-                    engineRect = new RectangleF(hull.X + 4, hull.Y + 4, hull.Width - 8, hull.Height * 0.25f);
-                    Glow(g, engineRect, gEng, 8, CEngine);
-                    Shade(g, hull, body, bodyHi, kind == Kind.Car ? 14 : 8);
-                    Fill(g, new RectangleF(hull.X + 6, hull.Y + hull.Height * 0.28f, hull.Width - 12, hull.Height * 0.16f), glass, 4);
-                    Fill(g, new RectangleF(hull.X + 8, hull.Y + hull.Height * 0.47f, hull.Width - 16, hull.Height * 0.25f), bodyHi, 5);
-                    Fill(g, new RectangleF(hull.X + 6, hull.Y + hull.Height * 0.74f, hull.Width - 12, hull.Height * 0.1f), glass, 3);
-                    break;
+                    float grow = (3 - k) * 0.035f * Math.Min(shW, shH);
+                    using (SolidBrush sh = new SolidBrush(Color.FromArgb(26, 0, 0, 0)))
+                        g.FillEllipse(sh, cx - shW / 2 - grow + 5, SY(front) + 8 - grow, shW + 2 * grow, shH + 2 * grow);
                 }
             }
 
-            // rodas: eixo motriz maior (trator: tras; ceifeira: frente)
+            // trator: eixo da frente por baixo das rodas
+            if (kind == Kind.Tractor)
+            {
+                float axL = float.MaxValue, axR = float.MinValue, axY = 0; int fw = 0;
+                for (int i = 0; i < n; i++)
+                    if (wz[i] >= (minZ + maxZ) / 2) { float ax = SX(wx[i]); axL = Math.Min(axL, ax); axR = Math.Max(axR, ax); axY += SY(wz[i]); fw++; }
+                if (fw >= 2 && axR - axL > 4) Shade(g, new RectangleF(axL, axY / fw - 0.09f * m1, axR - axL, 0.18f * m1), dark, Light(dark, 0.3f), 2);
+            }
+
+            // rodas: eixo motriz maior (trator: tras; ceifeira: frente). Pneus agricolas com garras que andam com o
+            // veiculo; estrada com piso liso. Os brilhos de forca ficam como antes.
+            bool agri = kind == Kind.Tractor || kind == Kind.Combine || kind == Kind.Other;
             for (int i = 0; i < n; i++)
             {
                 bool rearAxle = wz[i] < (minZ + maxZ) / 2;
@@ -257,12 +199,17 @@ namespace FS25RealFFB
                 // piso (verde) por baixo, direcao (azul) no contorno das rodas que viram
                 if (contact) Glow(g, wr, gTex * 0.9, 9, CGround);
                 if (steered) Glow(g, wr, gSteer * 0.6, 5, CSteer);
-                Fill(g, wr, Color.FromArgb(40, 43, 48), 3);
-                using (Pen tp = new Pen(Color.FromArgb(84, 88, 96), 1))
-                    for (float ty = wr.Y + 3; ty < wr.Bottom - 2; ty += 4) g.DrawLine(tp, wr.X + 2, ty, wr.Right - 2, ty + 2);
-                Color rimC = steered && gSteer > 0.05 ? Mix(edge, CSteer, gSteer) : edge;
-                using (Pen p = new Pen(rimC, steered && gSteer > 0.05 ? 2.6f : 1.6f))
-                using (GraphicsPath gp = Rounded(wr, 3)) g.DrawPath(p, gp);
+                Tyre(g, wr, agri, groundOff);
+                bool lit = steered && gSteer > 0.05;
+                using (Pen p = new Pen(lit ? Mix(Color.FromArgb(150, 158, 170), CSteer, gSteer) : Color.FromArgb(12, 13, 15), lit ? 2.6f : 1.2f))
+                using (GraphicsPath gp = Rounded(wr, Math.Min(ww, wl) * 0.3f)) g.DrawPath(p, gp);
+                // trator: guarda-lamas da frente, viram com a roda
+                if (kind == Kind.Tractor && !rearAxle && ww > 4)
+                {
+                    RectangleF ar = new RectangleF(-ww * 0.72f, -wl * 0.4f, ww * 1.44f, wl * 0.55f);
+                    using (Pen p1 = new Pen(Dark(body, 0.55f), Math.Max(3.5f, ww * 0.3f))) g.DrawArc(p1, ar, 205, 130);
+                    using (Pen p2 = new Pen(body, Math.Max(2f, ww * 0.2f))) g.DrawArc(p2, ar, 207, 126);
+                }
                 g.Restore(st);
 
                 // suspensao (laranja): barra ao lado de fora da roda, altura = pancada nessa roda
@@ -275,6 +222,229 @@ namespace FS25RealFFB
                 {
                     using (SolidBrush b = new SolidBrush(CSusp)) g.FillRectangle(b, bx, py + bh / 2 - bh * lvl, 4, bh * lvl);
                     Glow(g, new RectangleF(px - ww / 2, py - wl / 2, ww, wl), lvl * 0.8, 5, CSusp);
+                }
+            }
+
+            // carrocaria por categoria (desenhos originais e genericos; so as cores vem do veiculo)
+            RectangleF engineRect;
+            switch (kind)
+            {
+                case Kind.Tractor:
+                {
+                    float hoodW = bodyW * 0.5f;
+                    // pesos frontais
+                    RectangleF weights = new RectangleF(cx - hoodW * 0.75f, SY(front) - 2, hoodW * 1.5f, 0.38f * m1);
+                    Shade(g, weights, Color.FromArgb(58, 63, 70), Color.FromArgb(96, 102, 110), 4);
+                    using (Pen p = new Pen(Color.FromArgb(100, 107, 116), 1.4f))
+                        for (float xx = weights.X + 4; xx < weights.Right - 3; xx += Math.Max(4f, weights.Width / 10f)) g.DrawLine(p, xx, weights.Y + 2, xx, weights.Bottom - 2);
+                    // capo afunilado: grelha, farois, friso, grelhas laterais e escape
+                    RectangleF hood = new RectangleF(cx - hoodW / 2, weights.Bottom + 1, hoodW, (float)((front - minZ - 0.6) * sc * 0.55));
+                    engineRect = hood;
+                    Glow(g, hood, gEng, 8, CEngine);
+                    using (GraphicsPath hp = HoodPath(hood)) Side(g, hp, hood, body);
+                    using (SolidBrush hl = new SolidBrush(Color.FromArgb(38, 255, 255, 255)))
+                        g.FillRectangle(hl, cx - hood.Width * 0.09f, hood.Y + hood.Height * 0.08f, hood.Width * 0.18f, hood.Height * 0.88f);
+                    float nose = Math.Min(hood.Height * 0.22f, hood.Width * 0.45f);
+                    if (hood.Width > 8 && hood.Height > 12)
+                        using (Pen gr = new Pen(Color.FromArgb(22, 24, 27), Math.Max(2f, hood.Width * 0.09f)))
+                            g.DrawArc(gr, hood.X + hood.Width * 0.18f, hood.Y + nose * 0.25f, hood.Width * 0.64f, Math.Max(2f, nose * 0.9f), 200, 140);
+                    float hlw = Math.Max(2.5f, hood.Width * 0.13f), hlh = Math.Max(3f, hood.Width * 0.18f);
+                    Lamp(g, new RectangleF(hood.X + hood.Width * 0.14f, hood.Y + nose * 1.05f, hlw, hlh), lamp);
+                    Lamp(g, new RectangleF(hood.Right - hood.Width * 0.14f - hlw, hood.Y + nose * 1.05f, hlw, hlh), lamp);
+                    using (Pen vp = new Pen(Dark(body, 0.5f), Math.Max(1.2f, hood.Width * 0.05f)))
+                        for (int k = 0; k < 5; k++)
+                        {
+                            float vy = hood.Y + hood.Height * (0.5f + k * 0.08f), vh = hood.Height * 0.04f;
+                            g.DrawLine(vp, hood.X + hood.Width * 0.16f, vy, hood.X + hood.Width * 0.16f, vy + vh);
+                            g.DrawLine(vp, hood.Right - hood.Width * 0.16f, vy, hood.Right - hood.Width * 0.16f, vy + vh);
+                        }
+                    float er = Math.Max(2.5f, hood.Width * 0.11f), ex = hood.Right - hood.Width * 0.3f, ey = hood.Bottom - hood.Height * 0.14f;
+                    using (SolidBrush b = new SolidBrush(Color.FromArgb(27, 29, 32))) g.FillEllipse(b, ex - er, ey - er, 2 * er, 2 * er);
+                    using (Pen p = new Pen(Color.FromArgb(154, 163, 173), 1.5f)) g.DrawEllipse(p, ex - er, ey - er, 2 * er, 2 * er);
+                    // guarda-lamas traseiros por cima de cada roda de tras (posicao real), com pisca e farolim
+                    for (int i = 0; i < n; i++)
+                    {
+                        if (wz[i] >= (minZ + maxZ) / 2) continue;
+                        float rwl = (float)(0.85 * 1.6 * sc), rww = (float)(0.38 * 1.6 * sc);
+                        float rpx = SX(wx[i]), rpy = SY(wz[i]);
+                        RectangleF fr = new RectangleF(rpx - rww / 2 - 3, rpy - rwl * 0.3f, rww + 6, rwl * 0.58f);
+                        Shade(g, fr, body, bodyHi, Math.Min(fr.Width, fr.Height) * 0.35f);
+                        float lmw = fr.Width * 0.28f, lmx = rpx < cx ? fr.X + 3 : fr.Right - 3 - lmw;
+                        Lamp(g, new RectangleF(lmx, fr.Y + 2, lmw, Math.Max(2.5f, fr.Height * 0.06f)), amber);
+                        Lamp(g, new RectangleF(lmx, fr.Bottom - 2 - Math.Max(3f, fr.Height * 0.08f), lmw, Math.Max(3f, fr.Height * 0.08f)), tail);
+                    }
+                    // cabine: estrutura, vidros, tejadilho, pilares, espelhos, farois de trabalho e pirilampo
+                    RectangleF cab = new RectangleF(cx - bodyW * 0.5f, hood.Bottom - 2, bodyW, 1.5f * m1);
+                    float arm = Math.Max(4f, cab.Width * 0.18f);
+                    using (Pen mp = new Pen(Color.FromArgb(17, 17, 17), 2.2f))
+                    {
+                        g.DrawLine(mp, cab.X + 2, cab.Y + 6, cab.X - arm, cab.Y - 3);
+                        g.DrawLine(mp, cab.Right - 2, cab.Y + 6, cab.Right + arm, cab.Y - 3);
+                    }
+                    Shade(g, new RectangleF(cab.X - arm - 4, cab.Y - 10, 8, 12), dark, Light(dark, 0.3f), 2);
+                    Shade(g, new RectangleF(cab.Right + arm - 4, cab.Y - 10, 8, 12), dark, Light(dark, 0.3f), 2);
+                    Shade(g, cab, Color.FromArgb(33, 36, 41), Color.FromArgb(70, 75, 82), 10);
+                    RectangleF win = Inset(cab, Math.Max(3f, cab.Width * 0.05f));
+                    Glass(g, win, glass, 8);
+                    RectangleF roof = Inset(cab, Math.Max(6f, Math.Min(cab.Width, cab.Height) * 0.13f));
+                    Shade(g, roof, roofC, Light(roofC, 0.4f), 8);
+                    using (SolidBrush hl = new SolidBrush(Color.FromArgb(150, 255, 255, 255))) g.FillRectangle(hl, roof.X + roof.Width * 0.1f, roof.Y + 4, roof.Width * 0.45f, 2.5f);
+                    float pil = Math.Max(3f, cab.Width * 0.07f);
+                    using (SolidBrush pb = new SolidBrush(Color.FromArgb(17, 17, 17)))
+                    {
+                        g.FillRectangle(pb, win.X, win.Y, pil, pil); g.FillRectangle(pb, win.Right - pil, win.Y, pil, pil);
+                        g.FillRectangle(pb, win.X, win.Bottom - pil, pil, pil); g.FillRectangle(pb, win.Right - pil, win.Bottom - pil, pil, pil);
+                    }
+                    float wlw = Math.Max(3f, roof.Width * 0.09f);
+                    for (int k = 0; k < 4; k++) Lamp(g, new RectangleF(roof.X + roof.Width * (0.14f + k * 0.2f), roof.Y + roof.Height * 0.08f + 3, wlw, Math.Max(2f, wlw * 0.5f)), lamp);
+                    Beacon(g, roof.Right - roof.Width * 0.2f, roof.Y + roof.Height * 0.32f, Math.Max(2.5f, cab.Width * 0.05f));
+                    // degraus e engate de tres pontos
+                    using (SolidBrush sb = new SolidBrush(dark))
+                    {
+                        g.FillRectangle(sb, cab.X - 0.18f * m1, cab.Y + cab.Height * 0.55f, 0.16f * m1, 0.35f * m1);
+                        g.FillRectangle(sb, cab.Right + 0.02f * m1, cab.Y + cab.Height * 0.55f, 0.16f * m1, 0.35f * m1);
+                    }
+                    float hy0 = cab.Bottom - 2, hy1 = cab.Bottom + 0.42f * m1;
+                    using (Pen hp2 = new Pen(Color.FromArgb(28, 30, 34), Math.Max(2f, 0.08f * m1)))
+                    {
+                        hp2.StartCap = hp2.EndCap = LineCap.Round;
+                        g.DrawLine(hp2, cx - 0.28f * m1, hy0, cx - 0.36f * m1, hy1);
+                        g.DrawLine(hp2, cx + 0.28f * m1, hy0, cx + 0.36f * m1, hy1);
+                    }
+                    using (Pen hp3 = new Pen(Color.FromArgb(70, 76, 84), Math.Max(2f, 0.07f * m1))) g.DrawLine(hp3, cx - 0.36f * m1, hy1, cx + 0.36f * m1, hy1);
+                    Shade(g, new RectangleF(cx - 0.08f * m1, hy0, 0.16f * m1, 0.2f * m1), metal, Light(metal, 0.3f), 2);
+                    break;
+                }
+                case Kind.Combine:
+                {
+                    // plataforma de corte: dentes da barra, molinete e sem-fim
+                    RectangleF header = new RectangleF(cx - (float)(halfW * sc), SY(front) + 2, (float)(2 * halfW * sc), 1.0f * m1);
+                    Shade(g, header, Color.FromArgb(178, 185, 194), Color.FromArgb(214, 219, 225), 6);
+                    using (Pen tp = new Pen(Color.FromArgb(85, 89, 95), 1.3f))
+                        for (float xx = header.X + 4; xx < header.Right - 3; xx += Math.Max(4f, 0.22f * m1)) g.DrawLine(tp, xx, header.Y + 1, xx + 1.5f, header.Y + 5);
+                    Shade(g, new RectangleF(header.X + 2, header.Y + header.Height * 0.22f, header.Width - 4, Math.Max(3f, 0.13f * m1)), Color.FromArgb(214, 52, 43), Color.FromArgb(240, 90, 80), 2);
+                    RectangleF auger = new RectangleF(header.X + 6, header.Y + header.Height * 0.55f, header.Width - 12, Math.Max(4f, 0.24f * m1));
+                    SideRect(g, auger, Color.FromArgb(125, 132, 140), 3);
+                    using (Pen fp = new Pen(Color.FromArgb(74, 79, 87), 1.4f))
+                        for (float xx = auger.X + 4; xx < auger.Right - 4; xx += Math.Max(4f, 0.25f * m1)) g.DrawLine(fp, xx, auger.Y + 1, xx + 3, auger.Bottom - 1);
+                    Shade(g, new RectangleF(cx - bodyW * 0.22f, header.Bottom - 3, bodyW * 0.44f, 10), metal, Light(metal, 0.3f), 2);
+                    RectangleF hull = new RectangleF(cx - bodyW / 2, header.Bottom + 4, bodyW, SY(back + 0.2) - header.Bottom - 4);
+                    SideRect(g, hull, body, 12);
+                    // cabine envidracada a frente, tejadilho, farois de trabalho e dois pirilampos
+                    RectangleF cab = new RectangleF(cx - bodyW * 0.36f, hull.Y + 4, bodyW * 0.72f, 1.15f * m1);
+                    Shade(g, cab, Color.FromArgb(33, 36, 41), Color.FromArgb(70, 75, 82), 9);
+                    RectangleF win = Inset(cab, Math.Max(3f, cab.Width * 0.06f));
+                    Glass(g, win, glass, 7);
+                    RectangleF roof = new RectangleF(win.X + 4, win.Y + win.Height * 0.3f, win.Width - 8, win.Height * 0.64f);
+                    Shade(g, roof, roofC, Light(roofC, 0.4f), 6);
+                    using (SolidBrush hl = new SolidBrush(Color.FromArgb(150, 255, 255, 255))) g.FillRectangle(hl, roof.X + 5, roof.Y + 4, roof.Width * 0.45f, 2.5f);
+                    float cwl = Math.Max(3f, win.Width * 0.09f);
+                    for (int k = 0; k < 4; k++) Lamp(g, new RectangleF(win.X + win.Width * (0.08f + k * 0.25f), win.Y + 3, cwl, Math.Max(2f, cwl * 0.5f)), lamp);
+                    // tremonha com duas tampas
+                    RectangleF tank = new RectangleF(cx - bodyW * 0.44f, cab.Bottom + 8, bodyW * 0.88f, hull.Height * 0.35f);
+                    Shade(g, tank, Dark(body, 0.15f), Light(body, 0.1f), 8);
+                    float lid = (tank.Width - 0.3f * m1) / 2;
+                    Shade(g, new RectangleF(tank.X + 0.06f * m1, tank.Y + 0.08f * m1, lid - 0.06f * m1, tank.Height - 0.16f * m1), Light(body, 0.22f), Light(body, 0.4f), 5);
+                    Shade(g, new RectangleF(tank.Right - lid, tank.Y + 0.08f * m1, lid - 0.06f * m1, tank.Height - 0.16f * m1), Light(body, 0.22f), Light(body, 0.4f), 5);
+                    using (SolidBrush cb2 = new SolidBrush(Color.FromArgb(42, 45, 50))) g.FillRectangle(cb2, cx - 0.08f * m1, tank.Y + 2, 0.16f * m1, tank.Height - 4);
+                    float bcr = Math.Max(2.5f, cab.Width * 0.06f);
+                    Beacon(g, cab.X + bcr, cab.Bottom + bcr + 2, bcr);
+                    Beacon(g, cab.Right - bcr, cab.Bottom + bcr + 2, bcr);
+                    // tubo de descarga recolhido do lado esquerdo
+                    SideRect(g, new RectangleF(hull.X - 0.2f * m1, tank.Y + 4, Math.Max(4f, 0.26f * m1), hull.Height * 0.5f), Color.FromArgb(154, 162, 171), 4);
+                    // motor: grelha e escape
+                    engineRect = new RectangleF(cx - bodyW * 0.36f, hull.Bottom - 1.1f * m1, bodyW * 0.72f, 0.85f * m1);
+                    Glow(g, engineRect, gEng, 8, CEngine);
+                    Fill(g, engineRect, Color.FromArgb(36, 39, 44), 6);
+                    using (Pen p = new Pen(Color.FromArgb(90, 97, 106), Math.Max(1.2f, engineRect.Height / 14f)))
+                        for (int k = 1; k < 7; k++) g.DrawLine(p, engineRect.X + 5, engineRect.Y + k * engineRect.Height / 7, engineRect.Right - 5, engineRect.Y + k * engineRect.Height / 7);
+                    float cer = Math.Max(2.5f, 0.12f * m1);
+                    using (SolidBrush b = new SolidBrush(Color.FromArgb(27, 29, 32))) g.FillEllipse(b, engineRect.Right - 3 * cer, engineRect.Y - 2.6f * cer, 2 * cer, 2 * cer);
+                    using (Pen p = new Pen(Color.FromArgb(154, 163, 173), 1.5f)) g.DrawEllipse(p, engineRect.Right - 3 * cer, engineRect.Y - 2.6f * cer, 2 * cer, 2 * cer);
+                    Lamp(g, new RectangleF(hull.X + 4, hull.Bottom - 7, Math.Max(4f, hull.Width * 0.08f), 4), tail);
+                    Lamp(g, new RectangleF(hull.Right - 4 - Math.Max(4f, hull.Width * 0.08f), hull.Bottom - 7, Math.Max(4f, hull.Width * 0.08f), 4), tail);
+                    break;
+                }
+                case Kind.Truck:
+                {
+                    RectangleF cab = new RectangleF(cx - bodyW / 2, SY(front) + 2, bodyW, 2.0f * m1);
+                    engineRect = new RectangleF(cab.X + 4, cab.Y + 4, cab.Width - 8, cab.Height * 0.45f);
+                    Glow(g, engineRect, gEng, 8, CEngine);
+                    // espelhos
+                    using (Pen mp = new Pen(Color.FromArgb(17, 17, 17), 2.2f))
+                    {
+                        g.DrawLine(mp, cab.X + 2, cab.Y + cab.Height * 0.14f, cab.X - 0.25f * m1, cab.Y + cab.Height * 0.08f);
+                        g.DrawLine(mp, cab.Right - 2, cab.Y + cab.Height * 0.14f, cab.Right + 0.25f * m1, cab.Y + cab.Height * 0.08f);
+                    }
+                    Shade(g, new RectangleF(cab.X - 0.25f * m1 - 4, cab.Y + 2, 8, Math.Max(8f, 0.3f * m1)), dark, Light(dark, 0.3f), 2);
+                    Shade(g, new RectangleF(cab.Right + 0.25f * m1 - 4, cab.Y + 2, 8, Math.Max(8f, 0.3f * m1)), dark, Light(dark, 0.3f), 2);
+                    SideRect(g, cab, body, 10);
+                    Glass(g, new RectangleF(cab.X + cab.Width * 0.08f, cab.Y + cab.Height * 0.06f, cab.Width * 0.84f, cab.Height * 0.22f), glass, 6);
+                    RectangleF roof = new RectangleF(cab.X + cab.Width * 0.1f, cab.Y + cab.Height * 0.33f, cab.Width * 0.8f, cab.Height * 0.6f);
+                    Shade(g, roof, Light(body, 0.08f), Light(body, 0.35f), 8);
+                    float mk = Math.Max(3f, roof.Width * 0.08f);
+                    for (int k = 0; k < 4; k++) Lamp(g, new RectangleF(roof.X + roof.Width * (0.12f + k * 0.21f), roof.Y + 3, mk, Math.Max(2f, mk * 0.45f)), amber);
+                    float tlw = Math.Max(5f, cab.Width * 0.14f);
+                    Lamp(g, new RectangleF(cab.X + 3, cab.Y - 1, tlw, 3.5f), lamp);
+                    Lamp(g, new RectangleF(cab.Right - 3 - tlw, cab.Y - 1, tlw, 3.5f), lamp);
+                    // reboque com nervuras, depositos e farolins
+                    RectangleF box = new RectangleF(cx - bodyW / 2, cab.Bottom + 5, bodyW, SY(back + 0.1) - cab.Bottom - 5);
+                    SideRect(g, new RectangleF(box.X - Math.Max(5f, 0.2f * m1), box.Y + 0.1f * m1, Math.Max(5f, 0.2f * m1), 0.8f * m1), Color.FromArgb(185, 192, 200), 3);
+                    SideRect(g, new RectangleF(box.Right, box.Y + 0.1f * m1, Math.Max(5f, 0.2f * m1), 0.8f * m1), Color.FromArgb(185, 192, 200), 3);
+                    SideRect(g, box, Color.FromArgb(125, 134, 145), 6);
+                    using (SolidBrush tb = new SolidBrush(Color.FromArgb(86, 94, 104))) g.FillRectangle(tb, box.X + 1, box.Y + 1, box.Width - 2, Math.Max(3f, 0.12f * m1));
+                    using (Pen p = new Pen(Color.FromArgb(75, 82, 91), Math.Max(1.5f, 0.07f * m1)))
+                        for (float yy = box.Y + 0.6f * m1; yy < box.Bottom - 4; yy += Math.Max(6f, 0.55f * m1)) g.DrawLine(p, box.X + 2, yy, box.Right - 2, yy);
+                    float blw = Math.Max(4f, box.Width * 0.1f);
+                    Lamp(g, new RectangleF(box.X + 4, box.Bottom - 6, blw, 4), tail);
+                    Lamp(g, new RectangleF(box.Right - 4 - blw, box.Bottom - 6, blw, 4), tail);
+                    break;
+                }
+                default:
+                {
+                    // carro / carrinha (e veiculos sem categoria): capo, para-brisas, tejadilho, vidro de tras e caixa
+                    RectangleF hull = new RectangleF(cx - bodyW / 2, SY(front) + 2, bodyW, SY(back + 0.1) - SY(front) - 2);
+                    engineRect = new RectangleF(hull.X + 4, hull.Y + 4, hull.Width - 8, hull.Height * 0.25f);
+                    Glow(g, engineRect, gEng, 8, CEngine);
+                    float mir = Math.Max(4f, hull.Width * 0.12f);
+                    using (Pen mp = new Pen(Color.FromArgb(17, 17, 17), 2f))
+                    {
+                        g.DrawLine(mp, hull.X + 2, hull.Y + hull.Height * 0.3f, hull.X - mir, hull.Y + hull.Height * 0.28f);
+                        g.DrawLine(mp, hull.Right - 2, hull.Y + hull.Height * 0.3f, hull.Right + mir, hull.Y + hull.Height * 0.28f);
+                    }
+                    using (GraphicsPath hp = CarPath(hull)) Side(g, hp, hull, body);
+                    using (SolidBrush hl = new SolidBrush(Color.FromArgb(32, 255, 255, 255)))
+                        g.FillRectangle(hl, cx - hull.Width * 0.07f, hull.Y + hull.Height * 0.02f, hull.Width * 0.14f, hull.Height * 0.25f);
+                    float clw = Math.Max(5f, hull.Width * 0.2f);
+                    Lamp(g, new RectangleF(hull.X + hull.Width * 0.08f, hull.Y + hull.Height * 0.02f, clw, Math.Max(3f, hull.Height * 0.015f)), lamp);
+                    Lamp(g, new RectangleF(hull.Right - hull.Width * 0.08f - clw, hull.Y + hull.Height * 0.02f, clw, Math.Max(3f, hull.Height * 0.015f)), lamp);
+                    using (GraphicsPath ws = new GraphicsPath())
+                    {
+                        float y0 = hull.Y + hull.Height * 0.25f, y1 = hull.Y + hull.Height * 0.33f;
+                        ws.AddLine(hull.X + hull.Width * 0.08f, y0 + hull.Height * 0.02f, cx, y0);
+                        ws.AddLine(cx, y0, hull.Right - hull.Width * 0.08f, y0 + hull.Height * 0.02f);
+                        ws.AddLine(hull.Right - hull.Width * 0.08f, y0 + hull.Height * 0.02f, hull.Right - hull.Width * 0.1f, y1);
+                        ws.AddLine(hull.Right - hull.Width * 0.1f, y1, hull.X + hull.Width * 0.1f, y1);
+                        ws.CloseFigure();
+                        using (LinearGradientBrush gb = new LinearGradientBrush(new RectangleF(hull.X, y0 - 1, hull.Width, y1 - y0 + 2), Light(glass, 0.35f), Dark(glass, 0.3f), 70f))
+                            g.FillPath(gb, ws);
+                    }
+                    RectangleF roof = new RectangleF(hull.X + hull.Width * 0.1f, hull.Y + hull.Height * 0.33f, hull.Width * 0.8f, hull.Height * 0.24f);
+                    Shade(g, roof, Light(body, 0.1f), Light(body, 0.35f), 8);
+                    using (SolidBrush hl = new SolidBrush(Color.FromArgb(130, 255, 255, 255))) g.FillRectangle(hl, roof.X + 5, roof.Y + 5, roof.Width * 0.4f, 2.5f);
+                    Glass(g, new RectangleF(hull.X + hull.Width * 0.12f, hull.Y + hull.Height * 0.58f, hull.Width * 0.76f, hull.Height * 0.04f), glass, 3);
+                    string all = ((f.VehicleType ?? "") + " " + (f.Category ?? "") + " " + (f.Vehicle ?? "")).ToLowerInvariant();
+                    if (kind == Kind.Car && (all.Contains("pickup") || all.Contains("pick-up") || hull.Height > hull.Width * 2.1f))
+                    {
+                        RectangleF bed = new RectangleF(hull.X + hull.Width * 0.08f, hull.Y + hull.Height * 0.64f, hull.Width * 0.84f, hull.Height * 0.33f);
+                        Fill(g, bed, Color.FromArgb(28, 31, 36), 5);
+                        using (Pen p = new Pen(Color.FromArgb(43, 47, 54), Math.Max(1.5f, bed.Width / 30f)))
+                            for (int k = 1; k < 6; k++) g.DrawLine(p, bed.X + k * bed.Width / 6, bed.Y + 4, bed.X + k * bed.Width / 6, bed.Bottom - 4);
+                    }
+                    float tw2 = Math.Max(4f, hull.Width * 0.14f);
+                    Lamp(g, new RectangleF(hull.X + hull.Width * 0.08f, hull.Bottom - 6, tw2, 4), tail);
+                    Lamp(g, new RectangleF(hull.Right - hull.Width * 0.08f - tw2, hull.Bottom - 6, tw2, 4), tail);
+                    break;
                 }
             }
 
@@ -345,19 +515,154 @@ namespace FS25RealFFB
 
         private static double Clamp1(double v) { return Ok(v) ? Math.Max(-1, Math.Min(1, v)) : 0; }
 
+        // 0.19.1: volume com luz de cima a esquerda (claro -> cor -> escuro) e contorno fino mais escuro
         private static void Shade(Graphics g, RectangleF r, Color c, Color hi, float rad)
         {
-            if (r.Width <= 1 || r.Height <= 1) return;
-            using (GraphicsPath p = Rounded(r, rad))
-            using (LinearGradientBrush b = new LinearGradientBrush(new RectangleF(r.X - 1, r.Y - 1, r.Width + 2, r.Height + 2), hi, c, LinearGradientMode.Horizontal))
+            if (r.Width <= 2 || r.Height <= 2) return;
+            using (GraphicsPath p = Rounded(r, rad)) Volume(g, p, r, c, hi);
+        }
+
+        private static void Volume(Graphics g, GraphicsPath p, RectangleF r, Color c, Color hi)
+        {
+            if (r.Width <= 2 || r.Height <= 2) return;
+            using (LinearGradientBrush b = new LinearGradientBrush(new RectangleF(r.X - 1, r.Y - 1, r.Width + 2, r.Height + 2), hi, c, 55f))
             {
                 ColorBlend cb = new ColorBlend(3);
-                cb.Colors = new Color[] { c, hi, c };
-                cb.Positions = new float[] { 0f, 0.45f, 1f };
+                cb.Colors = new Color[] { Light(hi, 0.12f), c, Dark(c, 0.35f) };
+                cb.Positions = new float[] { 0f, 0.5f, 1f };
                 b.InterpolationColors = cb;
                 g.FillPath(b, p);
             }
+            using (Pen o = new Pen(Color.FromArgb(150, Dark(c, 0.55f)), 1f)) g.DrawPath(o, p);
         }
+
+        private static void Glass(Graphics g, RectangleF r, Color c, float rad)
+        {
+            if (r.Width <= 2 || r.Height <= 2) return;
+            using (GraphicsPath p = Rounded(r, rad))
+            using (LinearGradientBrush b = new LinearGradientBrush(new RectangleF(r.X - 1, r.Y - 1, r.Width + 2, r.Height + 2), Light(c, 0.35f), Dark(c, 0.3f), 70f))
+                g.FillPath(b, p);
+        }
+
+        // capo visto de cima: mais estreito a frente, nariz arredondado
+        private static GraphicsPath HoodPath(RectangleF r)
+        {
+            GraphicsPath p = new GraphicsPath();
+            if (r.Width <= 4 || r.Height <= 8) { p.AddRectangle(r); return p; }
+            float t = r.Width * 0.09f, nose = Math.Min(r.Height * 0.22f, r.Width * 0.45f);
+            p.AddLine(r.X, r.Bottom, r.X + t, r.Y + nose);
+            p.AddBezier(r.X + t, r.Y + nose, r.X + t, r.Y + nose * 0.15f, r.X + r.Width * 0.3f, r.Y, r.X + r.Width / 2, r.Y);
+            p.AddBezier(r.X + r.Width / 2, r.Y, r.Right - r.Width * 0.3f, r.Y, r.Right - t, r.Y + nose * 0.15f, r.Right - t, r.Y + nose);
+            p.AddLine(r.Right - t, r.Y + nose, r.Right, r.Bottom);
+            p.CloseFigure();
+            return p;
+        }
+
+        // cilindro visto de cima: sombra - luz - cor - sombra, com contorno escuro
+        private static void Side(Graphics g, GraphicsPath p, RectangleF r, Color c)
+        {
+            if (r.Width <= 2 || r.Height <= 2) return;
+            using (LinearGradientBrush b = new LinearGradientBrush(new RectangleF(r.X - 1, r.Y - 1, r.Width + 2, r.Height + 2), c, c, LinearGradientMode.Horizontal))
+            {
+                ColorBlend cb = new ColorBlend(4);
+                cb.Colors = new Color[] { Dark(c, 0.35f), Light(c, 0.25f), c, Dark(c, 0.45f) };
+                cb.Positions = new float[] { 0f, 0.35f, 0.7f, 1f };
+                b.InterpolationColors = cb;
+                g.FillPath(b, p);
+            }
+            using (Pen o = new Pen(Color.FromArgb(170, Dark(c, 0.6f)), 1f)) g.DrawPath(o, p);
+        }
+
+        private static void SideRect(Graphics g, RectangleF r, Color c, float rad)
+        {
+            if (r.Width <= 2 || r.Height <= 2) return;
+            using (GraphicsPath p = Rounded(r, rad)) Side(g, p, r, c);
+        }
+
+        private static void Lamp(Graphics g, RectangleF r, Color c)
+        {
+            if (r.Width < 1 || r.Height < 1) return;
+            using (GraphicsPath p = Rounded(r, Math.Min(r.Width, r.Height) * 0.4f))
+            {
+                using (SolidBrush b = new SolidBrush(c)) g.FillPath(b, p);
+                using (Pen o = new Pen(Color.FromArgb(160, Dark(c, 0.5f)), 0.8f)) g.DrawPath(o, p);
+            }
+        }
+
+        // pirilampo laranja com brilho
+        private static void Beacon(Graphics g, float x, float y, float r)
+        {
+            if (r < 1) return;
+            using (GraphicsPath gp = new GraphicsPath())
+            {
+                gp.AddEllipse(x - r * 3, y - r * 3, r * 6, r * 6);
+                using (PathGradientBrush pb = new PathGradientBrush(gp))
+                {
+                    pb.CenterColor = Color.FromArgb(130, 255, 162, 26);
+                    pb.SurroundColors = new Color[] { Color.FromArgb(0, 255, 162, 26) };
+                    g.FillPath(pb, gp);
+                }
+            }
+            using (SolidBrush b = new SolidBrush(Color.FromArgb(255, 162, 26))) g.FillEllipse(b, x - r, y - r, 2 * r, 2 * r);
+            using (Pen p = new Pen(Color.FromArgb(150, 90, 10), 1f)) g.DrawEllipse(p, x - r, y - r, 2 * r, 2 * r);
+            using (SolidBrush b = new SolidBrush(Color.FromArgb(255, 243, 209))) g.FillEllipse(b, x - r * 0.6f, y - r * 0.6f, r * 0.6f, r * 0.6f);
+        }
+
+        // pneu: borracha com volume; agricola com garras em V que andam com o veiculo, estrada com piso liso
+        private static void Tyre(Graphics g, RectangleF r, bool agri, double off)
+        {
+            if (r.Width <= 2 || r.Height <= 2) return;
+            using (GraphicsPath p = Rounded(r, Math.Min(r.Width, r.Height) * 0.3f))
+            {
+                using (LinearGradientBrush b = new LinearGradientBrush(new RectangleF(r.X - 1, r.Y, r.Width + 2, r.Height), Color.Black, Color.Black, LinearGradientMode.Horizontal))
+                {
+                    ColorBlend cb = new ColorBlend(4);
+                    cb.Colors = new Color[] { Color.FromArgb(24, 26, 30), Color.FromArgb(64, 68, 76), Color.FromArgb(38, 41, 46), Color.FromArgb(20, 22, 25) };
+                    cb.Positions = new float[] { 0f, 0.35f, 0.7f, 1f };
+                    b.InterpolationColors = cb;
+                    g.FillPath(b, p);
+                }
+                GraphicsState s = g.Save();
+                g.SetClip(p, CombineMode.Intersect);
+                if (agri)
+                {
+                    float step = Math.Max(5f, r.Width * 0.24f);
+                    float o = (float)(((off % step) + step) % step);
+                    using (Pen lp = new Pen(Color.FromArgb(82, 88, 97), Math.Max(1.6f, r.Width * 0.13f)))
+                    {
+                        lp.StartCap = LineCap.Round; lp.EndCap = LineCap.Round;
+                        for (float y = r.Y - step + o; y < r.Bottom + step; y += step)
+                        {
+                            g.DrawLine(lp, r.X - 1, y + step * 0.55f, r.X + r.Width * 0.42f, y - step * 0.15f);
+                            g.DrawLine(lp, r.X + r.Width * 0.58f, y + step * 0.25f, r.Right + 1, y - step * 0.45f);
+                        }
+                    }
+                }
+                else
+                    using (Pen tp = new Pen(Color.FromArgb(70, 74, 82), 1f))
+                        for (float y = r.Y + 3; y < r.Bottom - 2; y += 4) g.DrawLine(tp, r.X + 2, y, r.Right - 2, y);
+                g.Restore(s);
+            }
+        }
+
+        // carro visto de cima: frente e traseira arredondadas
+        private static GraphicsPath CarPath(RectangleF r)
+        {
+            GraphicsPath p = new GraphicsPath();
+            if (r.Width <= 4 || r.Height <= 8) { p.AddRectangle(r); return p; }
+            float f = Math.Min(r.Width * 0.45f, r.Height * 0.12f), b = Math.Max(1f, Math.Min(r.Width * 0.15f, r.Height * 0.05f));
+            p.AddBezier(r.X, r.Y + f, r.X, r.Y + f * 0.2f, r.X + r.Width * 0.2f, r.Y, r.X + r.Width / 2, r.Y);
+            p.AddBezier(r.X + r.Width / 2, r.Y, r.Right - r.Width * 0.2f, r.Y, r.Right, r.Y + f * 0.2f, r.Right, r.Y + f);
+            p.AddLine(r.Right, r.Y + f, r.Right, r.Bottom - b);
+            p.AddArc(r.Right - 2 * b, r.Bottom - 2 * b, 2 * b, 2 * b, 0, 90);
+            p.AddArc(r.X, r.Bottom - 2 * b, 2 * b, 2 * b, 90, 90);
+            p.CloseFigure();
+            return p;
+        }
+
+        private static Color Light(Color c, float k) { return Color.FromArgb(c.A, (int)(c.R + (255 - c.R) * k), (int)(c.G + (255 - c.G) * k), (int)(c.B + (255 - c.B) * k)); }
+        private static Color Light(Color c, double k) { return Light(c, (float)k); }
+        private static Color Dark(Color c, float k) { return Color.FromArgb(c.A, (int)(c.R * (1 - k)), (int)(c.G * (1 - k)), (int)(c.B * (1 - k))); }
 
         private static bool Ok(double v) { return !double.IsNaN(v) && !double.IsInfinity(v); }
 

@@ -724,6 +724,25 @@ namespace FS25RealFFB.Tests
             Ok("t598: chosen drive saved and read back; unknown values ignored", s.UserModelDrive == "DirectDrive" && bad.UserModelDrive == "");
             WheelInfo wi = WheelCatalog.Find(0x044F, 0xB696, "Thrustmaster Advanced Mode Racer").WithDrive(WheelDrive.DirectDrive);
             Ok("t598: direct drive profile once chosen", !wi.GearProfile);
+
+            // 0.19.1: vehicle view colours: shop colour > brand > vehicle type
+            Ok("look: linear -> sRGB (0, 1, mid grey, out of range)", VehicleLook.ToSrgb(0) == 0 && VehicleLook.ToSrgb(1) == 255
+                && Math.Abs(VehicleLook.ToSrgb(0.214) - 128) <= 1 && VehicleLook.ToSrgb(7) == 255 && VehicleLook.ToSrgb(double.NaN) == 0);
+            Ok("look: brand names match however they are written", VehicleLook.Key("John Deere") == "JOHNDEERE" && VehicleLook.KnownBrand("Case IH") && VehicleLook.KnownBrand("CLAAS") && !VehicleLook.KnownBrand(""));
+            TelemetryFrame lf = TelemetryServer.ParseLine("RFFB|1|seq=1|act=1|vtype=tractor|cat=TRACTORSM|brand=JOHNDEERE|col=0.0284,0.2101,0.0061,cfg|vsize=2.6,5.4");
+            Ok("look: brand, shop colour and size are read from the mod", lf != null && lf.Brand == "JOHNDEERE" && Math.Abs(lf.ColG - 0.2101) < 1e-9 && lf.ColSource == "cfg"
+                && Math.Abs(lf.SizeW - 2.6) < 1e-9 && Math.Abs(lf.SizeL - 5.4) < 1e-9);
+            VehicleLook l1 = VehicleLook.Resolve(lf);
+            Ok("look: the colour chosen in the shop wins (linear game colour converted to sRGB)", l1.Source == "shop colour" && Math.Abs(l1.Body.R - 48) <= 8 && Math.Abs(l1.Body.G - 125) <= 4 && l1.Body.B <= 30);
+            TelemetryFrame lb = TelemetryServer.ParseLine("RFFB|1|seq=1|act=1|vtype=combineDrivable|cat=HARVESTERS|brand=CLAAS");
+            VehicleLook l2 = VehicleLook.Resolve(lb);
+            Ok("look: no shop colour -> the brand's colours", l2.Source == "brand CLAAS" && l2.Roof.R > 230);
+            TelemetryFrame lt = TelemetryServer.ParseLine("RFFB|1|seq=1|act=1|vtype=truck|cat=TRUCKS|brand=SOMEMOD|col=nan,0.1,0.1,cfg");
+            VehicleLook l3 = VehicleLook.Resolve(lt);
+            Ok("look: unknown brand and a broken colour -> the vehicle type colour", l3.Source.StartsWith("vehicle type") && double.IsNaN(lt.ColR));
+            TelemetryFrame lo = TelemetryServer.ParseLine("RFFB|1|seq=1|act=1|vtype=tractor");
+            Ok("look: an older mod (no look fields) still draws", lo.Brand == "" && !VehicleLook.HasShopColour(lo) && VehicleLook.Resolve(lo).Body.A == 255);
+            Ok("look: the log line says where the colour came from", VehicleLook.Describe(lf).Contains("shop colour") && VehicleLook.Describe(lf).Contains("2.6 x 5.4"));
         }
 
         private static void GpsAuthorityTest()
