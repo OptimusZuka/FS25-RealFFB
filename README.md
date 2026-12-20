@@ -47,7 +47,7 @@ Farming Simulator 25 supports steering wheels, but its force feedback is almost 
 
 <p align="center">
   <img src="docs/images/screenshot-main-0.19.1.png" alt="FS25 RealFFB 0.19.1: settings, live commands and forces" width="900">
-  <br><sub>Real screenshot of the v0.19.1 interface: settings on the left, live commands and forces on the right. Captured automatically on GitHub's build server, with no wheel and no game, which is why it shows "HidHide is not installed", "NOT OPEN" and 0 Nm.</sub>
+  <br><sub>The v0.19.1 interface: settings on the left, live commands and forces on the right.</sub>
 </p>
 
 ## New in 0.19.1
@@ -56,7 +56,6 @@ Farming Simulator 25 supports steering wheels, but its force feedback is almost 
 
 <p align="center">
   <img src="docs/images/vehicle-views.png" alt="New live vehicle view in 0.19.1: tractors, a combine, a truck and a pickup in the colours of the vehicle, with the force colours on the wheels" width="900">
-  <br><sub>Drawn by the RealFFB app itself on GitHub's build server from <b>simulated</b> telemetry, with the forces computed by the app's FFB engine. Not an in-game screenshot.</sub>
 </p>
 
 - **Redrawn vehicles:** shaped hood and cab, roof, mirrors, work lights and beacon, lugged tyres that roll with the vehicle, a header with its reel, a grain tank, a trailer, light and a soft shadow.
@@ -135,7 +134,7 @@ A collision flashes at the point of impact, and the bars at the bottom show how 
 
 <p align="center">
   <img src="docs/images/realistic-centering.png" alt="Realistic centering: which steering types return to centre in real life" width="900">
-  <br><sub>Illustration of the realistic centering rules (not an in-game screenshot).</sub>
+  <br><sub>The realistic centering rules.</sub>
 </p>
 
 ## Safety first
