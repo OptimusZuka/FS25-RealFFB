@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.19.1] - unreleased (beta)
+## [0.19.1] - 2026-12-20 (beta)
 
 ### Overview
 Fixes from your reports after 0.19.0: MOZA bases without force feedback, the telemetry mod's cost in game, the Thrustmaster T598 recognised as a belt wheel, and separate options for AI workers and GPS. Force feedback itself is unchanged.
@@ -9,6 +9,9 @@ Fixes from your reports after 0.19.0: MOZA bases without force feedback, the tel
 - **MOZA (R5, R5 Pro, R9 and every MOZA base): force feedback after a stop.** After the app stops all effects (Measure my wheel, the guided test, calibration, the safety watchdog), MOZA bases accepted the restart without any error but stayed silent. The app now reloads each effect at zero force before restarting it on MOZA bases. Found and isolated by **bricke1994** on a MOZA R9 (issue #21); matches the R5 Pro / R5 reports in issue #16. Other brands are not affected.
 - **Telemetry mod lighter in game.** The mod read its command files from disk on every frame, even on foot or parked (up to 6 ms spikes measured by **andersfriedrich73-oss**, issue #18; issue #20). Now only while driving with the input bridge on does it read at full rate (~60 per second); driving without the bridge 10 per second, on foot or in menus twice per second; on foot or in menus it only sends a sign of life. Diagnostic logging is off by default (create an empty `modSettings/FS25_RealFFB_debug.txt` to turn it on). The mod icon is now a compressed texture.
 - **Thrustmaster T598.** In Advanced Mode it reports the same USB ID as the T248/T128 and was treated as a belt wheel (issue #17). Choose **Thrustmaster T598** in Hardware > Calibrate force: the app then uses the direct drive profile and 5 Nm. The log now points this out for shared USB IDs.
+
+### Not yet confirmed in game
+- The MOZA, T598 and vehicle colour changes were built and tested on simulated data only: please report how they behave on your setup (the app log has a "Vehicle look" line saying where the colour came from).
 
 ### New
 - **New live vehicle view.** Tractors, combines, trucks and pickups are drawn again from scratch: shaped hood and cab, roof, mirrors, work lights and beacon, lugged tyres that roll with the vehicle, header with reel, grain tank, trailer, light and soft shadow. The force colours on the wheels work as before.

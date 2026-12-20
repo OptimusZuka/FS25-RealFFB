@@ -45,6 +45,7 @@ Notes: turn off the centering spring in Logitech G HUB (or Logitech Gaming Softw
 |---|---|---|---|---|---|---|---|---|---|---|
 | **T248** (Xbox/PC) | 🟠 Known issues | ➖ | ➖ | ➖ | ➖ | ⚠️ not working / mapped wrong (0.17.x); with the first native-input test build the wheel was not visible in FS25's settings during setup | ⚠️ | 🔧 not retested since the later fixes | 0.18 test build (first) | leonw0120-ux |
 | **T300 RS GT** (044F:B66E) | 🟠 Known issues | ⚠️ peak torque not published: assumed 20 Nm until set (0.19 asks) | ➖ | ➖ | ➖ | ⚠️ bindings still wrong with another device connected (0.18.0) | ➖ | ⚠️ | 0.18.0, 4 Dec 2026 | Ramza87 (also: wheels stop responding with the front loader selected, log needed) |
+| **T598** (Advanced Mode: shares 044F:B696 with the T248) | 🟠 Known issues | 🔧 0.19.1: choose "Thrustmaster T598" in Calibrate force (direct drive, 5 Nm); measurement did not reach 90°, full log needed | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | 0.19.0, Dec 2026 | martintrucker67 (issue #17) |
 | **T128** (shares 044F:B696 with the T248) | 🟠 Known issues | ✅ after setting 2 Nm by hand (🔧 0.19 asks for the torque) | ✅ | ➖ | ➖ | ✅ | ➖ | ➖ | 0.18.0, 2 Dec 2026 | guillouxcyril67-png (black square with automatic HidHide, log needed; GPS switched off by wheel movements: 🔧 fixed in 0.19) |
 
 ### MOZA
@@ -53,6 +54,7 @@ Notes: turn off the centering spring in Logitech G HUB (or Logitech Gaming Softw
 |---|---|---|---|---|---|---|---|---|---|---|
 | **R5** (346E:0004) | 🟠 Known issues | ✅ | ✅ | ✅ (brake response option added in 0.19, as requested) | 🔧 fixed in 0.18 | ✅ mostly (0.18.0) | ⚠️ rim arrows not working | 🔧 | 0.18.0, 4 Dec 2026 | Birchmachine, Easy-EZZ, Tarasovgg, dafke1305, buzzdrone8-hash (base looked off with automatic HidHide) |
 | **R5 Pro** (Bundle) | ✅ Confirmed | ✅ (works after reinstalling; 6 Nm in the catalog from 0.19) | ✅ | ➖ | ➖ | ➖ | ➖ | ➖ | 0.18.0, 5 Dec 2026 | **Muecke74** |
+| **R9** | 🟠 Known issues | 🔧 0.19.1: silent after a stop (measure, calibration, watchdog); effects now reloaded after every stop on all MOZA bases | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | 0.19.0, Dec 2026 | bricke1994 (issue #21, found the cause) |
 | **R12** | 🟠 Known issues | ⚠️ "doesn't work", no details yet | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | 0.18.0, Dec 2026 | Morken Modding (KingMods comment; asked for a compatibility report) |
 | **R3** | ⚪ Awaiting testing | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | – | an owner commented on KingMods; no log yet |
 
