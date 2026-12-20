@@ -87,6 +87,9 @@ namespace FS25RealFFB
             {
                 string url = m.Groups[1].Value;
                 string name = url.Substring(url.LastIndexOf('/') + 1);
+                // 0.19.1: only files of this repository's releases, with a plain file name (no folders, no odd characters)
+                if (!url.StartsWith("https://github.com/" + AppInfo.Repo + "/releases/download/", StringComparison.OrdinalIgnoreCase)) continue;
+                if (name.Length == 0 || name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 || name.Contains("..")) continue;
                 if (Regex.IsMatch(name, "^FS25_RealFFB_Setup_.*\\.exe$", RegexOptions.IgnoreCase)) { r.InstallerUrl = url; r.InstallerName = name; }
                 else if (name.Equals("SHA256SUMS.txt", StringComparison.OrdinalIgnoreCase)) r.SumsUrl = url;
             }

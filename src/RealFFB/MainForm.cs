@@ -499,7 +499,8 @@ namespace FS25RealFFB
             takeBox.CheckedChanged += delegate { settings.FollowTakeOver = takeBox.Checked; try { settings.Save(); } catch { } };
             flow.Controls.Add(takeBox);
             tips.SetToolTip(takeBox, L.T("Off (recommended): while the GPS or an AI worker steers, the game keeps the steering; switch it off with the game's own key. On: holding the wheel away from the GPS target for half a second asks the game to stop the GPS / AI."));
-            tips.SetToolTip(followBox, L.T("When an AI worker or the game's GPS steering drives, the wheel turns by itself to follow it. The game keeps the steering until you switch the GPS / AI off with its own key."));
+            tips.SetToolTip(followAiBox, L.T("When an AI worker or the game's GPS steering drives, the wheel turns by itself to follow it. The game keeps the steering until you switch the GPS / AI off with its own key."));
+            tips.SetToolTip(followGpsBox, L.T("When an AI worker or the game's GPS steering drives, the wheel turns by itself to follow it. The game keeps the steering until you switch the GPS / AI off with its own key."));
             for (int i = 0; i < 3; i++)
             {
                 int idx = i;

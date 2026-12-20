@@ -485,6 +485,22 @@ do
     for i = 0, 59 do R.update(20000 + i * 16, "x.xml", false) end
     loadXMLFile = realLoad; fileExists = realExists
     ok("perf: buttons file read at most ~30 Hz while driving (" .. busy .. " reads in 1 s)", busy <= 31 and busy >= 25)
-    ok("perf: buttons file read at most 2 Hz when not driving (" .. n .. " reads in 1 s)", n <= 3)
+    ok("perf: buttons file read at most ~7 Hz when not driving (" .. n .. " reads in 1 s)", n <= 8 and n >= 5)
+    ok("perf: idle read interval + app heartbeat (200 ms) stays under the stale limit", R.READ_IDLE_MS + 200 < R.STALE_MS)
 end
 
+-- 0.19.1: on foot (not driving) the app's data never looks stale between two throttled reads
+do
+    local fileQ, beat, tt, reads, staleSeen = 1000, 0, 50000, 0, false
+    R.S.nextRead = 0
+    for i = 1, 120 do                                  -- 2 s at 60 fps; the app's heartbeat bumps q every 200 ms
+        tt = tt + 16; beat = beat + 16
+        if beat >= 200 then beat = 0; fileQ = fileQ + 1 end
+        if tt >= R.S.nextRead then
+            R.S.nextRead = tt + R.READ_IDLE_MS
+            R.ingest({ q = fileQ, e = 1, v = "044F", p = "B696", n = "BUTTON_3", t = "", d = 0 }, tt); reads = reads + 1
+        end
+        if i > 15 and not R.isFresh(tt) then staleSeen = true end
+    end
+    ok("idle: app data never looks stale between reads on foot (" .. reads .. " reads in 2 s)", not staleSeen)
+end
