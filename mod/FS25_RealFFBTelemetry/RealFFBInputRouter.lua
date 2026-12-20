@@ -32,7 +32,7 @@ R.STALE_MS = 500          -- app silent for longer -> everything released
 R.REBUILD_MS = 2000       -- bindings re-read (player changed controls, mods loaded)
 R.MAX_LOG = 300           -- diagnostic lines per session
 R.DEBUG = false           -- 0.19.1: diagnostics (Tab watch) only with modSettings/FS25_RealFFB_debug.txt
-R.READ_ACTIVE_MS = 33     -- 0.19.1: buttons file read at most ~30 Hz while driving...
+R.READ_ACTIVE_MS = 30     -- 0.19.1: buttons file read at most ~30 Hz while driving (every 2nd frame at 60 fps)...
 R.READ_IDLE_MS = 150      -- ...and ~7 Hz otherwise (it was read from disk every frame). Must stay well under
                           -- STALE_MS minus the app's 200 ms heartbeat, or presses on foot would be dropped as "stale"
 

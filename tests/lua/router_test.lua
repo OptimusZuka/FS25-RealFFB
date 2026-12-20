@@ -468,8 +468,6 @@ do
     ok("tabwatch: firstDefined keeps false", R.firstDefined(false, true) == false and R.firstDefined(nil, true) == true and R.firstDefined(nil, nil) == nil)
 end
 
-print(string.format("%d lua tests, %d failures", passes + fails, fails))
-return fails
 
 -- 0.19.1: diagnostics off by default; the buttons file is not read every frame
 do
@@ -504,3 +502,6 @@ do
     end
     ok("idle: app data never looks stale between reads on foot (" .. reads .. " reads in 2 s)", not staleSeen)
 end
+
+print(string.format("%d lua tests, %d failures", passes + fails, fails))
+return fails
