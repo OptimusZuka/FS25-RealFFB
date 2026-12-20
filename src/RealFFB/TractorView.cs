@@ -199,6 +199,9 @@ namespace FS25RealFFB
                 // piso (verde) por baixo, direcao (azul) no contorno das rodas que viram
                 if (contact) Glow(g, wr, gTex * 0.9, 9, CGround);
                 if (steered) Glow(g, wr, gSteer * 0.6, 5, CSteer);
+                // 0.19.1: pancada nessa roda como halo por baixo do pneu (por cima escondia o pneu)
+                float lvl = (float)Math.Min(1.0, gWheel[i]);
+                if (lvl > 0.02) Glow(g, wr, lvl * 0.8, 6, CSusp);
                 Tyre(g, wr, agri, groundOff);
                 bool lit = steered && gSteer > 0.05;
                 using (Pen p = new Pen(lit ? Mix(Color.FromArgb(150, 158, 170), CSteer, gSteer) : Color.FromArgb(12, 13, 15), lit ? 2.6f : 1.2f))
@@ -217,12 +220,8 @@ namespace FS25RealFFB
                 float bx = px + side * (ww / 2 + 5) - (side < 0 ? 4 : 0);
                 float bh = wl;
                 using (SolidBrush b = new SolidBrush(Color.FromArgb(60, CSusp))) g.FillRectangle(b, bx, py - bh / 2, 4, bh);
-                float lvl = (float)Math.Min(1.0, gWheel[i]);
                 if (lvl > 0.02)
-                {
                     using (SolidBrush b = new SolidBrush(CSusp)) g.FillRectangle(b, bx, py + bh / 2 - bh * lvl, 4, bh * lvl);
-                    Glow(g, new RectangleF(px - ww / 2, py - wl / 2, ww, wl), lvl * 0.8, 5, CSusp);
-                }
             }
 
             // carrocaria por categoria (desenhos originais e genericos; so as cores vem do veiculo)

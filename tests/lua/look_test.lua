@@ -40,5 +40,5 @@ ok("look: brand names cannot break the line", string.find((function()
     g_brandManager = { getBrandByIndex = function() return { name = "A|B=C" } end }
     local r = look({ configFileName = "x" }); g_storeManager = nil; g_brandManager = nil; return r end)(), "brand=A B C", 1, true) ~= nil)
 
-print(string.format("%d look tests, %d failures", passes + fails, fails))
+print(string.format("%d lua tests (vehicle look), %d failures", passes + fails, fails))
 return fails
