@@ -21,6 +21,13 @@ jobs:
           Start-Process -FilePath dist\app\RealFFB.exe -ArgumentList '--readme-shots', "$PWD\shots" -Wait
           Get-ChildItem shots
           if (Test-Path shots\error.txt) { Get-Content shots\error.txt; exit 1 }
+      - name: Images into the log (base64, so they can be read where artifacts cannot be downloaded)
+        shell: pwsh
+        run: |
+          Get-ChildItem shots\vehicle-view-*.png | ForEach-Object {
+            $b = [Convert]::ToBase64String([IO.File]::ReadAllBytes($_.FullName))
+            for ($i = 0; $i -lt $b.Length; $i += 4000) { Write-Output ("SHOT|" + $_.Name + "|" + $b.Substring($i, [Math]::Min(4000, $b.Length - $i))) }
+          }
       - uses: actions/upload-artifact@v4
         with:
           name: vehicle-shots
