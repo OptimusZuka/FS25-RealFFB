@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <a href="../../releases/tag/v0.19.0"><b>⬇ Download v0.19.0 (beta)</b></a> ·
+  <a href="../../releases/tag/v0.19.1"><b>⬇ Download v0.19.1 (beta)</b></a> ·
   <a href="https://optimuszuka.itch.io/fs25-realffb">🎮 Also on itch.io</a> ·
   <a href="docs/INSTALL.md">Installation guide</a> ·
   <a href="docs/COMPATIBILITY.md">Supported wheels</a> ·
@@ -46,9 +46,27 @@ Farming Simulator 25 supports steering wheels, but its force feedback is almost 
 **FS25 RealFFB** creates the force feedback outside the game. A small mod reads what your vehicle is doing every frame, and a Windows app turns that into real forces at your wheel, the way racing sims and truck simulators do it.
 
 <p align="center">
-  <img src="docs/images/screenshot-main-0.19.png" alt="FS25 RealFFB 0.19: settings, live commands and forces" width="900">
-  <br><sub>Real screenshot of the v0.19 interface: settings on the left, live commands and forces on the right. Captured automatically on GitHub's build server, with no wheel and no game, which is why it shows "HidHide is not installed", "NOT OPEN" and 0 Nm.</sub>
+  <img src="docs/images/screenshot-main-0.19.1.png" alt="FS25 RealFFB 0.19.1: settings, live commands and forces" width="900">
+  <br><sub>Real screenshot of the v0.19.1 interface: settings on the left, live commands and forces on the right. Captured automatically on GitHub's build server, with no wheel and no game, which is why it shows "HidHide is not installed", "NOT OPEN" and 0 Nm.</sub>
 </p>
+
+## New in 0.19.1
+
+**A new live vehicle view, in the colours of the vehicle you drive**, and fixes for the problems you reported after 0.19.0.
+
+<p align="center">
+  <img src="docs/images/vehicle-views.png" alt="New live vehicle view in 0.19.1: tractors, a combine, a truck and a pickup in the colours of the vehicle, with the force colours on the wheels" width="900">
+  <br><sub>Drawn by the RealFFB app itself on GitHub's build server from <b>simulated</b> telemetry, with the forces computed by the app's FFB engine. Not an in-game screenshot.</sub>
+</p>
+
+- **Redrawn vehicles:** shaped hood and cab, roof, mirrors, work lights and beacon, lugged tyres that roll with the vehicle, a header with its reel, a grain tank, a trailer, light and a soft shadow.
+- **The colours of your vehicle:** the base colour you chose in the game's shop; if the vehicle has none, the brand's usual colours (John Deere, Case IH, Fendt, Claas, New Holland, Massey Ferguson, Kubota and more); otherwise a colour per vehicle type. Only colours: no logos.
+- **MOZA bases** (R5, R5 Pro, R9 and the others): force feedback no longer disappears after a calibration, a wheel measurement or a safety stop. Found by **bricke1994** on an R9.
+- **Lighter mod in game:** the mod no longer reads its files from disk on every frame, and its diagnostic logging is off by default. Reported with measurements by **andersfriedrich73-oss**.
+- **Thrustmaster T598:** in Advanced Mode it reports the same USB ID as the T248, so the app cannot tell them apart. Choose it in **Hardware → Calibrate force** to get the direct drive profile and 5 Nm.
+- **AI workers and GPS** are now two separate "wheel follows" options (requested by **Muecke74**).
+
+> The MOZA, T598 and vehicle colour changes are built and tested on simulated data. If something behaves differently on your setup, please [open an issue](../../issues) with the app log: the line **"Vehicle look"** says where the colour of your vehicle came from.
 
 ## New in 0.19
 
@@ -64,7 +82,7 @@ Farming Simulator 25 supports steering wheels, but its force feedback is almost 
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/images/screenshot-pedals.png" alt="Steering and pedals page: Detect, Invert per pedal and Brake response"><br><sub><b>Steering and pedals:</b> Detect each pedal, Invert, Brake response.</sub></td>
+    <td width="50%"><img src="docs/images/screenshot-pedals.png" alt="Steering and pedals page: Detect, Invert per pedal and Brake response"><br><sub><b>Steering and pedals:</b> Detect each pedal, Invert, Brake response, and (0.19.1) separate "follows AI workers" and "follows GPS steering".</sub></td>
     <td width="50%"><img src="docs/images/screenshot-buttons.png" alt="Buttons page: how to change a binding, and Set up the wheel buttons in FS25 at the top"><br><sub><b>Buttons:</b> changing a binding is now the first thing on the page.</sub></td>
   </tr>
 </table>
@@ -87,12 +105,18 @@ Full notes: [CHANGELOG](CHANGELOG.md) · Known issues: [KNOWN-ISSUES.md](docs/KN
 
 ## Live vehicle view
 
-The app draws the vehicle you are driving, seen from above, with each wheel in the position the game reports. Every part lights up where the force at your wheel comes from: **blue** steering and centering, **orange** suspension bumps on that exact wheel, **green** the ground surface under the tyres, **red** the engine. A collision flashes at the point of impact. The bars at the bottom show how strong each one is right now.
+The app draws the vehicle you are driving, seen from above, with each wheel in the position the game reports and the front wheels turning with the steering. Every part lights up where the force at your wheel comes from:
 
-<p align="center">
-  <img src="docs/images/vehicle-views.png" alt="Live vehicle view for a tractor, a combine harvester, a truck and a pickup, showing where each force comes from" width="900">
-  <br><sub>Drawn by the RealFFB app itself from <b>simulated</b> telemetry (a tractor and a combine in a field, a truck on the road, a pickup on gravel, with a pothole under one wheel), with the forces computed by the app's FFB engine. Not an in-game screenshot. Generated automatically on GitHub's build server.</sub>
-</p>
+| Colour | Force | Where you see it |
+|---|---|---|
+| 🔵 **Blue** | steering and centering | outline of the wheels that steer |
+| 🟠 **Orange** | suspension bumps | the bar next to that exact wheel, and a halo under it |
+| 🟢 **Green** | ground surface | a glow under the tyres touching the ground |
+| 🔴 **Red** | engine | a glow under the hood (or the engine of the combine) |
+
+A collision flashes at the point of impact, and the bars at the bottom show how strong each force is right now. The **Pin vehicle** button opens a small window with the same drawing that you can keep over the game.
+
+**Where the colours come from (0.19.1).** When you get into a vehicle, the mod reads its brand, the base colour chosen in the shop and its size, and the app paints the drawing in that order of preference: **shop colour → brand colours → vehicle type colour**. A vehicle from a mod with an unknown brand and no colour option gets the colour of its type. The app log has one line per vehicle, for example `Vehicle look: JOHNDEERE - colour #307D12 from the shop colour`.
 
 ## What you feel
 
@@ -102,8 +126,8 @@ The app draws the vehicle you are driving, seen from above, with each wheel in t
 | 🔑 **Engine start** | The wheel reacts the moment you turn the key: starter-motor pulses, a short rock when the engine catches, then idle vibration that follows RPM and load. Strong in tractors, light in trucks and pickups, with its own slider. |
 | 🌾 **Terrain** | Tarmac, dirt, grass and fields each feel different. On the road you feel the hum of the agricultural tyres. |
 | 🕳️ **Bumps and impacts** | Suspension bumps, potholes and collisions reach the wheel with the right strength. |
-| 🤖 **AI and GPS steering** | The wheel turns by itself while an AI worker or the GPS steers. Turn it firmly against them and the vehicle is yours again. |
-| 🚜 **Live vehicle view** | A top-down drawing lights up where each force comes from, with a compact "Pin vehicle" window to keep over the game. |
+| 🤖 **AI and GPS steering** | The wheel can turn by itself while an AI worker or the GPS steers (two separate options from 0.19.1). The game keeps the steering until you switch the GPS or the worker off with the game's own key; taking over by turning the wheel is an advanced option, off by default. |
+| 🚜 **Live vehicle view** | A top-down drawing of your vehicle, in its own colours, lights up where each force comes from, with a compact "Pin vehicle" window to keep over the game. |
 | 🎚️ **Per-vehicle profiles** | Every tractor or machine keeps its own tuning, switched automatically when you change vehicle. |
 | 🎮 **Other controllers untouched** | Button boxes, throttle quadrants and shifters keep working directly in the game. |
 | 🌍 **4 languages** | English, Portuguese (Brazil), Spanish and French, in the app and in the installer. |
@@ -132,8 +156,8 @@ FS25 RealFFB talks to the wheel through standard **DirectInput** force feedback,
 |---|---|
 | ✅ **Confirmed working** | Fanatec **CSL DD 8 Nm** · Logitech **G920** (incl. native button input) · Logitech **G29** · Logitech **MOMO Racing** (0.19) · MOZA **R5 Pro** |
 | 🟡 **Partially tested** (force feedback confirmed) | Logitech **G27** |
-| 🟠 **Known issues** (reports open) | MOZA **R5** (rim arrows) · MOZA **R12** (no details yet) · Thrustmaster **T128**, **T248**, **T300 RS GT** · CAMMUS **C5** (no force feedback yet) |
-| 📄 **Profile only, not tested yet** | Fanatec GT DD Pro, Podium, ClubSport, CSL Elite · Logitech G923, G PRO, G25, Driving Force GT · Thrustmaster T150 to T818 · MOZA R3, R9, R16, R21 · Simucube 2 · Simagic · Asetek, VRS |
+| 🟠 **Known issues** (reports open) | MOZA **R5** (rim arrows; force after a stop fixed in 0.19.1) · MOZA **R9** (force after a stop: fixed in 0.19.1, to be confirmed) · MOZA **R12** (no details yet) · Thrustmaster **T128**, **T248**, **T598** (choose the model: 0.19.1), **T300 RS GT** · CAMMUS **C5** (no force feedback yet) |
+| 📄 **Profile only, not tested yet** | Fanatec GT DD Pro, Podium, ClubSport, CSL Elite · Logitech G923, G PRO, G25, Driving Force GT · Thrustmaster T150 to T818 · MOZA R3, R16, R21 · Simucube 2 · Simagic · Asetek, VRS |
 | ❌ **Not supported** | Logitech TRUEFORCE (proprietary SDK; normal force feedback still works) |
 
 Per wheel and per feature (force feedback, pedals, clutch, buttons, D-pad, native input), with testers: **[Compatibility](docs/COMPATIBILITY.md)**.
@@ -144,11 +168,22 @@ Own a wheel that is not confirmed yet? Open the app → **Hardware** → **Measu
 
 ## Install
 
-1. Open the **[latest release (v0.19.0)](../../releases/tag/v0.19.0)** and download `FS25_RealFFB_Setup_0.19.0.exe`.
+1. Open the **[latest release (v0.19.1)](../../releases/tag/v0.19.1)** and download `FS25_RealFFB_Setup_0.19.1.exe`.
    You can also download the same installer from [itch.io](https://optimuszuka.itch.io/fs25-realffb).
 2. Run it and follow the steps. The installer finds the game, installs HidHide and sets up your wheel by itself. Then unplug and replug the wheel's USB cable once.
 3. Open the **FS25 RealFFB** shortcut. It starts the app and the game.
 4. In the game, enable the **Real FFB Telemetry** mod in your savegame.
+
+> **Official downloads** are only on [GitHub](../../releases), [itch.io](https://optimuszuka.itch.io/fs25-realffb) and [KingMods](https://www.kingmods.net/en/fs25/mods/85080/realffb-real-force-feedback). Other mod sites re-upload the files without checking them: compare the SHA-256 with the release if you got it elsewhere.
+
+### Your first drive
+
+1. **Open the app first, then the game** (the shortcut does both). The app shows **NOT OPEN** until it has the wheel, and **FS25 connected** once the mod talks to it.
+2. **Torque of your wheel:** if the app does not know your base, it asks once. Choose your model in **Hardware → Calibrate force** (or type its peak torque). A wrong, too high value makes every force weaker.
+3. **Get into a vehicle.** The forces start when you drive; on foot or in the menus the wheel is quiet.
+4. **Tune to taste** on the main page: *Force multiplier* for overall strength, *Maximum force* as the safety ceiling, and the sliders **Centering**, **Surface**, **Bumps** and **Engine**. Every vehicle keeps its own settings.
+5. **Buttons:** the bindings you already have in FS25 keep working. A button that does nothing? **Buttons → Learn Buttons & Pedals**.
+6. **Something wrong?** Press **STOP** or **Esc** to cut every force, then **Create diagnostic report** and attach it to an [issue](../../issues).
 
 Nothing to compile, no Python, no Visual Studio. The installer:
 - needs administrator rights only for HidHide, which is a driver;
@@ -169,15 +204,16 @@ Nothing to compile, no Python, no Visual Studio. The installer:
   <img src="docs/architecture.svg" alt="Architecture: mod in FS25, RealFFB.exe and the wheel" width="900">
 </p>
 
-1. **The mod** (`FS25_RealFFBTelemetry`) reads speed, mass, surface, suspension, engine state, steering type and steering angle. It sends them to the app through a local Windows pipe.
-2. **RealFFB.exe** computes the forces in newton-metres and sends them to the wheel through DirectInput in exclusive mode: speed-dependent centering, damping and friction, bumps, surface texture and engine vibration.
-3. **Wheel buttons** go back the other way: the app reads them and the mod hands them to FS25's own controls.
+1. **The mod** (`FS25_RealFFBTelemetry`) runs inside FS25 and reads the vehicle you drive: speed, mass, surface, suspension, engine, steering type and angle, and (0.19.1) its brand, colour and size. It sends them to the app through a local Windows pipe, up to ~120 times per second while you drive and only a sign of life when you are on foot or in a menu.
+2. **RealFFB.exe** computes the forces in newton-metres and sends them to the wheel through DirectInput in exclusive mode: speed-dependent centering, damping and friction, bumps, surface texture and engine vibration. The sum never goes above your *Maximum force*.
 
 <p align="center">
   <img src="docs/assets/ffb-sources.svg" alt="Where the forces come from: FS25 telemetry, the app's force sources, and the DirectInput effects sent to the wheel" width="900">
 </p>
-3. **HidHide** ([Nefarius](https://github.com/nefarius/HidHide)) hides the wheel from the game, so only RealFFB.exe controls its force feedback. When the app closes, the wheel works normally in other games again.
-4. **The command bridge** passes your steering and pedals back to the game through a small local file that the mod reads every frame.
+
+3. **HidHide** ([Nefarius](https://github.com/nefarius/HidHide)) hides the wheel from the game, so only RealFFB.exe controls its force feedback and the game cannot override it. When the app closes, the wheel works normally in other games again.
+4. **The command bridge** passes your steering and pedals back to the game through a small local file that the mod reads (about 60 times per second while you drive with it, far less otherwise).
+5. **Wheel buttons** go the same way: the app reads them and the mod hands them to FS25's own controls, so the game decides what each button does in each situation.
 
 ## FAQ
 
