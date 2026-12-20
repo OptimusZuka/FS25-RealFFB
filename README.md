@@ -153,10 +153,10 @@ FS25 RealFFB talks to the wheel through standard **DirectInput** force feedback,
 
 | Status | Wheels |
 |---|---|
-| ✅ **Confirmed working** | Fanatec **CSL DD 8 Nm** · Logitech **G920** (incl. native button input) · Logitech **G29** · Logitech **MOMO Racing** (0.19) · MOZA **R5 Pro** |
-| 🟡 **Partially tested** (force feedback confirmed) | Logitech **G27** |
-| 🟠 **Known issues** (reports open) | MOZA **R5** (rim arrows; force after a stop fixed in 0.19.1) · MOZA **R9** (force after a stop: fixed in 0.19.1, to be confirmed) · MOZA **R12** (no details yet) · Thrustmaster **T128**, **T248**, **T598** (choose the model: 0.19.1), **T300 RS GT** · CAMMUS **C5** (no force feedback yet) |
-| 📄 **Profile only, not tested yet** | Fanatec GT DD Pro, Podium, ClubSport, CSL Elite · Logitech G923, G PRO, G25, Driving Force GT · Thrustmaster T150 to T818 · MOZA R3, R16, R21 · Simucube 2 · Simagic · Asetek, VRS |
+| ✅ **Confirmed working** | Fanatec **CSL DD 8 Nm** · Logitech **G920** (incl. native button input) · Logitech **G29** · Logitech **MOMO Racing** · MOZA **R5** · MOZA **R5 Pro** · Thrustmaster **T128** |
+| 🔵 **Force feedback reported working** | Logitech **G27** · MOZA **R9** (with the 0.19.1 fix) · Thrustmaster **T300 RS GT** (button bindings still wrong with other devices) |
+| 🟠 **Known issues** (reports open) | Thrustmaster **T248** (buttons), **T598** (choose the model in 0.19.1; measurement to retest) · MOZA **R12** (no details yet) · CAMMUS **C5** (no force feedback yet) |
+| 📄 **Profile only, not tested yet** | Fanatec GT DD Pro, Podium, ClubSport, CSL Elite · Logitech G923, G PRO, G25, Driving Force GT · Thrustmaster T150, TX, T500 RS, T-GT, TS-XW, TS-PC, T818 · MOZA R3, R16, R21 · Simucube 2 · Simagic · Asetek, VRS |
 | ❌ **Not supported** | Logitech TRUEFORCE (proprietary SDK; normal force feedback still works) |
 
 Per wheel and per feature (force feedback, pedals, clutch, buttons, D-pad, native input), with testers: **[Compatibility](docs/COMPATIBILITY.md)**.
