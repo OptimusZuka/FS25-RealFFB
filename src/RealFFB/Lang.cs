@@ -150,6 +150,8 @@ namespace FS25RealFFB
             "following AI steering", "seguindo a direção da IA", "siguiendo la dirección de la IA", "suit la direction de l'IA",
             "following GPS steering", "seguindo a direção do GPS", "siguiendo la dirección del GPS", "suit la direction du GPS",
             "Wheel follows AI workers and GPS steering", "Volante segue o trabalhador de IA e o GPS", "El volante sigue al trabajador de IA y al GPS", "Le volant suit l'ouvrier IA et le GPS",
+            "Wheel follows AI workers", "Volante segue o trabalhador de IA", "El volante sigue al trabajador de IA", "Le volant suit l'ouvrier IA",
+            "Wheel follows GPS steering", "Volante segue o GPS", "El volante sigue al GPS", "Le volant suit le GPS",
             "When an AI worker or the game's GPS steering drives, the wheel turns by itself. Hold or turn the wheel firmly to take control: the AI worker is dismissed and the GPS switched off.", "Quando um trabalhador de IA ou o GPS do jogo dirige, o volante gira sozinho. Segure ou gire o volante com firmeza para assumir o controle: o trabalhador é dispensado e o GPS desligado.", "Cuando un trabajador de IA o el GPS del juego conduce, el volante gira solo. Sujeta o gira el volante con firmeza para tomar el control: el trabajador se despide y el GPS se apaga.", "Quand un ouvrier IA ou le GPS du jeu conduit, le volant tourne tout seul. Tenez ou tournez fermement le volant pour reprendre la main : l'ouvrier est renvoyé et le GPS coupé.",
             "Throttle", "Acelerador", "Acelerador", "Accélérateur",
             "Brake", "Freio", "Freno", "Frein",

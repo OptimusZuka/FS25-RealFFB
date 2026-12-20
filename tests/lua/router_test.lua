@@ -410,6 +410,7 @@ ok("helpers: button inputs only", R.isButtonInput({ "BUTTON_7", "BUTTON_1" }) an
 
 -- 0.19: Tab watch (diagnostics only)
 do
+    R.DEBUG = true   -- 0.19.1: the Tab watch only runs with diagnostics on
     local lines = {}
     local realPrint = print
     local function capture(f)
@@ -469,3 +470,21 @@ end
 
 print(string.format("%d lua tests, %d failures", passes + fails, fails))
 return fails
+
+-- 0.19.1: diagnostics off by default; the buttons file is not read every frame
+do
+    R.DEBUG = false
+    local n = 0
+    local realLoad = loadXMLFile
+    local realExists = fileExists
+    fileExists = function() return true end
+    loadXMLFile = function() n = n + 1; return 0 end   -- 0 = could not open: counted, nothing ingested
+    for i = 0, 59 do R.update(10000 + i * 16, "x.xml", true) end   -- ~1 s of frames at 60 fps
+    local busy = n
+    n = 0
+    for i = 0, 59 do R.update(20000 + i * 16, "x.xml", false) end
+    loadXMLFile = realLoad; fileExists = realExists
+    ok("perf: buttons file read at most ~30 Hz while driving (" .. busy .. " reads in 1 s)", busy <= 31 and busy >= 25)
+    ok("perf: buttons file read at most 2 Hz when not driving (" .. n .. " reads in 1 s)", n <= 3)
+end
+

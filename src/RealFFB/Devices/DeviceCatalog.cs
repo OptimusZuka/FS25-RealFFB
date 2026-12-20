@@ -14,6 +14,9 @@ namespace FS25RealFFB
     internal sealed class DeviceQuirks
     {
         public bool StopAllOnOpen, AutocenterOffEachAcquire, SpringFloor1;
+        // 0.19.1 (issues #16, #21): after Stop + DISFFC_STOPALL, MOZA bases accept Start() and SetParameters() without an
+        // error but stay silent. The effects are unloaded and downloaded again (at zero force) before they restart.
+        public bool ReloadAfterStop;
         public int SpringBoost;
 
         public static DeviceQuirks Parse(string s)
@@ -32,6 +35,7 @@ namespace FS25RealFFB
                     case "StopAllOnOpen": q.StopAllOnOpen = true; break;
                     case "AutocenterOffEachAcquire": q.AutocenterOffEachAcquire = true; break;
                     case "SpringFloor1": q.SpringFloor1 = true; break;
+                    case "ReloadAfterStop": q.ReloadAfterStop = true; break;
                     case "SpringBoost": { int n; if (int.TryParse(v, out n)) q.SpringBoost = Math.Max(0, Math.Min(10000, n)); } break;
                 }
             }
@@ -43,6 +47,7 @@ namespace FS25RealFFB
             List<string> p = new List<string>();
             if (StopAllOnOpen) p.Add("StopAllOnOpen");
             if (AutocenterOffEachAcquire) p.Add("AutocenterOffEachAcquire");
+            if (ReloadAfterStop) p.Add("ReloadAfterStop");
             if (SpringFloor1) p.Add("SpringFloor1");
             if (SpringBoost > 0) p.Add("SpringBoost=" + SpringBoost);
             return p.Count == 0 ? "none" : string.Join(",", p.ToArray());

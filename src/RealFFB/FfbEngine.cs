@@ -475,7 +475,8 @@ namespace FS25RealFFB
 
         private void ApplyFollow(TelemetryFrame f, ForceRequest o, Settings s, double dt)
         {
-            bool auto = s.FollowAuto && f.Auto != 0 && Ok(f.Steer) && Ok(WheelPos) && gain > 0.01;
+            bool want = f.Auto == 1 ? s.FollowAi : (f.Auto == 2 ? s.FollowGps : false);   // 0.19.1: AI and GPS separately
+            bool auto = want && f.Auto != 0 && Ok(f.Steer) && Ok(WheelPos) && gain > 0.01;
             if (!auto)
             {
                 Following = false; TakeOver = false; followOverride = false; followTgt = double.NaN; followFar = 0; followClearT = 0; followAge = 0;

@@ -31,6 +31,9 @@ R.EXCLUDED = {
 R.STALE_MS = 500          -- app silent for longer -> everything released
 R.REBUILD_MS = 2000       -- bindings re-read (player changed controls, mods loaded)
 R.MAX_LOG = 300           -- diagnostic lines per session
+R.DEBUG = false           -- 0.19.1: diagnostics (Tab watch) only with modSettings/FS25_RealFFB_debug.txt
+R.READ_ACTIVE_MS = 33     -- 0.19.1: buttons file read at most ~30 Hz while driving...
+R.READ_IDLE_MS = 500      -- ...and 2 Hz otherwise (it was read from disk every frame)
 
 -- status for the app (telemetry field irt): >0 number of wheel bindings routed, 0 none found,
 -- -1 off, -2 wheel visible to FS25 (the game reads it itself), -3 game API missing, -4 no data from the app
@@ -701,7 +704,7 @@ local function tabSnapshot(ib)
     return table.concat(parts, " | ")
 end
 
-local function twPrint(s) print("[RealFFB] tabwatch " .. s) end
+local function twPrint(s) if R.DEBUG then print("[RealFFB] tabwatch " .. s) end end
 
 -- a vehicle-switch attempt (keyboard Tab or a routed wheel button)
 function R.tabAttempt(source, nowMs)
@@ -764,11 +767,14 @@ local function tabWatchSafe(nowMs)
 end
 
 -- called by RealFFBTelemetry:update every frame (never on a dedicated server)
-function R.update(nowMs, path)
+function R.update(nowMs, path, driving)
     R.nowMs = nowMs
-    tabWatchSafe(nowMs)
-    local f = readFile(path)
-    if f ~= nil then R.ingest(f, nowMs) end
+    if R.DEBUG then tabWatchSafe(nowMs) end
+    if path ~= nil and nowMs >= (S.nextRead or 0) then
+        S.nextRead = nowMs + ((driving ~= false) and R.READ_ACTIVE_MS or R.READ_IDLE_MS)
+        local f = readFile(path)
+        if f ~= nil then R.ingest(f, nowMs) end
+    end
     local ib = g_inputBinding
     if not S.enabled then R.status = -1; return end
     if not R.isFresh(nowMs) then

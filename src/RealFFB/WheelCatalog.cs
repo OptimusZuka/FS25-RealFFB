@@ -19,6 +19,9 @@ namespace FS25RealFFB
 
         // engrenagens e correia tem atrito interno e nao tem o Natural Damper das bases Fanatec DD
         public bool GearProfile { get { return Drive != WheelDrive.DirectDrive; } }
+
+        // 0.19.1: same model data with another drive (the user chose the model for a shared USB ID)
+        public WheelInfo WithDrive(WheelDrive d) { return new WheelInfo(Model, PeakNm, d, Known, Validation, Notes); }
     }
 
     internal static class WheelCatalog

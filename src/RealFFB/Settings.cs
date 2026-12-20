@@ -55,7 +55,10 @@ namespace FS25RealFFB
         public double ReturnSpeed = 1.0;   // 0.16: velocidade do regresso ao centro (1 = modelo base; 0,5..2)
         public double SteerSens = 1.0;     // 1.0 = rotacao total da base = esbarro total do trator
         public bool SteerInvert = false;
-        public bool FollowAuto = true;     // 0.11: o volante segue a IA / o GPS do jogo
+        public bool FollowAuto = true;     // 0.11: o volante segue a IA / o GPS do jogo (0.19.1: so para migrar)
+        // 0.19.1 (issue #19): separate options. Files from before 0.19.1 only have FollowAuto: both take its value.
+        public bool FollowAi = true, FollowGps = true;
+        private bool followSplitRead;
         public bool RealisticCentering = false;   // 0.12: sem centragem nos veiculos que na vida real nao centram
         public int[] PedalAxis = { -1, -1, -1 };       // acelerador, travao, embraiagem (-1 = nenhum)
         public int[] PedalRel = { 0, 0, 0 };           // valor com o pedal solto
@@ -71,6 +74,7 @@ namespace FS25RealFFB
         // 0.15: modelo confirmado pelo utilizador para um volante que a app nao identifica sozinha (gravado)
         public string UserModel = "", UserModelDevice = "";
         public double UserModelPeakNm;
+        public string UserModelDrive = "";   // 0.19.1: drive of the model chosen by the user (DirectDrive | Belt | Gear), "" = catalog
 
         // 0.15: pico usado nos calculos: o configurado, mas nunca acima do pico do hardware identificado
         // (ultima linha de defesa: mesmo que BaseNm venha errado de um ficheiro, perfil ou migracao).
@@ -165,6 +169,7 @@ namespace FS25RealFFB
             sb.AppendLine("UserModel=" + UserModel);
             sb.AppendLine("UserModelDevice=" + UserModelDevice);
             sb.AppendLine("UserModelPeakNm=" + UserModelPeakNm.ToString(c));
+            sb.AppendLine("UserModelDrive=" + UserModelDrive);
             sb.AppendLine("OutputMode=" + OutputMode);
             sb.AppendLine("ProbeDevice=" + ProbeDevice);
             sb.AppendLine("ProbeConstSign=" + ProbeConstSign.ToString(c));
@@ -194,7 +199,9 @@ namespace FS25RealFFB
             sb.AppendLine("SteerSens=" + SteerSens.ToString(c));
             sb.AppendLine("ReturnSpeed=" + ReturnSpeed.ToString(c));
             sb.AppendLine("SteerInvert=" + (SteerInvert ? "1" : "0"));
-            sb.AppendLine("FollowAuto=" + (FollowAuto ? "1" : "0"));
+            sb.AppendLine("FollowAuto=" + (FollowAi || FollowGps ? "1" : "0"));
+            sb.AppendLine("FollowAi=" + (FollowAi ? "1" : "0"));
+            sb.AppendLine("FollowGps=" + (FollowGps ? "1" : "0"));
             sb.AppendLine("RealisticCentering=" + (RealisticCentering ? "1" : "0"));
             for (int i = 0; i < 3; i++)
                 sb.AppendLine("Pedal" + i + "=" + PedalAxis[i] + ";" + PedalRel[i] + ";" + PedalFull[i]);
@@ -234,6 +241,7 @@ namespace FS25RealFFB
                         case "EngineStart": if (isNum) s.EngineStart = Clamp01(d); break;
                         case "UserModel": s.UserModel = v; break;
                         case "UserModelDevice": s.UserModelDevice = v; break;
+                        case "UserModelDrive": s.UserModelDrive = v == "DirectDrive" || v == "Belt" || v == "Gear" ? v : ""; break;
                         case "UserModelPeakNm": if (isNum) s.UserModelPeakNm = Math.Max(0, Math.Min(TorqueLimits.GenericCeilingNm, d)); break;
                         case "BaseDevice": s.BaseDevice = v; break;
                         case "ForceScale": if (isNum) { s.ForceScale = Math.Max(0.25, Math.Min(4, d)); s.ForceScaleSaved = true; } break;
@@ -271,7 +279,9 @@ namespace FS25RealFFB
                         case "SteerSens": if (isNum) s.SteerSens = Math.Max(0.5, Math.Min(4, d)); break;
                         case "ReturnSpeed": if (isNum) s.ReturnSpeed = Math.Max(0.5, Math.Min(2, d)); break;
                         case "SteerInvert": s.SteerInvert = v == "1"; break;
-                        case "FollowAuto": s.FollowAuto = v == "1"; break;
+                        case "FollowAuto": s.FollowAuto = v == "1"; if (!s.followSplitRead) { s.FollowAi = s.FollowAuto; s.FollowGps = s.FollowAuto; } break;
+                        case "FollowAi": s.FollowAi = v == "1"; s.followSplitRead = true; break;
+                        case "FollowGps": s.FollowGps = v == "1"; s.followSplitRead = true; break;
                         case "RealisticCentering": s.RealisticCentering = v == "1"; break;
                         case "PedalInvert":
                             {

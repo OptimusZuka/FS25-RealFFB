@@ -392,13 +392,38 @@ namespace FS25RealFFB
 
         private void StartAll()
         {
+            bool reload = stopped && quirks.ReloadAfterStop;
+            if (reload) { reloads++; if (reloads <= 3 || reloads % 100 == 0) log("[ffb] effects reloaded before restarting (quirk ReloadAfterStop, #" + reloads + ")"); }
             for (int i = 0; i < fx.Length; i++)
             {
                 if (fx[i] == null) continue;
+                if (reload) Reload(i);
                 int hr = fx[i].Start(1, 0);
                 if (hr < 0) { startFails++; log("[ffb] effect " + SlotNames[i] + ": start failed " + DI.Hr(hr)); }
             }
+            // 0.19.1: some drivers leave the actuators off after a stop; asking again is harmless where they are on
+            if (reload) { try { dev.SendForceFeedbackCommand(DI.DISFFC_SETACTUATORSON); } catch { } }
             stopped = false;
+        }
+
+        // 0.19.1 (MOZA, issue #21): Unload, zero force (nothing from before can come back as a jolt), Download.
+        private int reloads;
+        private void Reload(int i)
+        {
+            IDirectInputEffect e = fx[i];
+            if (e == null) return;
+            try
+            {
+                e.Unload();
+                if (i == SlotConst) { Marshal.WriteInt32(constBuf, 0, 0); WriteEffect(constBuf, 4); }
+                else if (i == SlotSine || i == SlotEngine) { WritePeriodic(0, i == SlotSine ? 50000 : 25000); WriteEffect(periodicBuf, 16); }
+                else { WriteCondition(0, 0); WriteEffect(condBuf, 24); }
+                int hr = e.SetParameters(effPtr, DI.DIEP_TYPESPECIFICPARAMS | DI.DIEP_NODOWNLOAD);
+                int hd = e.Download();
+                if (hr < 0 || hd < 0) log("[ffb] effect " + SlotNames[i] + ": reload failed " + DI.Hr(hr < 0 ? hr : hd));
+            }
+            catch (Exception ex) { log("[ffb] effect " + SlotNames[i] + ": reload failed " + ex.Message); }
+            cache[i] = long.MinValue;
         }
 
         private static readonly string[] SlotNames = { "Spring", "Damper", "Friction", "Constant", "Sine", "Motor" };

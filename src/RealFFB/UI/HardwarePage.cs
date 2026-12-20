@@ -243,6 +243,9 @@ namespace FS25RealFFB
                     {
                         // o utilizador confirmou o modelo: o pico desse modelo passa a ser o teto deste volante
                         settings.UserModel = w.ChosenModel.Model; settings.UserModelPeakNm = w.ChosenModel.PeakNm;
+                        settings.UserModelDrive = w.ChosenModel.Drive.ToString();
+                        settings.GearDriven = w.ChosenModel.Drive != WheelDrive.DirectDrive;   // 0.19.1: applies at once
+                        wheel.GearBoost = w.ChosenModel.Drive == WheelDrive.Gear;
                         settings.UserModelDevice = wheel.OpenVid.ToString("X4") + ":" + wheel.OpenPid.ToString("X4");
                         settings.HwPeakNm = w.ChosenModel.PeakNm; settings.HwModel = w.ChosenModel.Model + " (chosen by you)";
                         Log(string.Format(CultureInfo.InvariantCulture, "Calibration: model confirmed by the user: {0} ({1:0.0} Nm).", w.ChosenModel.Model, w.ChosenModel.PeakNm));

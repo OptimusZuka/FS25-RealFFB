@@ -486,9 +486,13 @@ namespace FS25RealFFB
             CheckBox steerInv = Theme.Check(L.T("Invert steering"), settings.SteerInvert, W);
             steerInv.CheckedChanged += delegate { settings.SteerInvert = steerInv.Checked; };
             flow.Controls.Add(steerInv);
-            CheckBox followBox = Theme.Check(L.T("Wheel follows AI workers and GPS steering"), settings.FollowAuto, W);
-            followBox.CheckedChanged += delegate { settings.FollowAuto = followBox.Checked; try { settings.Save(); } catch { } };
-            flow.Controls.Add(followBox);
+            // 0.19.1 (issue #19): AI workers and GPS steering separately
+            CheckBox followAiBox = Theme.Check(L.T("Wheel follows AI workers"), settings.FollowAi, W);
+            followAiBox.CheckedChanged += delegate { settings.FollowAi = followAiBox.Checked; try { settings.Save(); } catch { } };
+            flow.Controls.Add(followAiBox);
+            CheckBox followGpsBox = Theme.Check(L.T("Wheel follows GPS steering"), settings.FollowGps, W);
+            followGpsBox.CheckedChanged += delegate { settings.FollowGps = followGpsBox.Checked; try { settings.Save(); } catch { } };
+            flow.Controls.Add(followGpsBox);
             // 0.19: taking over from the GPS / AI by turning the wheel (advanced, off by default). Off: the game keeps the
             // steering until its own GPS / AI key switches it off; a weak wheel lagging behind never cancels the GPS.
             CheckBox takeBox = Theme.Check(L.T("Advanced: turning the wheel firmly takes over from GPS / AI"), settings.FollowTakeOver, W);
@@ -865,12 +869,24 @@ namespace FS25RealFFB
             if (wheel == null || !wheel.IsOpen) return;
             string id = wheel.OpenVid.ToString("X4") + ":" + wheel.OpenPid.ToString("X4");
             WheelInfo info = WheelCatalog.Find(wheel.OpenVid, wheel.OpenPid, wheel.OpenProduct);
+            // 0.19.1 (issue #17): one USB ID can be several models with different drives (T248/T128 belt, T598 direct
+            // drive). The model the user chose for this wheel decides the drive profile.
+            WheelDrive drive = info.Drive;
+            if (settings.UserModelDevice == id && settings.UserModelDrive.Length > 0)
+            {
+                WheelDrive ud;
+                if (Enum.TryParse(settings.UserModelDrive, out ud)) drive = ud;
+            }
+            if (drive != info.Drive) info = info.WithDrive(drive);
             settings.GearDriven = info.GearProfile;
             wheel.GearBoost = info.Drive == WheelDrive.Gear;   // reforco da mola so para engrenagens (G29 igual a antes)
             Log("Profile: " + (info.Model.Length > 0 ? info.Model : "unknown wheel") + " - "
                 + (info.Drive == WheelDrive.Gear ? "gear-driven" : info.Drive == WheelDrive.Belt ? "belt-driven" : "direct drive")
                 + (info.GearProfile ? " (profile with internal friction: standstill weight, smoother terrain, faster centering)" : " (direct drive profile)")
-                + (info.Known ? "" : " - not validated on this wheel"));
+                + (info.Known ? "" : " - not validated on this wheel")
+                + (settings.UserModelDevice == id && settings.UserModelDrive.Length > 0 ? " - drive of the model you chose (" + settings.UserModel + ")" : ""));
+            if (info.Model.IndexOf("same USB ID", StringComparison.OrdinalIgnoreCase) >= 0 && settings.UserModelDevice != id)
+                Log("NOTE: this USB ID is shared by several models (" + info.Model + "). Choose yours in Hardware > Calibrate force: the drive profile and the torque depend on it.");
             // 0.15: teto do hardware. Modelo identificado pelo catalogo (ID USB ou modelo exato no nome) ou confirmado
             // pelo utilizador para este volante. Sem nenhum dos dois: sem teto verificado (o pico fica "assumido").
             CatalogEntry ce = DeviceCatalog.Find(wheel.OpenVid, wheel.OpenPid, wheel.OpenProduct);
@@ -1658,7 +1674,7 @@ namespace FS25RealFFB
             {
                 Log(string.Format("Auto steering: {0} | wheel follows: {1}{2}",
                     autoNow == 1 ? "AI worker" : (autoNow == 2 ? "GPS" : "off"), engine.Following ? "yes" : "no",
-                    autoNow != 0 && !engine.Following ? (settings.FollowAuto ? " (driver took over: asking the game to stop the AI/GPS)" : " (option off)") : ""));
+                    autoNow != 0 && !engine.Following ? ((autoNow == 1 ? settings.FollowAi : settings.FollowGps) ? " (driver took over: asking the game to stop the AI/GPS)" : " (option off)") : ""));
                 lastAuto = autoNow; lastFollowing = engine.Following;
             }
 

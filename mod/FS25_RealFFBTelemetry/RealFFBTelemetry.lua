@@ -8,7 +8,18 @@ RealFFBTelemetry = {}
 
 local PIPE = "\\\\.\\pipe\\FS25RealFFB"
 local SEND_INTERVAL_MS = 8       -- ~120 Hz no maximo (limitado pelos FPS do jogo)
+local IDLE_SEND_MS = 500         -- 0.19.1: sem veiculo conduzido (a pe, menus, pausa): so um sinal de vida
 local CONNECT_INTERVAL_MS = 2000 -- tenta (re)ligar a cada 2 s
+-- 0.19.1 (issues #18/#20): os ficheiros de comandos eram lidos do disco em TODOS os frames, mesmo parado ou a pe
+-- (picos de ate 6 ms no PerformanceGuard). Agora: ~60 Hz a conduzir com a ponte ativa (a direcao nao perde
+-- resposta), 10 Hz a conduzir sem ponte, 2 Hz a pe/menus/pausa.
+local READ_ACTIVE_MS = 16
+local READ_IDLE_MS = 500
+
+-- 0.19.1: registos de diagnostico desligados por defeito. Para os ligar: criar o ficheiro vazio
+-- modSettings/FS25_RealFFB_debug.txt (lido uma vez ao carregar o mapa).
+RealFFBDebug = false
+local function dprint(s) if RealFFBDebug then print(s) end end
 
 local st = { file = nil, t = 0, acc = 0, nextTry = 0, seq = 0, probed = nil }
 
@@ -130,8 +141,8 @@ local function steerInfo(vehicle)
     if rbs ~= nil then steerInfoCache.text = steerInfoCache.text .. "|rbs=" .. (rbs and "1" or "0") end
     if isNum(vehicle.maxRotTime) then steerInfoCache.text = steerInfoCache.text .. "|rmax=" .. fmt(vehicle.maxRotTime) end
     if isNum(vehicle.minRotTime) then steerInfoCache.text = steerInfoCache.text .. "|rmin=" .. fmt(vehicle.minRotTime) end
-    print("[RealFFB] direcao: " .. steerInfoCache.text .. " tipo=" .. tostring(vehicle.typeName))
-    print("[RealFFB] regresso do jogo: " .. (#found > 0 and table.concat(found, " ") or "nenhum campo encontrado"))
+    dprint("[RealFFB] direcao: " .. steerInfoCache.text .. " tipo=" .. tostring(vehicle.typeName))
+    dprint("[RealFFB] regresso do jogo: " .. (#found > 0 and table.concat(found, " ") or "nenhum campo encontrado"))
     return steerInfoCache.text
 end
 
@@ -144,7 +155,7 @@ local function motorState(vehicle)
     if ms == nil then return -1 end
     if motorProbed ~= vehicle then
         motorProbed = vehicle
-        print("[RealFFB] motor: getMotorState=" .. type(vehicle.getMotorState) .. " MotorState=" .. tostring(MotorState ~= nil)
+        dprint("[RealFFB] motor: getMotorState=" .. type(vehicle.getMotorState) .. " MotorState=" .. tostring(MotorState ~= nil)
             .. " motorStartDuration=" .. tostring(ms.motorStartDuration) .. " motorStartTime=" .. tostring(ms.motorStartTime))
     end
     if type(vehicle.getMotorState) == "function" and type(MotorState) == "table" then
@@ -242,19 +253,19 @@ local function probe(vehicle)
         table.sort(out)
         return table.concat(out, " ")
     end
-    print("[RealFFB] veiculo: " .. tostring(try(function() return vehicle:getFullName() end)))
-    print("[RealFFB] rotatedTime=" .. tostring(vehicle.rotatedTime) .. " maxRotTime=" .. tostring(vehicle.maxRotTime)
+    dprint("[RealFFB] veiculo: " .. tostring(try(function() return vehicle:getFullName() end)))
+    dprint("[RealFFB] rotatedTime=" .. tostring(vehicle.rotatedTime) .. " maxRotTime=" .. tostring(vehicle.maxRotTime)
         .. " minRotTime=" .. tostring(vehicle.minRotTime) .. " movingDirection=" .. tostring(vehicle.movingDirection))
-    print("[RealFFB] getTotalMass=" .. tostring(type(vehicle.getTotalMass)) .. " getLastSpeed=" .. tostring(type(vehicle.getLastSpeed)))
+    dprint("[RealFFB] getTotalMass=" .. tostring(type(vehicle.getTotalMass)) .. " getLastSpeed=" .. tostring(type(vehicle.getLastSpeed)))
     local spec = vehicle.spec_wheels
     if spec ~= nil and type(spec.wheels) == "table" and spec.wheels[1] ~= nil then
         local w = spec.wheels[1]
-        print("[RealFFB] wheel[1]: " .. keys(w))
-        print("[RealFFB] wheel[1].physics: " .. keys(w.physics))
+        dprint("[RealFFB] wheel[1]: " .. keys(w))
+        dprint("[RealFFB] wheel[1].physics: " .. keys(w.physics))
         local ni = w.netInfo or (type(w.physics) == "table" and w.physics.netInfo)
-        print("[RealFFB] wheel[1].netInfo: " .. keys(ni))
+        dprint("[RealFFB] wheel[1].netInfo: " .. keys(ni))
     else
-        print("[RealFFB] veiculo sem spec_wheels")
+        dprint("[RealFFB] veiculo sem spec_wheels")
     end
 end
 
@@ -278,7 +289,7 @@ local function getInputPath()
     if type(dir) ~= "string" then return nil end
     if string.sub(dir, -1) ~= "/" and string.sub(dir, -1) ~= "\\" then dir = dir .. "/" end
     inputPath = dir .. "FS25_RealFFB_input.xml"
-    print("[RealFFB] ponte: ficheiro de comandos " .. inputPath)
+    dprint("[RealFFB] ponte: ficheiro de comandos " .. inputPath)
     return inputPath
 end
 
@@ -294,15 +305,15 @@ end
 
 -- Le os comandos que a app escreve (direcao, pedais) com a API XML do jogo.
 local function readInput(nowMs)
-    if nowMs >= diag.nextPrint and diag.prints < 12 then
+    if RealFFBDebug and nowMs >= diag.nextPrint and diag.prints < 12 then
         diag.nextPrint = nowMs + 5000
         diag.prints = diag.prints + 1
-        print(string.format("[RealFFB] ponte: lidas %d, falhadas %d, invalidas %d, ativa %s, dir %.2f acel %.2f trav %.2f %s",
+        dprint(string.format("[RealFFB] ponte: lidas %d, falhadas %d, invalidas %d, ativa %s, dir %.2f acel %.2f trav %.2f %s",
             diag.ok, diag.fail, diag.bad, tostring(inp.active), inp.steer, inp.thr, inp.brk, diag.lastLine))
         -- medicao: frames do jogo e envios para a app por segundo (para encontrar o limite de ~20 Hz)
         local secs = (nowMs - diag.t0) / 1000
         if secs > 0 then
-            print(string.format("[RealFFB] ritmo: %.1f frames/s, %.1f envios/s", diag.frames / secs, diag.sent / secs))
+            dprint(string.format("[RealFFB] ritmo: %.1f frames/s, %.1f envios/s", diag.frames / secs, diag.sent / secs))
         end
         diag.frames = 0; diag.sent = 0; diag.t0 = nowMs
     end
@@ -342,7 +353,7 @@ local function autoSteerMode(vehicle)
     if autoProbed ~= vehicle then
         autoProbed = vehicle
         local sp = vehicle.spec_aiAutomaticSteering
-        print("[RealFFB] auto: getIsAIActive=" .. type(vehicle.getIsAIActive)
+        dprint("[RealFFB] auto: getIsAIActive=" .. type(vehicle.getIsAIActive)
             .. " getAIAutomaticSteeringState=" .. type(vehicle.getAIAutomaticSteeringState)
             .. " spec_aiAutomaticSteering=" .. tostring(sp ~= nil)
             .. " AutoDrive=" .. tostring(vehicle.ad ~= nil))
@@ -383,13 +394,13 @@ local function takeOver(vehicle, mode, nowMs)
         if not ok and type(vehicle.ad) == "table" and type(vehicle.stopAutoDrive) == "function" then
             ok = pcall(vehicle.stopAutoDrive, vehicle)
         end
-        print("[RealFFB] condutor assumiu: parar IA -> " .. tostring(ok))
+        dprint("[RealFFB] condutor assumiu: parar IA -> " .. tostring(ok))
     elseif mode == 2 then
         local ok = false
         if type(vehicle.setAIAutomaticSteeringEnabled) == "function" then
             ok = pcall(vehicle.setAIAutomaticSteeringEnabled, vehicle, false)
         end
-        print("[RealFFB] condutor assumiu: desligar GPS -> " .. tostring(ok))
+        dprint("[RealFFB] condutor assumiu: desligar GPS -> " .. tostring(ok))
     end
 end
 
@@ -400,11 +411,11 @@ local function probeInput(vehicle)
         for k, v in pairs(spec.lastInputValues) do table.insert(keys, tostring(k) .. ":" .. type(v)) end
     end
     table.sort(keys)
-    print("[RealFFB] ponte: setSteeringInput=" .. type(vehicle.setSteeringInput)
+    dprint("[RealFFB] ponte: setSteeringInput=" .. type(vehicle.setSteeringInput)
         .. " setAccelerationPedalInput=" .. type(vehicle.setAccelerationPedalInput)
         .. " setBrakePedalInput=" .. type(vehicle.setBrakePedalInput)
         .. " spec_drivable=" .. tostring(spec ~= nil))
-    print("[RealFFB] ponte: lastInputValues: " .. table.concat(keys, " "))
+    dprint("[RealFFB] ponte: lastInputValues: " .. table.concat(keys, " "))
     -- 0.17.2: o que o jogo tem para a embraiagem (diagnostico)
     local ck = {}
     local mot = vehicle.spec_motorized
@@ -414,7 +425,7 @@ local function probeInput(vehicle)
         end
     end
     table.sort(ck)
-    print("[RealFFB] embraiagem: Motorized.actionEventClutch=" .. type(Motorized ~= nil and Motorized.actionEventClutch or nil)
+    dprint("[RealFFB] embraiagem: Motorized.actionEventClutch=" .. type(Motorized ~= nil and Motorized.actionEventClutch or nil)
         .. " setClutchPedalInput=" .. type(vehicle.setClutchPedalInput) .. " spec_motorized: " .. table.concat(ck, " "))
 end
 
@@ -436,7 +447,7 @@ local function applyInput(vehicle)
     -- GPS / AI off. An explicit take-over (app option) is handled just above.
     local auto = autoSteerMode(vehicle)
     if auto ~= inp.lastAuthority then
-        print("[RealFFB] direcao: autoridade " .. (auto == 0 and "condutor" or (auto == 1 and "IA (sem entradas do volante)" or "GPS (sem direcao do volante)"))
+        dprint("[RealFFB] direcao: autoridade " .. (auto == 0 and "condutor" or (auto == 1 and "IA (sem entradas do volante)" or "GPS (sem direcao do volante)"))
             .. " | seguir=" .. tostring(inp.follow) .. " assumir=" .. tostring(inp.takeover))
         inp.lastAuthority = auto
     end
@@ -614,13 +625,19 @@ function RealFFBTelemetry:update(dt)
     st.t = st.t + dt
     st.acc = st.acc + dt
     diag.frames = diag.frames + 1
+    local driving = false
+    pcall(function() driving = currentVehicle() ~= nil and not isPaused() end)
     -- 0.18 (experimental): wheel buttons through the game's own input objects (RealFFBInputRouter.lua)
     if RealFFBInputRouter ~= nil then
-        local ok, err = pcall(RealFFBInputRouter.update, st.t, getButtonsPath())
+        local ok, err = pcall(RealFFBInputRouter.update, st.t, getButtonsPath(), driving)
         if not ok and not st.routerErr then st.routerErr = true; print("[RealFFB] router: " .. tostring(err)) end
     end
     pcall(function()
-        readInput(st.t)
+        -- 0.19.1: leitura do ficheiro de comandos limitada (ver READ_ACTIVE_MS); o ultimo valor continua a ser aplicado
+        if st.t >= (st.nextRead or 0) then
+            st.nextRead = st.t + ((driving and inp.active) and READ_ACTIVE_MS or (driving and 100 or READ_IDLE_MS))
+            readInput(st.t)
+        end
         local v = currentVehicle()
         if v ~= nil and not isPaused() then applyInput(v) end
     end)
@@ -628,7 +645,7 @@ function RealFFBTelemetry:update(dt)
         st.nextTry = st.t + CONNECT_INTERVAL_MS
         self:tryConnect()
     end
-    if st.acc < SEND_INTERVAL_MS or st.file == nil then return end
+    if st.acc < (driving and SEND_INTERVAL_MS or IDLE_SEND_MS) or st.file == nil then return end
     st.acc = 0
     local line = self:buildLine()
     local ok = pcall(function()
@@ -669,19 +686,28 @@ local function probeEngineFFB()
         end
     end
     table.sort(found)
-    print("[RealFFB] FFB-probe: " .. #found .. " nomes encontrados")
+    dprint("[RealFFB] FFB-probe: " .. #found .. " nomes encontrados")
     local line = {}
     for i, n in ipairs(found) do
         table.insert(line, n)
         if #line == 12 or i == #found then
-            print("[RealFFB] FFB-probe: " .. table.concat(line, " "))
+            dprint("[RealFFB] FFB-probe: " .. table.concat(line, " "))
             line = {}
         end
     end
 end
 
 function RealFFBTelemetry:loadMap(name)
-    pcall(probeEngineFFB)
+    pcall(function()
+        local p = getInputPath()
+        if p ~= nil and fileExists ~= nil then
+            local dp = string.gsub(p, "FS25_RealFFB_input%.xml$", "FS25_RealFFB_debug.txt")
+            RealFFBDebug = fileExists(dp) == true
+        end
+    end)
+    if RealFFBInputRouter ~= nil then RealFFBInputRouter.DEBUG = RealFFBDebug end
+    print("[RealFFB] telemetry mod loaded" .. (RealFFBDebug and " (diagnostic logging ON: modSettings/FS25_RealFFB_debug.txt)" or ""))
+    if RealFFBDebug then pcall(probeEngineFFB) end
 end
 
 addModEventListener(RealFFBTelemetry)

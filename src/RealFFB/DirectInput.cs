@@ -111,6 +111,7 @@ namespace FS25RealFFB
         public const int DIEP_DURATION = 0x1;
         public const int DIEP_TYPESPECIFICPARAMS = 0x100;
         public const int DIEP_START = 0x20000000;
+        public const int DIEP_NODOWNLOAD = unchecked((int)0x80000000);
         public const int DISFFC_RESET = 0x1;
         public const int DISFFC_STOPALL = 0x2;
         public const int DISFFC_SETACTUATORSON = 0x10;

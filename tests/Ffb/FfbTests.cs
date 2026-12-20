@@ -58,6 +58,7 @@ namespace FS25RealFFB.Tests
             CenteringMonitorTest();
             CenteringModeTest();
             GpsAuthorityTest();
+            Release0191Test();
             PedalSafetyTest();
             ContractConditionAdapter();
             ContractTorqueAdapter();
@@ -702,9 +703,32 @@ namespace FS25RealFFB.Tests
             Ok("chaves: as da 1.a build (vazias) nao se adivinham", PedalMath.ResolveKeyMigrating("", now19, out mig) == -1 && mig == null);
         }
 
+        // 0.19.1: MOZA effects reloaded after a stop (#16, #21); T598 shares the T248/T128 USB ID and is chosen by the user (#17)
+        private static void Release0191Test()
+        {
+            CatalogEntry r9 = DeviceCatalog.Find(0x346E, 0x0002, "MOZA R9 Base");
+            CatalogEntry r5 = DeviceCatalog.Find(0x346E, 0x0004, "MOZA R5 Base");
+            CatalogEntry anyMoza = DeviceCatalog.Find(0x346E, 0x7777, "Gudsen Racing Base");
+            CatalogEntry csl = DeviceCatalog.Find(0x0EB7, 0x0020, "FANATEC CSL DD");
+            CatalogEntry g29 = DeviceCatalog.Find(0x046D, 0xC24F, "Logitech G29");
+            Ok("moza: R9, R5 and any MOZA vendor ID reload their effects after a stop", r9.Quirks.ReloadAfterStop && r5.Quirks.ReloadAfterStop && anyMoza.Quirks.ReloadAfterStop);
+            Ok("moza: other brands unchanged (no reload)", !csl.Quirks.ReloadAfterStop && !g29.Quirks.ReloadAfterStop && g29.Quirks.StopAllOnOpen);
+            Ok("moza: quirk text round trip", DeviceQuirks.Parse("ReloadAfterStop").ToString().Contains("ReloadAfterStop"));
+            CatalogEntry tm = DeviceCatalog.Find(0x044F, 0xB696, "Thrustmaster Advanced Mode Racer");
+            Ok("t598: the shared USB ID names the T598 too and stays belt until the user chooses", tm.Model.Contains("T598") && tm.Drive == WheelDrive.Belt);
+            CatalogEntry t598 = null;
+            foreach (CatalogEntry m in DeviceCatalog.ModelsWithTorque()) if (m.Model == "Thrustmaster T598") t598 = m;
+            Ok("t598: can be chosen in Calibrate force (5 Nm, direct drive)", t598 != null && Math.Abs(t598.PeakNm - 5) < 1e-9 && t598.Drive == WheelDrive.DirectDrive);
+            Settings s = Settings.FromLines(new[] { "UserModelDrive=DirectDrive" });
+            Settings bad = Settings.FromLines(new[] { "UserModelDrive=Warp" });
+            Ok("t598: chosen drive saved and read back; unknown values ignored", s.UserModelDrive == "DirectDrive" && bad.UserModelDrive == "");
+            WheelInfo wi = WheelCatalog.Find(0x044F, 0xB696, "Thrustmaster Advanced Mode Racer").WithDrive(WheelDrive.DirectDrive);
+            Ok("t598: direct drive profile once chosen", !wi.GearProfile);
+        }
+
         private static void GpsAuthorityTest()
         {
-            Settings s = Dd(); s.FollowAuto = true;
+            Settings s = Dd(); s.FollowAi = true; s.FollowGps = true;
             TelemetryFrame f = Veh("T", "TRACTORSM", 3, 900, true);
             f.SpeedKmh = 10; f.Vz = 2.8; f.Auto = 2; f.Steer = -0.4;        // GPS steering hard to one side
             FfbEngine e = new FfbEngine(); e.WheelPos = 0;                  // the wheel stays at 0: it cannot follow
@@ -716,10 +740,21 @@ namespace FS25RealFFB.Tests
             for (double t = 0; t < 5; t += 0.01) { e2.Update(f, 10, true, 0.01, s); took |= e2.TakeOver; }
             Ok("gps: with the advanced option, holding the wheel away from the target takes over", took);
             Ok("gps: take-over by the wheel is off for a new install", !new Settings().FollowTakeOver);
-            s.FollowTakeOver = false; s.FollowAuto = false;
+            s.FollowTakeOver = false; s.FollowGps = false;
             FfbEngine e3 = new FfbEngine(); e3.WheelPos = 0.3; ForceRequest r3 = null;
             for (double t = 0; t < 1; t += 0.01) r3 = e3.Update(f, 10, true, 0.01, s);
             Ok("gps: with 'follow' off the wheel is not driven and nothing takes over", !e3.Following && !e3.TakeOver && !r3.Follow);
+            // 0.19.1 (issue #19): AI workers and GPS are separate options
+            s.FollowAi = true; s.FollowGps = false;
+            FfbEngine e4 = new FfbEngine(); e4.WheelPos = 0; bool f4 = false;
+            for (double t = 0; t < 1; t += 0.01) { e4.Update(f, 10, true, 0.01, s); f4 |= e4.Following; }
+            TelemetryFrame fa = Veh("T", "TRACTORSM", 3, 900, true); fa.SpeedKmh = 10; fa.Vz = 2.8; fa.Auto = 1; fa.Steer = -0.4;
+            FfbEngine e5 = new FfbEngine(); e5.WheelPos = 0; bool f5 = false;
+            for (double t = 0; t < 1; t += 0.01) { e5.Update(fa, 10, true, 0.01, s); f5 |= e5.Following; }
+            Ok("follow: GPS off and AI on -> the wheel follows the AI worker but not the GPS", !f4 && f5);
+            Settings old = Settings.FromLines(new[] { "FollowAuto=0" });
+            Settings neu = Settings.FromLines(new[] { "FollowAuto=1", "FollowAi=0", "FollowGps=1" });
+            Ok("follow: a pre-0.19.1 file sets both options; the new keys win", !old.FollowAi && !old.FollowGps && !neu.FollowAi && neu.FollowGps);
         }
 
         // 0.18.0: the 0.17.1 centering stays the default; the 0.18 centering is the beta option (Settings.NewCentering)
