@@ -1,0 +1,61 @@
+# TEMPORARY (branch fix/0.19.1 only): screenshots of every page of the 0.19.1 app for the mod pages (KingMods, itch).
+# Writes the images into the run log; commits and pushes nothing. Remove afterwards.
+name: app-shots
+on:
+  push:
+    branches: [fix/0.19.1]
+permissions:
+  contents: read
+jobs:
+  shots:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        shell: cmd
+        run: build.bat notest
+      - name: Capture every page
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.Drawing
+          Add-Type @"
+          using System; using System.Runtime.InteropServices;
+          public static class W {
+            [StructLayout(LayoutKind.Sequential)] public struct R { public int L, T, Rr, B; }
+            [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out R r);
+            [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr h, IntPtr dc, uint f);
+            [DllImport("user32.dll")] public static extern bool MoveWindow(IntPtr h, int x, int y, int w, int hh, bool p);
+          }
+          "@
+          function Shot($h, $file) {
+            $r = New-Object W+R
+            [W]::GetWindowRect($h, [ref]$r) | Out-Null
+            $bmp = New-Object System.Drawing.Bitmap ($r.Rr - $r.L), ($r.B - $r.T)
+            $g = [System.Drawing.Graphics]::FromImage($bmp)
+            $dc = $g.GetHdc()
+            [W]::PrintWindow($h, $dc, 2) | Out-Null
+            $g.ReleaseHdc($dc)
+            $bmp.Save($file, [System.Drawing.Imaging.ImageFormat]::Png)
+          }
+          New-Item -ItemType Directory -Force shots | Out-Null
+          foreach ($n in 0..5) {
+            try {
+              if ($n -eq 0) { $q = Start-Process -FilePath dist\app\RealFFB.exe -PassThru }
+              else { $q = Start-Process -FilePath dist\app\RealFFB.exe -ArgumentList '--page', "$n" -PassThru }
+              Start-Sleep -Seconds 10
+              $q.Refresh()
+              [W]::MoveWindow($q.MainWindowHandle, 0, 0, 1280, 820, $true) | Out-Null
+              Start-Sleep -Seconds 3
+              Shot $q.MainWindowHandle ("shots\page-" + $n + ".png")
+              Stop-Process -Id $q.Id -Force
+              Start-Sleep -Seconds 2
+            } catch { Write-Host "page $n failed: $_" }
+          }
+          Get-ChildItem shots
+      - name: Images into the log (base64)
+        shell: pwsh
+        run: |
+          Get-ChildItem shots\*.png | ForEach-Object {
+            $b = [Convert]::ToBase64String([IO.File]::ReadAllBytes($_.FullName))
+            for ($i = 0; $i -lt $b.Length; $i += 4000) { Write-Output ("SHOT|" + $_.Name + "|" + $b.Substring($i, [Math]::Min(4000, $b.Length - $i))) }
+          }
