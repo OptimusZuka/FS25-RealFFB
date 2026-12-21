@@ -520,8 +520,11 @@ namespace FS25RealFFB
             // 0.16: volantes de engrenagens a ~55% do pico (antes 2,5 Nm = 100% de um G29 durante toda a tarefa)
             o.SpringNm = Math.Min(s.MaxNm, s.GearDriven ? 0.55 * s.PeakNm : FollowNm);
             o.FrictionNm = 0;
-            o.DamperNm = 0.25;
-            o.DamperK = 0.12;
+            // 0.19.2: more damping while the wheel follows. With 0.25 Nm / K 0.12 a base with little internal damping
+            // (Thrustmaster T598: 18-21 centre crossings in the measurement) overshot up to 115 degrees and kept
+            // oscillating on long GPS runs (#17). The driver is not steering here, so the extra damping costs nothing.
+            o.DamperNm = s.GearDriven ? 0.25 : Math.Min(0.6, 0.5 * s.MaxNm);
+            o.DamperK = s.GearDriven ? 0.12 : 0.35;
         }
 
         // (0.13: a normalizacao por volante, a centragem moldada e a conversao para unidades do

@@ -8,7 +8,7 @@ RealFFBTelemetry = {}
 
 local PIPE = "\\\\.\\pipe\\FS25RealFFB"
 local SEND_INTERVAL_MS = 8       -- ~120 Hz no maximo (limitado pelos FPS do jogo)
-local IDLE_SEND_MS = 500         -- 0.19.1: sem veiculo conduzido (a pe, menus, pausa): so um sinal de vida
+local IDLE_SEND_MS = 200       -- 0.19.2: sem veiculo conduzido (a pe, menus, pausa): sinal de vida abaixo dos 300 ms em que a app da a telemetria por perdida (500 fazia-a piscar)
 local CONNECT_INTERVAL_MS = 2000 -- tenta (re)ligar a cada 2 s
 -- 0.19.1 (issues #18/#20): os ficheiros de comandos eram lidos do disco em TODOS os frames, mesmo parado ou a pe
 -- (picos de ate 6 ms no PerformanceGuard). Agora: ~60 Hz a conduzir com a ponte ativa (a direcao nao perde

@@ -787,6 +787,14 @@ namespace FS25RealFFB.Tests
             FfbEngine e5 = new FfbEngine(); e5.WheelPos = 0; bool f5 = false;
             for (double t = 0; t < 1; t += 0.01) { e5.Update(fa, 10, true, 0.01, s); f5 |= e5.Following; }
             Ok("follow: GPS off and AI on -> the wheel follows the AI worker but not the GPS", !f4 && f5);
+            // 0.19.2 (#17): more damping while following on direct drive bases; gear/belt wheels unchanged
+            FfbEngine e6 = new FfbEngine(); e6.WheelPos = 0; ForceRequest r6 = null;
+            for (double t = 0; t < 1; t += 0.01) r6 = e6.Update(fa, 10, true, 0.01, s);
+            Settings gs = Dd(); gs.FollowAi = true; gs.FollowGps = true; gs.GearDriven = true;
+            FfbEngine e7 = new FfbEngine(); e7.WheelPos = 0; ForceRequest r7 = null;
+            for (double t = 0; t < 1; t += 0.01) r7 = e7.Update(fa, 10, true, 0.01, gs);
+            Ok("follow: direct drive gets more damping while following (no overshoot on low-damping bases)", e6.Following && r6.Follow && r6.DamperK >= 0.35 && r6.DamperNm > 0.25);
+            Ok("follow: gear/belt wheels keep the previous follow damping", e7.Following && Math.Abs(r7.DamperK - 0.12) < 1e-9);
             Settings old = Settings.FromLines(new[] { "FollowAuto=0" });
             Settings neu = Settings.FromLines(new[] { "FollowAuto=1", "FollowAi=0", "FollowGps=1" });
             Ok("follow: a pre-0.19.1 file sets both options; the new keys win", !old.FollowAi && !old.FollowGps && !neu.FollowAi && neu.FollowGps);
