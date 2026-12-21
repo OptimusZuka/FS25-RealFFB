@@ -244,7 +244,11 @@ namespace FS25RealFFB.Tests
 
         // 0.17.1: medicao automatica do volante contra volantes simulados (o binario da base e calculado aqui a partir
         // dos efeitos pedidos; a forca constante pode ter o sentido contrario ao eixo, como se suspeita na CSL DD).
-        private static WheelProbe RunProbe(double damping, double stiction, int constSign)
+        private static WheelProbe RunProbe(double damping, double stiction, int constSign) { return RunProbe(damping, stiction, constSign, 1); }
+
+        // offsetMode: how the base applies the spring's moved centre: 1 normal, 0 ignored, -1 the other way round
+        // (0.19.2: the Thrustmaster T598 in Advanced Mode never reached 90 degrees with the old moved-centre spring, #17)
+        private static WheelProbe RunProbe(double damping, double stiction, int constSign, int offsetMode)
         {
             Settings s = Dd();
             SimulatedEffectDevice d = new SimulatedEffectDevice(SimProfile.Standard);
@@ -254,7 +258,7 @@ namespace FS25RealFFB.Tests
             while (t < 120 && !p.Finished)
             {
                 if (t >= next) { p.Step(t); next += 1.0 / 60.0; }
-                double f = d.SpringCoef / 10000.0 * (d.SpringOffset - w.Pos * 10000.0);
+                double f = d.SpringCoef / 10000.0 * (offsetMode * d.SpringOffset - w.Pos * 10000.0);
                 f = Math.Max(-d.SpringSat, Math.Min(d.SpringSat, f)) / 10000.0 * s.PeakNm;
                 f -= Math.Sign(w.Vel) * Math.Min(d.DamperSat / 10000.0 * s.PeakNm, Math.Abs(d.DamperCoef / 10000.0 * 7.5 * w.Vel));
                 f += constSign * d.Constant / 10000.0 * s.PeakNm;
@@ -278,6 +282,18 @@ namespace FS25RealFFB.Tests
             Ok("wheel measurement: completes on bases with high/low damping and start-up friction" + why, all);
             Ok("wheel measurement: finds the direction of the constant force (normal and inverted bases)", sign);
             Ok("wheel measurement: every release reaches the centre zone on these bases", reached);
+            // 0.19.2 (#17): bases that ignore or invert the spring's moved centre still complete (start angle by constant force)
+            bool t598 = true; string why2 = "";
+            foreach (int om in new int[] { 0, -1 })
+                foreach (int cs in new int[] { -1, 1 })
+                {
+                    WheelProbe q = RunProbe(0.9, 0.05, cs, om);
+                    if (!q.Ok || q.ConstSign != cs) { t598 = false; why2 += " [offset " + om + "/" + cs + ": " + q.Error + "]"; }
+                }
+            Ok("wheel measurement: completes when the base ignores or inverts a moved spring centre (Thrustmaster T598)" + why2, t598);
+            Ok("wheel measurement: start-angle force points to the target, saturates and brakes when moving fast",
+                WheelProbe.MoveTorque(0, 100.0 / 540.0, 0, 1.0) == 1.0 && WheelProbe.MoveTorque(0.4, 100.0 / 540.0, 0, 1.0) == -1.0
+                && Math.Abs(WheelProbe.MoveTorque(100.0 / 540.0, 100.0 / 540.0, 0, 1.0)) < 1e-9 && WheelProbe.MoveTorque(90.0 / 540.0, 100.0 / 540.0, 400, 1.0) < 0);
             WheelProbe held = RunProbe(0.9, 3.0, 1);   // volante preso (maos): nao se mexe com forcas pequenas
             Ok("wheel measurement: stops safely when the wheel does not move", held.Finished && !held.Ok);
             // analise: um regresso com uma paragem a meio conta 1 paragem; um regresso liso conta 0

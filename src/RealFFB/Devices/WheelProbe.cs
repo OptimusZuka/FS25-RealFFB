@@ -173,7 +173,8 @@ namespace FS25RealFFB
             int raw;
             if (!dev.IsOpen || !dev.Poll(out raw)) { Abort("the wheel stopped answering"); return; }
             double p = raw / 10000.0, el = now - phStart;
-            if (Math.Abs(p) > (IsRelease || ph == Ph.Center ? ReleaseAbortAxis : AbortAxis)) { Abort("the wheel turned further than expected (hands on it?)"); return; }
+            if (Math.Abs(p) > (IsRelease || ph == Ph.Center ? ReleaseAbortAxis : AbortAxis))
+            { Abort(string.Format(CultureInfo.InvariantCulture, "the wheel turned further than expected (hands on it?) - at {0:+0;-0;0} deg during {1}", p * 540.0, Stage)); return; }
             double prevP = lastP, prevT = lastT; lastP = p; lastT = now;
             switch (ph)
             {
@@ -205,13 +206,20 @@ namespace FS25RealFFB
                     break;
                 case Ph.Move:
                     {
-                        // 0.17.1: aceita onde o volante assentar acima de ~85 graus (com atrito da base a mola
-                        // nunca chega exatamente ao alvo); parado = menos de 20 graus/s
+                        // 0.17.1: aceita onde o volante assentar acima de ~85 graus (com atrito da base nunca chega
+                        // exatamente ao alvo); parado = menos de 20 graus/s
                         double spd = double.IsNaN(prevP) ? 999 : Math.Abs(p - prevP) * 540.0 / Math.Max(1e-3, now - prevT);
+                        double vel = double.IsNaN(prevP) ? 0 : (p - prevP) * 540.0 / Math.Max(1e-3, now - prevT);
+                        bool relMove = Trials[trialIx].Kind == "release";
+                        double u = MoveTorque(p, relMove ? ReleaseTargetAxis : TargetAxis, vel, Math.Min(1.0, 0.5 * s.ForceCapNm));
+                        dev.SetConstant(ConstSign * Math.Sign(u) * s.ToMag(Math.Abs(u)));
+                        moveMin = Math.Min(moveMin, p); moveMax = Math.Max(moveMax, p);
                         if (p >= (Trials[trialIx].Kind == "release" ? ReleaseStartAxis : StartAxis) && spd < 20) { if (holdSince < 0) holdSince = now; } else holdSince = -1;
                     }
                     if (holdSince >= 0 && now - holdSince > 0.35) StartTrial();
-                    else if (el > (Trials[trialIx].Kind == "release" ? 8.0 : 4.0)) Abort("could not bring the wheel to 90 degrees (hands on it?)");
+                    else if (el > (Trials[trialIx].Kind == "release" ? 8.0 : 4.0))
+                        Abort(string.Format(CultureInfo.InvariantCulture, "could not bring the wheel to {0:0} degrees (hands on it?) - reached {1:+0;-0;0} to {2:+0;-0;0} deg",
+                            (Trials[trialIx].Kind == "release" ? ReleaseTargetAxis : TargetAxis) * 540.0, moveMin * 540.0, moveMax * 540.0));
                     break;
                 case Ph.Trial:
                     {
@@ -237,13 +245,28 @@ namespace FS25RealFFB
             }
         }
 
+        // 0.19.2: o volante vai ao angulo de partida com FORCA CONSTANTE (sentido ja medido na fase Sign), ja nao
+        // com uma mola de centro deslocado: o driver do Thrustmaster T598 (Advanced Mode) ignora ou inverte esse
+        // centro e a medicao parava sempre em "could not bring the wheel to 90 degrees" (issue #17). O amortecedor
+        // (sem centro) fica para assentar sem oscilar.
+        private double moveMin, moveMax;
+        public const double MoveFullErrDeg = 30.0, MoveDampDegS = 250.0;
+
         private void StartMove()
         {
             Zero();
-            bool rel = Trials[trialIx].Kind == "release";
-            dev.SetSpring(10000, s.ToMag(Math.Min(1.0, 0.5 * s.ForceCapNm)), (int)Math.Round((rel ? ReleaseTargetAxis : TargetAxis) * 10000));
             dev.SetDamper(3000, s.ToMag(Math.Min(0.6, 0.5 * s.ForceCapNm)));   // assenta sem oscilar em bases com pouco amortecimento
+            moveMin = double.MaxValue; moveMax = double.MinValue;
             Go(Ph.Move);
+        }
+
+        // Pura (testada no FfbTests): forca a pedir, em Nm com sinal no sentido do EIXO (+ = para +), para levar o
+        // volante de p ao alvo (eixo -1..1 = -540..540 graus) com velocidade v (graus/s). Satura em maxNm.
+        public static double MoveTorque(double p, double target, double vDegS, double maxNm)
+        {
+            double errDeg = (target - p) * 540.0;
+            double u = maxNm * (errDeg / MoveFullErrDeg) - maxNm * (vDegS / MoveDampDegS);
+            return Math.Max(-maxNm, Math.Min(maxNm, u));
         }
 
         private void StartTrial()
