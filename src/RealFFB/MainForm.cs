@@ -599,17 +599,17 @@ namespace FS25RealFFB
             impB.Click += delegate { if (mapper != null) { mapper.ImportFromGame(); RefreshMappings(); } };
             flow.Controls.Add(impB);
             // 0.19.2: writing FS25's controls file is opt-in (old keyboard fallback)
-            CheckBox keysBox = Theme.Check(L.T("Old keyboard mode: add keys to FS25's controls file"), settings.AddKeysToGameFile, W);
-            keysBox.CheckedChanged += delegate
+            CheckBox fileKeysBox = Theme.Check(L.T("Old keyboard mode: add keys to FS25's controls file"), settings.AddKeysToGameFile, W);
+            fileKeysBox.CheckedChanged += delegate
             {
-                settings.AddKeysToGameFile = keysBox.Checked;
-                if (mapper != null) { mapper.WriteFreeKeys = keysBox.Checked; mapper.ForceImport(); }
+                settings.AddKeysToGameFile = fileKeysBox.Checked;
+                if (mapper != null) { mapper.WriteFreeKeys = fileKeysBox.Checked; mapper.ForceImport(); }
                 try { settings.Save(); } catch { }
-                Log(keysBox.Checked ? "Wheel buttons: old keyboard mode ON - free keys may be added to inputBinding.xml with FS25 closed (backup kept)."
+                Log(fileKeysBox.Checked ? "Wheel buttons: old keyboard mode ON - free keys may be added to inputBinding.xml with FS25 closed (backup kept)."
                                     : "Wheel buttons: old keyboard mode OFF - inputBinding.xml is only read, never written.");
             };
-            tips.SetToolTip(keysBox, L.T("Only for older setups. Since 0.18 the wheel buttons go through FS25's own controls and this is not needed. When on, wheel actions without a keyboard key get a free key in inputBinding.xml while FS25 is closed (a backup is kept). When off, the app never writes that file."));
-            flow.Controls.Add(keysBox);
+            tips.SetToolTip(fileKeysBox, L.T("Only for older setups. Since 0.18 the wheel buttons go through FS25's own controls and this is not needed. When on, wheel actions without a keyboard key get a free key in inputBinding.xml while FS25 is closed (a backup is kept). When off, the app never writes that file."));
+            flow.Controls.Add(fileKeysBox);
             // 0.17: quem nunca atribuiu os botoes do volante no FS25 (o jogo nunca o viu, esta escondido):
             // mostra o volante ao jogo uns minutos, a pessoa atribui no menu do FS25, e a app esconde e importa.
             mapList = new ListBox(); mapList.Width = W; mapList.Height = 170;
