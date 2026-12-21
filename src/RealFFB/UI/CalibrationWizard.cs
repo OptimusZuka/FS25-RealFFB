@@ -26,6 +26,7 @@ namespace FS25RealFFB
             this.dev = dev; this.s = s;
             Text = L.T("Calibrate force");
             BackColor = Theme.Bg; ForeColor = Theme.Text; Font = Theme.UI(9.5f);
+            WheelGuard.Attach(this);   // 0.19.2
             FormBorderStyle = FormBorderStyle.FixedDialog; MaximizeBox = false; MinimizeBox = false;
             StartPosition = FormStartPosition.CenterParent; ClientSize = new Size(560, 360);
 

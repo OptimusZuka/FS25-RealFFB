@@ -327,6 +327,9 @@ namespace RealFFBSetup
             List<FfbInfo> ffb = Wheels.ScanFfb(exe, Log);
             List<WheelDevice> others = new List<WheelDevice>();
             List<WheelDevice> wheels = Wheels.Find(gaming, ffb, st.Get("HH_Base"), others);
+            // 0.19.2: everything the decision is based on, so a missed wheel can be explained from setup_log.txt (#17)
+            foreach (HidHide.GamingDevice g in gaming) Log("HidHide device: " + Wheels.Describe(g));
+            foreach (FfbInfo fi in ffb) Log("DirectInput: " + fi.Tag + " " + fi.Product + (fi.Ffb ? " [force feedback]" : ""));
             foreach (WheelDevice w in wheels) Log("Wheel found [" + w.Reason + "]: " + w.Label);
             foreach (WheelDevice o in others) Log("Not a wheel base (not hidden): " + o.Label);
 

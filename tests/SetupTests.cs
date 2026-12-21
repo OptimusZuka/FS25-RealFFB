@@ -182,6 +182,20 @@ namespace RealFFBSetupTests
             Eq("anon: sem nome de utilizador", false, Diagnostics.Anon(@"C:\Users\" + user + @"\x").Contains(user) && user.Length > 2);
 
             Console.WriteLine();
+            // --- 0.19.2 (#17): a force feedback base seen by RealFFB.exe but missed in HidHide's list -> warning, not "no wheel"
+            List<FfbInfo> fl = new List<FfbInfo>();
+            FfbInfo t598 = new FfbInfo(); t598.Vid = 0x044F; t598.Pid = 0xB696; t598.Ffb = true; t598.Product = "Thrustmaster Advanced Mode Racer"; fl.Add(t598);
+            FfbInfo shifter = new FfbInfo(); shifter.Vid = 0x044F; shifter.Pid = 0xB660; shifter.Ffb = true; shifter.Product = "T500 RS Gear Shift"; fl.Add(shifter);
+            FfbInfo um = Wheels.UnmatchedFfbBase(fl, new List<WheelDevice>());
+            Eq("diagnostic: unmatched force feedback base is reported (T598)", "044F:B696", um != null ? um.Tag : null);
+            WheelDevice wd = new WheelDevice(); wd.Vid = 0x044F; wd.Pid = 0xB696;
+            Eq("diagnostic: a matched base is not reported", null, Wheels.UnmatchedFfbBase(fl, new List<WheelDevice> { wd }));
+            List<FfbInfo> onlyAcc = new List<FfbInfo> { shifter };
+            Eq("diagnostic: accessories are never taken for a base", null, Wheels.UnmatchedFfbBase(onlyAcc, new List<WheelDevice>()));
+            HidHide.GamingDevice gd = Dev("HID\\VID_044F&PID_B696&MI_00\\7&2A1B3C4D&0&0000", null);
+            string desc = Wheels.Describe(gd);
+            Eq("setup log: device line has the IDs and no instance serial", true, desc.StartsWith("044F:B696") && !desc.Contains("2A1B3C4D"));
+
             Console.WriteLine(runs + " tests, " + fails + " failures");
             return fails == 0 ? 0 : 1;
         }

@@ -59,6 +59,7 @@ namespace FS25RealFFB.Tests
             CenteringModeTest();
             GpsAuthorityTest();
             Release0191Test();
+            Release0192Test();
             PedalSafetyTest();
             ContractConditionAdapter();
             ContractTorqueAdapter();
@@ -720,6 +721,17 @@ namespace FS25RealFFB.Tests
         }
 
         // 0.19.1: MOZA effects reloaded after a stop (#16, #21); T598 shares the T248/T128 USB ID and is chosen by the user (#17)
+        // 0.19.2: FS25's controls file is only written when the player asks; the mouse wheel does not change lists or number boxes
+        private static void Release0192Test()
+        {
+            Ok("buttons: inputBinding.xml is never written unless the player turns on the old keyboard mode",
+                !ButtonMapper.MayWriteKeys(false, false) && !ButtonMapper.MayWriteKeys(false, true) && !ButtonMapper.MayWriteKeys(true, true) && ButtonMapper.MayWriteKeys(true, false));
+            Ok("buttons: old keyboard mode is off by default and saved", !new Settings().AddKeysToGameFile
+                && Settings.FromLines(new[] { "AddKeysToGameFile=1" }).AddKeysToGameFile && !Settings.FromLines(new[] { "FollowAuto=1" }).AddKeysToGameFile);
+            Ok("ui: the mouse wheel changes a list only while it is open, a number box only while typing in it",
+                !WheelGuard.Allows(true, false, true) && WheelGuard.Allows(true, true, true) && !WheelGuard.Allows(false, false, false) && WheelGuard.Allows(false, false, true));
+        }
+
         private static void Release0191Test()
         {
             CatalogEntry r9 = DeviceCatalog.Find(0x346E, 0x0002, "MOZA R9 Base");

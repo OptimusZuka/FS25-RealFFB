@@ -58,6 +58,10 @@ namespace FS25RealFFB
         public bool FollowAuto = true;     // 0.11: o volante segue a IA / o GPS do jogo (0.19.1: so para migrar)
         // 0.19.1 (issue #19): separate options. Files from before 0.19.1 only have FollowAuto: both take its value.
         public bool FollowAi = true, FollowGps = true;
+        // 0.19.2: write free keyboard keys into FS25's inputBinding.xml for wheel actions without one (old keyboard
+        // fallback). OFF by default: since 0.18 the buttons go through FS25's own controls, and writing the player's
+        // controls file surprised people (keys F5/F6 appearing; one made it read-only and lost his own changes).
+        public bool AddKeysToGameFile = false;
         private bool followSplitRead;
         public bool RealisticCentering = false;   // 0.12: sem centragem nos veiculos que na vida real nao centram
         public int[] PedalAxis = { -1, -1, -1 };       // acelerador, travao, embraiagem (-1 = nenhum)
@@ -202,6 +206,7 @@ namespace FS25RealFFB
             sb.AppendLine("FollowAuto=" + (FollowAi || FollowGps ? "1" : "0"));
             sb.AppendLine("FollowAi=" + (FollowAi ? "1" : "0"));
             sb.AppendLine("FollowGps=" + (FollowGps ? "1" : "0"));
+            sb.AppendLine("AddKeysToGameFile=" + (AddKeysToGameFile ? "1" : "0"));
             sb.AppendLine("RealisticCentering=" + (RealisticCentering ? "1" : "0"));
             for (int i = 0; i < 3; i++)
                 sb.AppendLine("Pedal" + i + "=" + PedalAxis[i] + ";" + PedalRel[i] + ";" + PedalFull[i]);
@@ -282,6 +287,7 @@ namespace FS25RealFFB
                         case "FollowAuto": s.FollowAuto = v == "1"; if (!s.followSplitRead) { s.FollowAi = s.FollowAuto; s.FollowGps = s.FollowAuto; } break;
                         case "FollowAi": s.FollowAi = v == "1"; s.followSplitRead = true; break;
                         case "FollowGps": s.FollowGps = v == "1"; s.followSplitRead = true; break;
+                        case "AddKeysToGameFile": s.AddKeysToGameFile = v == "1"; break;
                         case "RealisticCentering": s.RealisticCentering = v == "1"; break;
                         case "PedalInvert":
                             {

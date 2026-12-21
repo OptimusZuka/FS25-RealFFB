@@ -170,8 +170,8 @@ namespace FS25RealFFB
             DateTime stamp;
             try { if (!File.Exists(file)) return; stamp = File.GetLastWriteTimeUtc(file); } catch { return; }
             bool gameOn = GameRunning();
-            if (stamp == importedStamp && !(pendingKeys && !gameOn)) return;
-            if (!gameOn)
+            if (stamp == importedStamp && !(pendingKeys && MayWriteKeys(WriteFreeKeys, gameOn))) return;
+            if (MayWriteKeys(WriteFreeKeys, gameOn))
             {
                 // com o jogo fechado: as acoes do volante sem tecla recebem uma tecla livre (o FS25 regrava o
                 // ficheiro ao sair, por isso so se escreve com ele fechado; le-o de novo ao arrancar)
@@ -184,6 +184,11 @@ namespace FS25RealFFB
         }
 
         private bool pendingKeys;
+        // 0.19.2: only when the player turned it on (Settings.AddKeysToGameFile). Otherwise the app only READS the file.
+        public bool WriteFreeKeys;
+
+        // Pure (tested): may AutoImport write keys into inputBinding.xml now?
+        internal static bool MayWriteKeys(bool optedIn, bool gameRunning) { return optedIn && !gameRunning; }
 
         public static bool GameRunning()
         {

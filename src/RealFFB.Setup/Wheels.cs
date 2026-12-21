@@ -82,7 +82,7 @@ namespace RealFFBSetup
         }
 
         // Nomes que nunca sao a base, mesmo que o dispositivo declare force feedback (pedais ativos, etc.).
-        private static readonly string[] NotABase = { "pedal", "shifter", "gearbox", "handbrake", "hand brake", "stalk",
+        private static readonly string[] NotABase = { "pedal", "shifter", "gear shift", "gearbox", "handbrake", "hand brake", "stalk",
             "button box", "buttonbox", "control system", "dashboard", "keyboard", "mouse", "headset" };
 
         public static bool LooksLikeAccessory(string product)
@@ -108,6 +108,32 @@ namespace RealFFBSetup
         }
 
         public static string GroupKey(string instanceId, out int pid) { int vid; return GroupKey(instanceId, out vid, out pid); }
+
+        // 0.19.2: one line per HidHide device for setup_log.txt (no serial numbers: only the part before the instance id)
+        public static string Describe(HidHide.GamingDevice g)
+        {
+            int vid, pid;
+            string key = GroupKey(g.InstancePath, out vid, out pid);
+            string path = g.InstancePath ?? "";
+            int cut = path.LastIndexOf('\\');
+            return (key == null ? "(path not recognised) " : vid.ToString("X4") + ":" + pid.ToString("X4") + " ")
+                + (g.Product ?? g.FriendlyName ?? "?") + " | " + (cut > 0 ? path.Substring(0, cut) : path);
+        }
+
+        // 0.19.2 (pure, tested): a base that RealFFB.exe sees with force feedback but HidHide's list did not match.
+        // The app hides it by itself when it opens, so the diagnostic shows a warning, not "no wheel found".
+        public static FfbInfo UnmatchedFfbBase(List<FfbInfo> ffb, List<WheelDevice> wheels)
+        {
+            if (ffb == null) return null;
+            foreach (FfbInfo f in ffb)
+            {
+                if (!f.Ffb || LooksLikeAccessory(f.Product)) continue;
+                bool seen = false;
+                if (wheels != null) foreach (WheelDevice w in wheels) if (w.Vid == f.Vid && w.Pid == f.Pid) seen = true;
+                if (!seen) return f;
+            }
+            return null;
+        }
 
         public static bool HasFfb(List<FfbInfo> ffb, int vid, int pid)
         {

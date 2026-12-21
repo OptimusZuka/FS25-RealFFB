@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.19.2] - unreleased (beta)
+
+### Overview
+Fixes only, from your reports after 0.19.1: the Thrustmaster T598 wheel measurement, wheel oscillation while following the GPS on direct drive bases, the app no longer writing keys into FS25's controls file by itself, and the mouse wheel no longer changing settings while you scroll.
+
+### Fixes
+- **Wheel measurement on the Thrustmaster T598** (and other bases whose driver ignores a moved spring centre): the step that turns the wheel to ~90 degrees now uses constant force. **Confirmed on a T598** by **martintrucker67** (issue #17): the measurement completes with FS25 closed and running. If it still stops, the log says how far the wheel turned and which way.
+- **Wheel oscillating while it follows the GPS or an AI worker** on direct drive bases with little internal damping (T598: overshoot up to 115 degrees on long GPS runs, #17): more damping while the wheel follows. Belt and gear wheels unchanged. *Not confirmed in game yet.*
+- **"Telemetry lost / receiving" repeating in menus and on foot** (since 0.19.1): the mod's sign of life is sent every 200 ms again. The lighter mod of 0.19.1 is kept.
+- **FS25's controls file is no longer written by the app.** Up to 0.19.1, with FS25 closed, the app added a free key (numpad, F5-F12...) to wheel actions that had none. Since 0.18 the buttons go through FS25's own controls, so this is now **off**: tick **Buttons → Old keyboard mode** only if you need it (a backup is kept). Nothing already in your file is removed. Thanks to **Greg 79 TV** for showing it in his video.
+- **The mouse wheel no longer changes lists and number boxes** while you scroll the page over them (seen in the same video). A list changes with the wheel only while it is open, a number box only while you type in it.
+- **Diagnostic report:** a force feedback base that the app sees and hides correctly, but that HidHide's device list does not match (T598), is now a warning with an explanation instead of "no force feedback wheel base found". The setup log lists HidHide's devices to find out why. Gear shifters are never taken for a wheel base.
+- Wheel torque (peak): the tip now says plainly not to turn it up to the maximum; use Force multiplier for stronger forces.
+
 ## [0.19.1] - 2026-12-20 (beta)
 
 ### Overview

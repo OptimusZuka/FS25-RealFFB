@@ -3,8 +3,8 @@
 # Test build: wheel buttons through FS25's own controls
 
 This is a **test build**, not a release. The new option is **off by default**: until you tick it, everything works
-exactly as in 0.17. Your FS25 controls (`inputBinding.xml`) are never changed, and you don't have to set up anything
-again.
+exactly as in 0.17. The new option does not change your FS25 controls (`inputBinding.xml`), and you don't have to set up anything
+again. (The old keyboard fallback could still add keys to it until 0.19.2, where that became opt-in.)
 
 ## Why some buttons didn't work (up to 0.17)
 

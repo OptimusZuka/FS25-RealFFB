@@ -1,6 +1,7 @@
 ﻿// FS25 RealFFB - Copyright (c) 2026 OptimusZuka. All rights reserved. See LICENSE.
 // FS25 RealFFB - identidade visual (OptimusZuka: preto, amarelo, branco) e controlos proprios.
 using System;
+using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.IO;
@@ -139,6 +140,46 @@ namespace FS25RealFFB
                 return;
             }
             base.WndProc(ref m);
+        }
+    }
+
+    // 0.19.2: lists and number boxes no longer change with the mouse wheel while you scroll the page over them
+    // (reported in a video: scrolling the settings changed values). A list changes with the wheel only while it is
+    // open; a number box only while you are typing in it. Otherwise the wheel scrolls the page, like the sliders.
+    internal static class WheelGuard
+    {
+        private static readonly HashSet<Control> hooked = new HashSet<Control>();
+
+        // Pure (tested): may this control take the wheel?
+        internal static bool Allows(bool isList, bool listOpen, bool focused) { return isList ? listOpen : focused; }
+
+        public static void Attach(Control root)
+        {
+            if (root == null) return;
+            if (hooked.Add(root))
+            {
+                root.ControlAdded += delegate(object s, ControlEventArgs e) { Attach(e.Control); };
+                root.Disposed += delegate(object s, EventArgs e) { hooked.Remove((Control)s); };
+                if (root is ComboBox || root is NumericUpDown) root.MouseWheel += OnWheel;
+            }
+            foreach (Control c in root.Controls) Attach(c);
+        }
+
+        private static void OnWheel(object sender, MouseEventArgs e)
+        {
+            Control c = (Control)sender;
+            ComboBox cb = c as ComboBox;
+            if (Allows(cb != null, cb != null && cb.DroppedDown, c.ContainsFocus)) return;
+            HandledMouseEventArgs h = e as HandledMouseEventArgs;
+            if (h != null) h.Handled = true;
+            Control p = c.Parent;
+            while (p != null && !(p is ScrollableControl && ((ScrollableControl)p).AutoScroll)) p = p.Parent;
+            if (p != null)
+            {
+                ScrollableControl sc = (ScrollableControl)p;
+                int y = -sc.AutoScrollPosition.Y - e.Delta / 120 * 60;
+                sc.AutoScrollPosition = new Point(0, Math.Max(0, y));
+            }
         }
     }
 

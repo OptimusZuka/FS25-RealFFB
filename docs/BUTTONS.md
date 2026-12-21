@@ -7,7 +7,7 @@
 HidHide hides the wheel from FS25, so that only RealFFB drives its force feedback. That also hides the wheel's buttons from the game. RealFFB reads them and the **RealFFB mod hands them to FS25's own controls**, with the bindings you already have:
 
 - **Nothing to set up.** Bind your buttons in FS25 as usual (Settings → Controls); they keep working with the wheel hidden.
-- **No remapping, no extra drivers.** `inputBinding.xml` is not changed.
+- **No remapping, no extra drivers.** `inputBinding.xml` is only read. Up to 0.19.1 the keyboard fallback could add a free key (numpad, F5-F12...) to wheel actions that had none, with FS25 closed; from 0.19.2 that only happens if you tick **Buttons → Old keyboard mode** (a backup `inputBinding.xml.realffb-backup` is kept).
 - **Contexts are respected.** Only the actions of the current situation run (driving, on foot, menus).
 - **Buttons, D-pad, combinations, and pedals bound as commands** all work.
 - **Fallback:** if the mod does not answer (main menu, an older mod), the app presses keyboard keys instead, only while FS25 is in front. Never both at once.

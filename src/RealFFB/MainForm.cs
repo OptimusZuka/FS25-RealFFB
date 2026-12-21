@@ -24,7 +24,7 @@ namespace FS25RealFFB
 
         // Explicacao ao passar o rato (chave = titulo em ingles; o texto e traduzido em Lang.cs)
         private static readonly Dictionary<string, string> Help = new Dictionary<string, string> {
-            { "Wheel torque (peak)", "Real peak torque of your wheel base (CSL DD 8 Nm, G29 2.2 Nm, MOZA R5 5.5 Nm). It is NOT the force you want: a higher value makes all forces WEAKER. For an identified model it cannot go above the manufacturer's value." },
+            { "Wheel torque (peak)", "Set this to the REAL peak torque of your base (CSL DD 8 Nm, G29 2.2 Nm, MOZA R5 5.5 Nm). Do NOT turn it up to the maximum: it is not the force you want, and a higher value makes every force WEAKER. For stronger forces use 'Force multiplier'. For an identified model it cannot go above the manufacturer's value." },
             { "Force multiplier", "Raises or lowers ALL forces in proportion (centering, weight, terrain and engine). The quickest way to make everything lighter or stronger." },
             { "Maximum force", "Safety limit: the sum of the forces never goes above this value." },
             { "Engine start", "Starter motor and the moment the engine catches. Scaled by vehicle type: strong in tractors (engine bolted to the chassis), light in trucks and pickups (suspended cab). 0 = off; engine vibration is a separate slider." },
@@ -272,6 +272,7 @@ namespace FS25RealFFB
 
             actions.Controls.Add(stop); actions.Controls.Add(enableBox); actions.Controls.Add(pinBtn); actions.Controls.Add(pinVehBtn); actions.Controls.Add(play);
             tips.AutoPopDelay = 15000; tips.InitialDelay = 400; tips.ReshowDelay = 100;
+            WheelGuard.Attach(this);   // 0.19.2: the mouse wheel scrolls the page, it does not change lists and number boxes
             tips.SetToolTip(stop, L.T("Stops all forces immediately."));
             tips.SetToolTip(enableBox, L.T("Turns force feedback on or off."));
             tips.SetToolTip(pinBtn, L.T("Compact window always on top of the game. FS25 must be in borderless or windowed mode: in exclusive fullscreen Windows draws the game above every window."));
@@ -597,6 +598,18 @@ namespace FS25RealFFB
             Button impB = Theme.Btn(L.T("Import all from FS25 (inputBinding.xml)"), W, 30, false);
             impB.Click += delegate { if (mapper != null) { mapper.ImportFromGame(); RefreshMappings(); } };
             flow.Controls.Add(impB);
+            // 0.19.2: writing FS25's controls file is opt-in (old keyboard fallback)
+            CheckBox keysBox = Theme.Check(L.T("Old keyboard mode: add keys to FS25's controls file"), settings.AddKeysToGameFile, W);
+            keysBox.CheckedChanged += delegate
+            {
+                settings.AddKeysToGameFile = keysBox.Checked;
+                if (mapper != null) { mapper.WriteFreeKeys = keysBox.Checked; mapper.ForceImport(); }
+                try { settings.Save(); } catch { }
+                Log(keysBox.Checked ? "Wheel buttons: old keyboard mode ON - free keys may be added to inputBinding.xml with FS25 closed (backup kept)."
+                                    : "Wheel buttons: old keyboard mode OFF - inputBinding.xml is only read, never written.");
+            };
+            tips.SetToolTip(keysBox, L.T("Only for older setups. Since 0.18 the wheel buttons go through FS25's own controls and this is not needed. When on, wheel actions without a keyboard key get a free key in inputBinding.xml while FS25 is closed (a backup is kept). When off, the app never writes that file."));
+            flow.Controls.Add(keysBox);
             // 0.17: quem nunca atribuiu os botoes do volante no FS25 (o jogo nunca o viu, esta escondido):
             // mostra o volante ao jogo uns minutos, a pessoa atribui no menu do FS25, e a app esconde e importa.
             mapList = new ListBox(); mapList.Width = W; mapList.Height = 170;
@@ -1452,6 +1465,7 @@ namespace FS25RealFFB
             UpdatePedalLabels();   // 0.19: com o volante aberto, mostra "eixo nao encontrado" se um pedal precisa de novo Detetar
             try { ButtonMapper.GameDirHint = GameEdition.InstalledGameDir(); } catch { }
             mapper = new ButtonMapper(Log);
+            mapper.WriteFreeKeys = settings.AddKeysToGameFile;   // 0.19.2: off unless the player turns it on
             mapper.Open(Handle);
             RefreshMappings();
             bridge = new InputBridge(Log);
