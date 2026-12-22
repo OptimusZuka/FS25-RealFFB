@@ -1365,7 +1365,7 @@ namespace FS25RealFFB
                 if (!keep) { learner.Learned.Clear(); foreach (KeyValuePair<string, string> kv in snapshot) learner.Learned[kv.Key] = kv.Value; }
                 learner.Save(ButtonLearner.FileFor(routerVid, routerPid));
                 wheelSetup = false;
-                Log("Learn Buttons & Pedals: " + (keep ? "finished" : "cancelled (nothing new kept)") + " - " + learner.Learned.Count + " pair(s); wheel hidden again -> " + HidHideControl.On());
+                Log("Learn Buttons & Pedals: " + (keep ? "finished" : "cancelled (nothing new kept)") + " - " + learner.Learned.Count + " pair(s); hiding switched on again -> " + HidHideControl.On());
                 if (ButtonMapper.GameRunning())
                 {
                     // HidHide only blocks NEW opens: FS25 keeps reading the wheel until it is closed. Buttons and force
@@ -1396,7 +1396,7 @@ namespace FS25RealFFB
             else
             {
                 wheelSetup = false;
-                Log("Wheel buttons setup done: wheel hidden from FS25 again -> " + HidHideControl.On());
+                Log("Wheel buttons setup done: hiding switched on again -> " + HidHideControl.On());
                 b.Text = L.T("Set up the wheel buttons in FS25");
                 if (mapper != null) mapper.ForceImport();
                 if (ButtonMapper.GameRunning())
@@ -1420,6 +1420,7 @@ namespace FS25RealFFB
         private void Init()
         {
             Log("==================== FS25 RealFFB v" + AppInfo.Version + " - " + DateTime.Now.ToString("yyyy-MM-dd HH:mm") + " ====================");
+            if (Settings.LoadNote.Length > 0) Log("WARNING: " + Settings.LoadNote);
             timeBeginPeriod(1);
             Log("Windows " + Environment.OSVersion.Version + (Environment.Is64BitOperatingSystem ? " x64" : " x86") + " | language " + L.Current);
             hidHideMissing = !HidHideControl.Available;
@@ -1427,7 +1428,7 @@ namespace FS25RealFFB
                 Log("WARNING: HidHide is not installed. FS25 will take control of the wheel, so only the game's (or G HUB's) own centering is felt. Run the FS25 RealFFB installer again to install HidHide.");
             else if (settings.AutoHide)
             {
-                Log("HidHide: wheel hidden from FS25 -> " + HidHideControl.On());
+                Log("HidHide: hiding switched on -> " + HidHideControl.On());
                 // rede de seguranca: no proximo arranque do Windows o volante volta a ficar visivel, mesmo que a
                 // app nao tenha fechado bem (o log de 2026-11-08 mostrou o "desligar" a falhar no encerramento)
                 Log("HidHide: show the wheel at Windows start-up -> " + HidHideControl.SetStartupUnhide(true, Application.ExecutablePath));
@@ -1632,6 +1633,36 @@ namespace FS25RealFFB
             return a;
         }
 
+        // 0.19.2: hiding only works for devices in HidHide's list. Checked once per wheel, in the background (the CLI can
+        // take seconds). Only reads the list: adding a device is left to "Configure devices", which asks first.
+        private string listCheckedId = "";
+        private void CheckWheelListed(int vid, int pid)
+        {
+            string id = vid.ToString("X4") + ":" + pid.ToString("X4");
+            if (id == listCheckedId) return;
+            listCheckedId = id;
+            System.Threading.Thread t = new System.Threading.Thread(delegate()
+            {
+                string err;
+                bool? listed = HidHideControl.WheelListed(vid, pid, out err);
+                if (listed == null) { Log("HidHide: could not check that the wheel " + id + " is hidden (" + err + ")."); return; }
+                if (listed.Value) { Log("HidHide: the wheel " + id + " is in the hidden devices list."); return; }
+                Log("WARNING: the wheel " + id + " is NOT in HidHide's list: FS25 can still see it and take the force feedback. Close FS25 and use 'FS25 RealFFB - Configure devices' in the Start menu.");
+                try
+                {
+                    BeginInvoke(new MethodInvoker(delegate
+                    {
+                        if (wheelInfo == null) return;
+                        wheelInfo.Text = L.T("The wheel is not in HidHide's list: FS25 can still see it. Close FS25 and use 'Configure devices' in the Start menu.");
+                        wheelInfo.ForeColor = Theme.Bad;
+                    }));
+                }
+                catch { }
+            });
+            t.IsBackground = true;
+            t.Start();
+        }
+
         private int lastAuto; private bool lastFollowing;   // 0.11: registo de seguir IA/GPS
 
         private void Tick()
@@ -1650,7 +1681,7 @@ namespace FS25RealFFB
                 bool wheelOpen = wheel != null && wheel.IsOpen;
                 bool hidden = wheelOpen && !hidHideMissing && settings.AutoHide && !hidHideReleased && !wheelSetup;
                 mapper.SetHiddenWheel(hidden ? wheel.OpenVid : -1, hidden ? wheel.OpenPid : -1, hidden ? WheelLabel(wheel.DeviceName) : null);
-                if (hidden) mapper.AutoImport(now);
+                if (hidden) { CheckWheelListed(wheel.OpenVid, wheel.OpenPid); mapper.AutoImport(now); }
                 // 0.17.2: se o FS25 abriu o volante enquanto estava visivel (modo de configuracao), continua a le-lo
                 // ate fechar - o HidHide so bloqueia aberturas novas. Nesse caso o jogo ja recebe os botoes: traduzi-los
                 // tambem daria cada acao duas vezes (ligar/desligar luzes anulava-se). Espera-se que o FS25 feche.
@@ -2118,11 +2149,13 @@ namespace FS25RealFFB
             if (traceW != null) { try { traceW.Dispose(); } catch { } traceW = null; }
             try { FlushProfile(); } catch { }
             if (loopTimer != null) loopTimer.Stop();
+            // 0.19.2: forces off first, then the watchdog ends (waited for) BEFORE the wheel is released
+            if (adapter != null) { try { adapter.Stop(); } catch { } }
+            if (watchdog != null) watchdog.Dispose();
             if (telemetry != null) telemetry.Stop();
             if (bridge != null) { bridge.Publish(false, 0, 0, 0, 0); bridge.Stop(); }
             if (buttonBridge != null) { try { buttonBridge.Stop(); } catch { } }
             if (mapper != null) mapper.Dispose();
-            if (watchdog != null) watchdog.Dispose();
             if (adapter != null) { try { adapter.Stop(); adapter.Dispose(); } catch { } }
             if (device != null) device.Dispose();
             timeEndPeriod(1);

@@ -66,6 +66,7 @@ namespace FS25RealFFB.Tests
             TorqueModelLimits();
             TorqueStabilityVirtualWheel();
             WatchdogTrips();
+            Audit0192Test();
             OscillationGuardTest();
             CatalogTests();
             ClassificationTests();
@@ -229,7 +230,7 @@ namespace FS25RealFFB.Tests
                 FfbOutput o = m.Map(r, p, dt, s);
                 dMin = Math.Min(dMin, o.DamperCoef); dMax = Math.Max(dMax, o.DamperCoef);
             }
-            m.Reset();
+            m = new DiConditionMapper();
             bool cut = false;
             for (int i = 0; i < 60; i++)
             {
@@ -291,7 +292,7 @@ namespace FS25RealFFB.Tests
                     WheelProbe q = RunProbe(0.9, 0.05, cs, om);
                     if (!q.Ok || q.ConstSign != cs) { t598 = false; why2 += " [offset " + om + "/" + cs + ": " + q.Error + "]"; }
                 }
-            Ok("wheel measurement: completes when the base ignores or inverts a moved spring centre (Thrustmaster T598)" + why2, t598);
+            Ok("wheel measurement: completes without needing a spring with a moved centre" + why2, t598);
             Ok("wheel measurement: start-angle force points to the target, saturates and brakes when moving fast",
                 WheelProbe.MoveTorque(0, 100.0 / 540.0, 0, 1.0) == 1.0 && WheelProbe.MoveTorque(0.4, 100.0 / 540.0, 0, 1.0) == -1.0
                 && Math.Abs(WheelProbe.MoveTorque(100.0 / 540.0, 100.0 / 540.0, 0, 1.0)) < 1e-9 && WheelProbe.MoveTorque(90.0 / 540.0, 100.0 / 540.0, 400, 1.0) < 0);
@@ -805,7 +806,7 @@ namespace FS25RealFFB.Tests
             Settings gs = Dd(); gs.FollowAi = true; gs.FollowGps = true; gs.GearDriven = true;
             FfbEngine e7 = new FfbEngine(); e7.WheelPos = 0; ForceRequest r7 = null;
             for (double t = 0; t < 1; t += 0.01) r7 = e7.Update(fa, 10, true, 0.01, gs);
-            Ok("follow: direct drive gets more damping while following (no overshoot on low-damping bases)", e6.Following && r6.Follow && r6.DamperK >= 0.35 && r6.DamperNm > 0.25);
+            Ok("follow: direct drive gets more damping while following (no overshoot on low-damping bases)", e6.Following && r6.Follow && Math.Abs(r6.DamperK - 0.20) < 1e-9 && Math.Abs(r6.DamperNm - 0.35) < 1e-9);
             Ok("follow: gear/belt wheels keep the previous follow damping", e7.Following && Math.Abs(r7.DamperK - 0.12) < 1e-9);
             Settings old = Settings.FromLines(new[] { "FollowAuto=0" });
             Settings neu = Settings.FromLines(new[] { "FollowAuto=1", "FollowAi=0", "FollowGps=1" });
@@ -999,6 +1000,66 @@ namespace FS25RealFFB.Tests
             now = 400; Ok("watchdog: trips once until the next beat", !w.Check() && stops == 1);
             w.Beat(false);
             now = 2000; Ok("watchdog: not armed with FFB off", !w.Check());
+        }
+
+        // 0.19.2 audit fixes
+        private static void Audit0192Test()
+        {
+            // HidHide list
+            string dl = "ok (--dev-hide \"HID\\VID_0EB7&PID_0020&MI_00\\8&1&0&0000\")";
+            Ok("hidhide: the wheel is found in the hidden devices list", HidHideControl.ListHas(dl, 0x0EB7, 0x0020) && HidHideControl.ListHas(dl.ToLowerInvariant(), 0x0EB7, 0x0020));
+            Ok("hidhide: a wheel that is not in the list is not reported as hidden", !HidHideControl.ListHas(dl, 0x044F, 0xB696) && !HidHideControl.ListHas("ok", 0x0EB7, 0x0020) && !HidHideControl.ListHas(null, 0x0EB7, 0x0020));
+            string wide = ""; foreach (char ch in dl) wide += ch + "\0";
+            Ok("hidhide: UTF-16 output is understood", HidHideControl.ListHas(wide, 0x0EB7, 0x0020));
+
+            // settings file
+            string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "RealFFB_test_" + Guid.NewGuid().ToString("N"));
+            System.IO.Directory.CreateDirectory(dir);
+            try
+            {
+                string f = System.IO.Path.Combine(dir, "RealFFB.ini"), note;
+                Settings a = Settings.LoadFrom(f, out note);
+                Ok("settings: first run uses defaults, no warning", note == "" && a.MaxNm == new Settings().MaxNm);
+                a.MaxNm = 2.5; a.SaveTo(f); a.MaxNm = 2.0; a.SaveTo(f);
+                Ok("settings: save and load, previous file kept, no temporary file left", Settings.LoadFrom(f, out note).MaxNm == 2.0 && note == ""
+                    && System.IO.File.ReadAllText(f + ".bak").Contains("MaxNm=2.5") && !System.IO.File.Exists(f + ".tmp"));
+                System.IO.File.WriteAllBytes(f, new byte[400]);        // zeroed by a power cut
+                Settings z = Settings.LoadFrom(f, out note);
+                Ok("settings: a zeroed file falls back to the previous copy", z.MaxNm == 2.5 && note.Length > 0);
+                z.SaveTo(f);
+                Ok("settings: the unreadable file is kept aside", new System.IO.FileInfo(f + ".unread").Length == 400 && Settings.LoadFrom(f, out note).MaxNm == 2.5 && note == "");
+                string g = System.IO.Path.Combine(dir, "locked.ini"), text = "MaxNm=1.5\r\n";
+                System.IO.File.WriteAllText(g, text);
+                Settings l; bool refused = false;
+                using (System.IO.FileStream hold = new System.IO.FileStream(g, System.IO.FileMode.Open, System.IO.FileAccess.ReadWrite, System.IO.FileShare.None))
+                {
+                    l = Settings.LoadFrom(g, out note);
+                    try { l.SaveTo(g); } catch (System.IO.IOException) { refused = true; }
+                }
+                Ok("settings: a locked file is never replaced by defaults", refused && note.Length > 0 && System.IO.File.ReadAllText(g) == text);
+                l.SaveTo(g);
+                Ok("settings: once unlocked, the original is kept aside before saving", System.IO.File.ReadAllText(g + ".unread") == text);
+            }
+            finally { try { System.IO.Directory.Delete(dir, true); } catch { } }
+
+            // invalid numbers
+            Settings s = Dd();
+            Ok("force: an invalid number is no force", s.ToMag(double.NaN) == 0 && s.ToSignedMag(double.NaN) == 0 && s.ToMag(double.PositiveInfinity) == 0 && s.ToMag(1.0) > 0);
+            ForceRequest r = Req(1.0, 0.8, 0.2, 0.1, 0, 0, 0, 0); r.Follow = true; r.SpringOffset = double.NaN; r.BumpNm = double.NaN;
+            FfbOutput o = new DiConditionMapper().Map(r, 0, 0.016, s);
+            Ok("force: an invalid target or bump does not reach the wheel", o.SpringOffset == 0 && o.ConstMag == 0);
+            Settings bad = Settings.FromLines(new string[] { "MaxNm=NaN", "BaseNm=Infinity" });
+            Ok("settings: NaN and Infinity in the file are ignored", bad.MaxNm == new Settings().MaxNm && bad.BaseNm == new Settings().BaseNm);
+
+            // watchdog: Dispose waits for a stop in progress and nothing fires afterwards
+            bool inside = false, done = false; int fired = 0;
+            Watchdog w = new Watchdog(delegate { inside = true; System.Threading.Thread.Sleep(200); done = true; fired++; });
+            w.TimeoutMs = 20; w.Beat(true); w.Start();
+            for (int i = 0; i < 200 && !inside; i++) System.Threading.Thread.Sleep(5);
+            w.Dispose();
+            bool waited = inside && done; int n = fired;
+            w.Beat(true); System.Threading.Thread.Sleep(120);
+            Ok("watchdog: closing waits for a stop in progress and none comes later", waited && n == 1 && fired == 1);
         }
 
         private static void OscillationGuardTest()

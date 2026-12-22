@@ -72,7 +72,25 @@ namespace FS25RealFFB
             catch (Exception ex) { return "failed: " + ex.Message; }
         }
 
+        // Only switches HidHide's hiding on. WHICH devices are hidden is the list written by the installer / "Configure
+        // devices": see WheelListed (0.19.2: "ok" here used to be logged as "wheel hidden", which it does not prove).
         public static string On() { return Run("--cloak-on"); }
+
+        // Pure (tested): does the answer of "--dev-list" contain this wheel? (the CLI may write UTF-16: zero bytes dropped)
+        internal static bool ListHas(string devList, int vid, int pid)
+        {
+            string id = "VID_" + vid.ToString("X4") + "&PID_" + pid.ToString("X4");
+            return (devList ?? "").Replace("\0", "").IndexOf(id, StringComparison.OrdinalIgnoreCase) >= 0;
+        }
+
+        // true/false = the wheel is / is not in HidHide's hidden devices; null = HidHide did not answer (error has why)
+        public static bool? WheelListed(int vid, int pid, out string error)
+        {
+            string r = Run("--dev-list");
+            error = "";
+            if (!r.StartsWith("ok")) { error = r; return null; }
+            return ListHas(r, vid, pid);
+        }
 
         // Desligar e critico (senao o volante fica escondido de todos os programas): ate 3 tentativas.
         public static string Off()

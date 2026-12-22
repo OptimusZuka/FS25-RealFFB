@@ -94,6 +94,8 @@ namespace FS25RealFFB
         public int ToMag(double nm)
         {
             double cap = ForceCapNm;
+            // 0.19.2: last barrier before the wheel. An invalid number is no force (as an int it became full force).
+            if (double.IsNaN(nm) || double.IsInfinity(nm) || double.IsNaN(cap) || double.IsNaN(EffectivePeakNm)) return 0;
             if (nm < 0) nm = 0;
             if (nm > cap) nm = cap;
             return (int)Math.Min(10000, Math.Round(nm / EffectivePeakNm * 10000.0));
@@ -142,7 +144,7 @@ namespace FS25RealFFB
                 if (eq <= 0) continue;
                 int idx = Array.IndexOf(TuningKeys, raw.Substring(0, eq).Trim());
                 double d;
-                if (idx >= 0 && double.TryParse(raw.Substring(eq + 1).Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out d)) t[idx] = d;
+                if (idx >= 0 && double.TryParse(raw.Substring(eq + 1).Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out d) && !double.IsNaN(d) && !double.IsInfinity(d)) t[idx] = d;
             }
             return t;
         }
@@ -152,7 +154,62 @@ namespace FS25RealFFB
             get { return AppInfo.DataFile("RealFFB.ini"); }
         }
 
-        public void Save() { File.WriteAllText(FilePath, ToText()); }
+        // 0.19.2: written to a temporary file and swapped in, keeping the previous one as RealFFB.ini.bak, so a crash or a
+        // power cut never leaves half a file. A file that could not be read is copied aside before the first save.
+        public void Save() { SaveTo(FilePath); }
+
+        public static string LoadNote = "";      // for the log: what happened if the file could not be read
+        private bool keepUnread;
+
+        internal void SaveTo(string path)
+        {
+            string tmp = path + ".tmp";
+            File.WriteAllText(tmp, ToText());
+            if (keepUnread)
+            {
+                // moved aside instead of replaced: the good RealFFB.ini.bak stays. If this fails nothing is overwritten.
+                if (File.Exists(path)) { File.Copy(path, path + ".unread", true); File.Delete(path); }
+                keepUnread = false;
+            }
+            if (!File.Exists(path)) { File.Move(tmp, path); return; }
+            for (int i = 0; ; i++)
+            {
+                try { File.Replace(tmp, path, path + ".bak", true); return; }
+                catch (IOException) { if (i >= 2) throw; System.Threading.Thread.Sleep(30); }   // antivirus holding it for a moment
+            }
+        }
+
+        // null = missing, unreadable or without a single setting (e.g. zeroed by a power cut)
+        private static string[] ReadLines(string path)
+        {
+            for (int i = 0; i < 3; i++)
+            {
+                try
+                {
+                    if (!File.Exists(path)) return null;
+                    string[] l = File.ReadAllLines(path);
+                    foreach (string x in l) if (x.IndexOf('=') > 0) return l;
+                    return null;
+                }
+                catch { System.Threading.Thread.Sleep(50); }
+            }
+            return null;
+        }
+
+        internal static Settings LoadFrom(string path, out string note)
+        {
+            note = "";
+            string[] lines = ReadLines(path);
+            if (lines != null) return FromLines(lines);
+            bool existed = File.Exists(path);
+            lines = ReadLines(path + ".bak");
+            if (!existed && lines == null) return new Settings();      // first run
+            Settings s = lines != null ? FromLines(lines) : new Settings();
+            s.keepUnread = existed;
+            note = "the settings file could not be read; " + (lines != null ? "the previous copy (RealFFB.ini.bak) is used" : "default settings are used")
+                + (existed ? " and the unreadable file is kept as RealFFB.ini.unread" : "") + ".";
+            return s;
+        }
 
         // 0.15: texto do ficheiro (separado de Save para os testes, sem tocar no disco)
         public string ToText()
@@ -218,10 +275,10 @@ namespace FS25RealFFB
 
         public static Settings Load()
         {
-            string[] lines;
-            try { if (!File.Exists(FilePath)) return new Settings(); lines = File.ReadAllLines(FilePath); }
-            catch { return new Settings(); }
-            return FromLines(lines);
+            string note;
+            Settings s = LoadFrom(FilePath, out note);
+            LoadNote = note;
+            return s;
         }
 
         // 0.15: le o texto do ficheiro (importacao/migracao: valores fora dos limites sao corrigidos aqui)
@@ -238,7 +295,7 @@ namespace FS25RealFFB
                     string k = raw.Substring(0, eq).Trim();
                     string v = raw.Substring(eq + 1).Trim();
                     double d;
-                    bool isNum = double.TryParse(v, NumberStyles.Float, CultureInfo.InvariantCulture, out d);
+                    bool isNum = double.TryParse(v, NumberStyles.Float, CultureInfo.InvariantCulture, out d) && !double.IsNaN(d) && !double.IsInfinity(d);
                     switch (k)
                     {
                         case "SettingsVersion": sawVersion = isNum && (int)d == Version; break;

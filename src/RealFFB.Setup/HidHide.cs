@@ -146,18 +146,28 @@ namespace RealFFBSetup
         {
             string cli = Cli();
             if (cli == null) throw new InvalidOperationException("HidHideCLI nao encontrado");
-            ProcessStartInfo psi = new ProcessStartInfo(cli, args);
+            return Exec(cli, args, 15000);
+        }
+
+        // 0.19.2: the output is read on other threads. Reading it here first waited for the program to END, so the time
+        // limit never counted and a hung HidHideCLI froze the installer.
+        internal static string Exec(string file, string args, int timeoutMs)
+        {
+            ProcessStartInfo psi = new ProcessStartInfo(file, args);
             psi.UseShellExecute = false; psi.CreateNoWindow = true;
             psi.RedirectStandardOutput = true; psi.RedirectStandardError = true;
             using (Process p = Process.Start(psi))
             {
-                MemoryStream ms = new MemoryStream();
-                p.StandardOutput.BaseStream.CopyTo(ms);
-                string o = Decode(ms.ToArray());
-                string e = p.StandardError.ReadToEnd();
-                if (!p.WaitForExit(15000)) { try { p.Kill(); } catch { } throw new InvalidOperationException("HidHideCLI sem resposta (feche o HidHide Configuration Client)"); }
-                if (p.ExitCode != 0) throw new InvalidOperationException("HidHideCLI " + args + " -> codigo " + p.ExitCode + " " + e.Trim());
-                return o;
+                MemoryStream so = new MemoryStream(), se = new MemoryStream();
+                Stream po = p.StandardOutput.BaseStream, pe = p.StandardError.BaseStream;
+                System.Threading.Thread to = new System.Threading.Thread(delegate() { try { po.CopyTo(so); } catch { } });
+                System.Threading.Thread te = new System.Threading.Thread(delegate() { try { pe.CopyTo(se); } catch { } });
+                to.IsBackground = te.IsBackground = true;
+                to.Start(); te.Start();
+                if (!p.WaitForExit(timeoutMs)) { try { p.Kill(); } catch { } throw new InvalidOperationException("HidHideCLI sem resposta (feche o HidHide Configuration Client)"); }
+                if (!to.Join(5000) || !te.Join(5000)) throw new InvalidOperationException("HidHideCLI: saida incompleta");
+                if (p.ExitCode != 0) throw new InvalidOperationException("HidHideCLI " + args + " -> codigo " + p.ExitCode + " " + Decode(se.ToArray()).Trim());
+                return Decode(so.ToArray());
             }
         }
 

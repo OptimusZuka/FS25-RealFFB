@@ -136,9 +136,9 @@ namespace RealFFBSetup
             List<WheelDevice> wheels = Wheels.Find(gaming, ffb, st.Get("HH_Base"), others);
             FfbInfo unmatched = wheels.Count == 0 ? Wheels.UnmatchedFfbBase(ffb, wheels) : null;
             if (wheels.Count == 0 && unmatched != null)
-                // 0.19.2 (#17, Thrustmaster T598): seen by RealFFB.exe with force feedback; the app hides it itself
+                // 0.19.2 (#17, Thrustmaster T598): seen by RealFFB.exe with force feedback, but not matched, so not known to be hidden
                 r.Add(new Check("Steering wheel detected", "WARN", unmatched.Product + " (" + unmatched.Tag + ") has force feedback, but HidHide's device list did not match it. "
-                    + "The app hides it by itself when it opens: if the app log says 'HidHide: wheel hidden from FS25 -> ok', nothing needs fixing. Please attach setup_log.txt to your report."));
+                    + "FS25 may still see it: use 'FS25 RealFFB - Configure devices' with the wheel connected. The app log says whether the wheel is in the hidden devices list. If it is not, please attach setup_log.txt to your report."));
             else if (wheels.Count == 0)
                 r.Add(new Check("Steering wheel detected", "ERROR", "no force feedback wheel base found by Windows -> hardware/driver problem: check the USB cable and power, switch the base on, install the manufacturer's driver (Fanatec: PC mode)"));
             else

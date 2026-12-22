@@ -196,6 +196,12 @@ namespace RealFFBSetupTests
             string desc = Wheels.Describe(gd);
             Eq("setup log: device line has the IDs and no instance serial", true, desc.StartsWith("044F:B696") && !desc.Contains("2A1B3C4D"));
 
+            // 0.19.2: HidHideCLI time limit
+            Eq("cli: output is read", true, HidHide.Exec("cmd.exe", "/c echo hello", 15000).Contains("hello"));
+            System.Diagnostics.Stopwatch sw = System.Diagnostics.Stopwatch.StartNew(); bool timedOut = false;
+            try { HidHide.Exec("ping.exe", "-n 20 127.0.0.1", 1000); } catch (InvalidOperationException) { timedOut = true; }
+            Eq("cli: a program that hangs is stopped at the time limit", true, timedOut && sw.ElapsedMilliseconds < 8000);
+
             Console.WriteLine(runs + " tests, " + fails + " failures");
             return fails == 0 ? 0 : 1;
         }

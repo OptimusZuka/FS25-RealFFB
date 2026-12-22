@@ -77,7 +77,13 @@ namespace FS25RealFFB
             }
         }
 
-        public void Dispose() { running = false; }
+        // 0.19.2: waits for a check in progress, so onTimeout can never run while the caller releases the wheel
+        public void Dispose()
+        {
+            running = false; armed = false;
+            Thread t = thread;
+            if (t != null && t != Thread.CurrentThread) { try { t.Join(1000); } catch { } }
+        }
     }
 
     internal sealed class OscillationGuard

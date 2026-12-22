@@ -196,6 +196,9 @@ namespace FS25RealFFB
         private readonly Capabilities caps = new Capabilities();
         public Capabilities Caps { get { return caps; } }
         private readonly object sync = new object();
+        // 0.19.2: the raw COM pointers. The watchdog may stop the wheel without 'sync' (the window can be stuck holding
+        // it), so creating/releasing the pointers and the raw stop have their own lock. Order: sync, then rawGate.
+        private readonly object rawGate = new object();
         private readonly int ownerThread = System.Threading.Thread.CurrentThread.ManagedThreadId;
         private bool OnOwner { get { return System.Threading.Thread.CurrentThread.ManagedThreadId == ownerThread; } }
         public readonly List<string[]> Available = new List<string[]>();   // {VID:PID, nome}
@@ -831,9 +834,13 @@ namespace FS25RealFFB
                 if (di != null) { Marshal.ReleaseComObject(di); di = null; }
             }
             catch { }
-            foreach (IntPtr p in allocs) Marshal.FreeHGlobal(p);
-            allocs.Clear();
-            IsOpen = false;
+            lock (sync) lock (rawGate)
+            {
+                IsOpen = false;
+                rawState = rawEff = rawConstBuf = IntPtr.Zero;
+                foreach (IntPtr p in allocs) Marshal.FreeHGlobal(p);
+                allocs.Clear();
+            }
         }
 
         // ================================================================== 0.13: capacidades
@@ -949,7 +956,9 @@ namespace FS25RealFFB
             return Marshal.GetDelegateForFunctionPointer(Marshal.ReadIntPtr(vt, index * IntPtr.Size), t);
         }
 
-        private void SetupRaw()
+        private void SetupRaw() { lock (sync) lock (rawGate) SetupRawCore(); }
+
+        private void SetupRawCore()
         {
             ReleaseRaw();
             try
@@ -974,7 +983,9 @@ namespace FS25RealFFB
             catch (Exception ex) { log("[ffb] raw COM setup: " + ex.Message); ReleaseRaw(); }
         }
 
-        private void ReleaseRaw()
+        private void ReleaseRaw() { lock (sync) lock (rawGate) ReleaseRawCore(); }
+
+        private void ReleaseRawCore()
         {
             for (int i = 0; i < rawFx.Length; i++)
             {
@@ -985,7 +996,9 @@ namespace FS25RealFFB
             rawSendCmd = null; rawPoll = null; rawGetState = null; rawConstSet = null;
         }
 
-        private void RawStopAll()
+        private void RawStopAll() { lock (rawGate) RawStopAllCore(); }
+
+        private void RawStopAllCore()
         {
             try
             {

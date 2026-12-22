@@ -521,10 +521,13 @@ namespace FS25RealFFB
             o.SpringNm = Math.Min(s.MaxNm, s.GearDriven ? 0.55 * s.PeakNm : FollowNm);
             o.FrictionNm = 0;
             // 0.19.2: more damping while the wheel follows. With 0.25 Nm / K 0.12 a base with little internal damping
-            // (Thrustmaster T598: 18-21 centre crossings in the measurement) overshot up to 115 degrees and kept
-            // oscillating on long GPS runs (#17). The driver is not steering here, so the extra damping costs nothing.
-            o.DamperNm = s.GearDriven ? 0.25 : Math.Min(0.6, 0.5 * s.MaxNm);
-            o.DamperK = s.GearDriven ? 0.12 : 0.35;
+            // (Thrustmaster T598: 18-21 centre crossings in the measurement) kept oscillating on long GPS runs (#17).
+            // Damping also makes the wheel lag in turns. Simulated, 60 degree step / lag in a 150 deg/s turn:
+            //   K 0.12, 0.25 Nm: T598 overshoot 14 deg / lag 42 deg, CSL DD lag 81 deg
+            //   K 0.20, 0.35 Nm: T598 overshoot  2 deg / lag 51 deg, CSL DD lag 88 deg   <- chosen
+            //   K 0.35, 0.60 Nm: T598 overshoot  0 deg / lag 75 deg, CSL DD lag 104 deg
+            o.DamperNm = s.GearDriven ? 0.25 : Math.Min(0.35, 0.5 * s.MaxNm);
+            o.DamperK = s.GearDriven ? 0.12 : 0.20;
         }
 
         // (0.13: a normalizacao por volante, a centragem moldada e a conversao para unidades do

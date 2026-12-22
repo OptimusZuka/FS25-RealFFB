@@ -121,7 +121,8 @@ namespace RealFFBSetup
         }
 
         // 0.19.2 (pure, tested): a base that RealFFB.exe sees with force feedback but HidHide's list did not match.
-        // The app hides it by itself when it opens, so the diagnostic shows a warning, not "no wheel found".
+        // The diagnostic shows a warning, not "no wheel found". It may still be visible to FS25: the app only switches
+        // hiding on, it does not add devices to the list.
         public static FfbInfo UnmatchedFfbBase(List<FfbInfo> ffb, List<WheelDevice> wheels)
         {
             if (ffb == null) return null;

@@ -246,8 +246,9 @@ namespace FS25RealFFB
         }
 
         // 0.19.2: o volante vai ao angulo de partida com FORCA CONSTANTE (sentido ja medido na fase Sign), ja nao
-        // com uma mola de centro deslocado: o driver do Thrustmaster T598 (Advanced Mode) ignora ou inverte esse
-        // centro e a medicao parava sempre em "could not bring the wheel to 90 degrees" (issue #17). O amortecedor
+        // com uma mola de centro deslocado: perto do alvo a mola linear fica fraca (~0,14 Nm a 85 graus numa base de
+        // 5 Nm) e o atrito podia parar o volante antes dos 90 graus. No Thrustmaster T598 falhou uma vez e passou
+        // noutras com a mesma versao 0.19.1 (issue #17): causa provavel, nao confirmada. O amortecedor
         // (sem centro) fica para assentar sem oscilar.
         private double moveMin, moveMax;
         public const double MoveFullErrDeg = 30.0, MoveDampDegS = 250.0;
