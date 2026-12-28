@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <a href="../../releases/tag/v0.19.1"><b>⬇ Download v0.19.1 (beta)</b></a> ·
+  <a href="../../releases/tag/v0.19.2"><b>⬇ Download v0.19.2 (beta)</b></a> ·
   <a href="https://optimuszuka.itch.io/fs25-realffb">🎮 Also on itch.io</a> ·
   <a href="docs/INSTALL.md">Installation guide</a> ·
   <a href="docs/COMPATIBILITY.md">Supported wheels</a> ·
@@ -47,8 +47,21 @@ Farming Simulator 25 supports steering wheels, but its force feedback is almost 
 
 <p align="center">
   <img src="docs/images/screenshot-main-0.19.1.png" alt="FS25 RealFFB 0.19.1: settings, live commands and forces" width="900">
-  <br><sub>The v0.19.1 interface: settings on the left, live commands and forces on the right.</sub>
+  <br><sub>The interface: settings on the left, live commands and forces on the right.</sub>
 </p>
+
+## New in 0.19.2
+
+Fixes and safety, from your reports after 0.19.1.
+
+- **GPS and AI workers take the wheel gently** on direct drive bases: it starts slowly, and a new **Follow strength** slider sets how strong it is. Asked for by **DerTaps** (Simucube 2 Pro). Tested in simulation only: start low and keep your hands clear the first time.
+- **Safer calibration:** the test pulse starts very light and stops as soon as the wheel moves.
+- **You see when there is a new version:** a yellow bar across the top of the window.
+- **MOZA:** the R5 Pro gets its 6 Nm, and the arrows on the rims should now work (to be confirmed by owners).
+- **Thrustmaster T598:** the wheel measurement works, and the wheel moves much less while it follows the GPS. Confirmed by **martintrucker67**.
+- **Installer:** no longer hangs on PCs whose Windows account is called "User", and it can find the wheel when HidHide's own list is empty.
+
+Everything else is in the [changelog](CHANGELOG.md).
 
 ## New in 0.19.1
 
@@ -125,7 +138,7 @@ A collision flashes at the point of impact, and the bars at the bottom show how 
 | 🔑 **Engine start** | The wheel reacts the moment you turn the key: starter-motor pulses, a short rock when the engine catches, then idle vibration that follows RPM and load. Strong in tractors, light in trucks and pickups, with its own slider. |
 | 🌾 **Terrain** | Tarmac, dirt, grass and fields each feel different. On the road you feel the hum of the agricultural tyres. |
 | 🕳️ **Bumps and impacts** | Suspension bumps, potholes and collisions reach the wheel with the right strength. |
-| 🤖 **AI and GPS steering** | The wheel can turn by itself while an AI worker or the GPS steers (two separate options from 0.19.1). The game keeps the steering until you switch the GPS or the worker off with the game's own key; taking over by turning the wheel is an advanced option, off by default. |
+| 🤖 **AI and GPS steering** | The wheel can turn by itself while an AI worker or the GPS steers (two separate options, with a *Follow strength* slider from 0.19.2). The game keeps the steering until you switch the GPS or the worker off with the game's own key; taking over by turning the wheel is an advanced option, off by default. |
 | 🚜 **Live vehicle view** | A top-down drawing of your vehicle, in its own colours, lights up where each force comes from, with a compact "Pin vehicle" window to keep over the game. |
 | 🎚️ **Per-vehicle profiles** | Every tractor or machine keeps its own tuning, switched automatically when you change vehicle. |
 | 🎮 **Other controllers untouched** | Button boxes, throttle quadrants and shifters keep working directly in the game. |
@@ -155,7 +168,7 @@ FS25 RealFFB talks to the wheel through standard **DirectInput** force feedback,
 |---|---|
 | ✅ **Confirmed working** | Fanatec **CSL DD 8 Nm** · Logitech **G920** (incl. native button input) · Logitech **G29** · Logitech **MOMO Racing** · MOZA **R5** · MOZA **R5 Pro** · **Simucube 2 Pro** · Thrustmaster **T128** |
 | 🔵 **Force feedback reported working** | Logitech **G27** · MOZA **R9** (with the 0.19.1 fix) · Thrustmaster **T300 RS GT** (button bindings still wrong with other devices) |
-| 🟠 **Known issues** (reports open) | Thrustmaster **T248** (buttons), **T598** (choose the model in 0.19.1; measurement to retest) · MOZA **R12** (no details yet) · CAMMUS **C5** (no force feedback yet) |
+| 🟠 **Known issues** (reports open) | Thrustmaster **T248** (buttons), **T598** (choose the model in Calibrate force; hiding the wheel to be confirmed) · MOZA **R12** (no details yet) · CAMMUS **C5** (no force feedback yet) |
 | 📄 **Profile only, not tested yet** | Fanatec GT DD Pro, Podium, ClubSport, CSL Elite · Logitech G923, G PRO, G25, Driving Force GT · Thrustmaster T150, TX, T500 RS, T-GT, TS-XW, TS-PC, T818 · MOZA R3, R16, R21 · Simucube 2 Sport / Ultimate, Simucube 3 · Simagic · Asetek, VRS |
 | ❌ **Not supported** | Logitech TRUEFORCE (proprietary SDK; normal force feedback still works) |
 
@@ -167,7 +180,7 @@ Own a wheel that is not confirmed yet? Open the app → **Hardware** → **Measu
 
 ## Install
 
-1. Open the **[latest release (v0.19.1)](../../releases/tag/v0.19.1)** and download `FS25_RealFFB_Setup_0.19.1.exe`.
+1. Open the **[latest release (v0.19.2)](../../releases/tag/v0.19.2)** and download `FS25_RealFFB_Setup_0.19.2.exe`.
    You can also download the same installer from [itch.io](https://optimuszuka.itch.io/fs25-realffb).
 2. Run it and follow the steps. The installer finds the game, installs HidHide and sets up your wheel by itself. Then unplug and replug the wheel's USB cable once.
 3. Open the **FS25 RealFFB** shortcut. It starts the app and the game.
