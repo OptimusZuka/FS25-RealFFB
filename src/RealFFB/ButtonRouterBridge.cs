@@ -69,6 +69,7 @@ namespace FS25RealFFB
             if (map == null) return d;
             foreach (KeyValuePair<int, int> kv in map.ButtonPhysical) { string k = "B" + kv.Value; if (!d.ContainsKey(k)) d[k] = "BUTTON_" + (kv.Key + 1); }
             foreach (KeyValuePair<int, int> kv in map.ButtonPov) { string k = "P" + kv.Value; if (!d.ContainsKey(k)) d[k] = "BUTTON_" + (kv.Key + 1); }
+            foreach (KeyValuePair<int, int> kv in map.PovButton) { string k = "B" + kv.Value; if (!d.ContainsKey(k)) d[k] = "BUTTON_" + (kv.Key + 1); }   // 0.19.2
             // Pedals are NOT taken from the file: its axis names are FS25's, not DirectInput's. On a G920 the file says the
             // clutch is "RZ", but in Windows RZ is the brake and the clutch is the slider, so the brake toggled the
             // direction (ByFe, 1 Dec 2026). Pedals come only from known pairs and learning.
@@ -199,8 +200,10 @@ namespace FS25RealFFB
 
         public void Load(string file) { Learned.Clear(); Load(file, false); }
 
+        private string unread = "";
         private void Load(string file, bool unused)
         {
+            unread = "";
             try
             {
                 if (!File.Exists(file)) return;
@@ -210,14 +213,15 @@ namespace FS25RealFFB
                     if (e > 1) Learned[l.Substring(0, e).Trim()] = l.Substring(e + 1).Trim();
                 }
             }
-            catch { }
+            catch { unread = file; }
         }
 
         public void Save(string file)
         {
+            if (unread == file && File.Exists(file)) return;   // 0.19.2: never replace pairs that could not be read
             StringBuilder sb = new StringBuilder();
             foreach (KeyValuePair<string, string> kv in Learned) sb.AppendLine(kv.Key + "=" + kv.Value);
-            try { File.WriteAllText(file, sb.ToString()); } catch { }
+            try { SafeFile.Write(file, sb.ToString()); } catch { }
         }
     }
 

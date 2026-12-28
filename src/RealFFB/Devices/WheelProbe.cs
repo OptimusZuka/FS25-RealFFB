@@ -173,6 +173,8 @@ namespace FS25RealFFB
             int raw;
             if (!dev.IsOpen || !dev.Poll(out raw)) { Abort("the wheel stopped answering"); return; }
             double p = raw / 10000.0, el = now - phStart;
+            // 0.19.2: after a pause this long the watchdog has already stopped the forces: the trial is worthless, start again
+            if (!double.IsNaN(lastP) && now - lastT > MaxPauseS) { Abort("the app was busy for a moment and the forces were stopped for safety - measure again"); return; }
             if (Math.Abs(p) > (IsRelease || ph == Ph.Center ? ReleaseAbortAxis : AbortAxis))
             { Abort(string.Format(CultureInfo.InvariantCulture, "the wheel turned further than expected (hands on it?) - at {0:+0;-0;0} deg during {1}", p * 540.0, Stage)); return; }
             double prevP = lastP, prevT = lastT; lastP = p; lastT = now;
@@ -251,6 +253,7 @@ namespace FS25RealFFB
         // noutras com a mesma versao 0.19.1 (issue #17): causa provavel, nao confirmada. O amortecedor
         // (sem centro) fica para assentar sem oscilar.
         private double moveMin, moveMax;
+        public const double MaxPauseS = 0.15;
         public const double MoveFullErrDeg = 30.0, MoveDampDegS = 250.0;
 
         private void StartMove()

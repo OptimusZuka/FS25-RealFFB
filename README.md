@@ -140,7 +140,7 @@ A collision flashes at the point of impact, and the bars at the bottom show how 
 ## Safety first
 
 - **STOP / Esc** cuts every force instantly.
-- A **watchdog** stops all forces if the app freezes for more than 150 ms.
+- A **watchdog** stops all forces if the app freezes for more than 150 ms, also during the wheel measurement, the guided test and the calibration (from 0.19.2).
 - An **oscillation guard** calms the wheel if it starts shaking around the centre.
 - The sum of all forces never goes above the **Maximum force** you set, and unknown wheels start with low forces.
 - For an identified wheel base the **peak torque can never be set above the manufacturer's value** (MOZA R5: 5.5 Nm).
@@ -153,10 +153,10 @@ FS25 RealFFB talks to the wheel through standard **DirectInput** force feedback,
 
 | Status | Wheels |
 |---|---|
-| ✅ **Confirmed working** | Fanatec **CSL DD 8 Nm** · Logitech **G920** (incl. native button input) · Logitech **G29** · Logitech **MOMO Racing** · MOZA **R5** · MOZA **R5 Pro** · Thrustmaster **T128** |
+| ✅ **Confirmed working** | Fanatec **CSL DD 8 Nm** · Logitech **G920** (incl. native button input) · Logitech **G29** · Logitech **MOMO Racing** · MOZA **R5** · MOZA **R5 Pro** · **Simucube 2 Pro** · Thrustmaster **T128** |
 | 🔵 **Force feedback reported working** | Logitech **G27** · MOZA **R9** (with the 0.19.1 fix) · Thrustmaster **T300 RS GT** (button bindings still wrong with other devices) |
 | 🟠 **Known issues** (reports open) | Thrustmaster **T248** (buttons), **T598** (choose the model in 0.19.1; measurement to retest) · MOZA **R12** (no details yet) · CAMMUS **C5** (no force feedback yet) |
-| 📄 **Profile only, not tested yet** | Fanatec GT DD Pro, Podium, ClubSport, CSL Elite · Logitech G923, G PRO, G25, Driving Force GT · Thrustmaster T150, TX, T500 RS, T-GT, TS-XW, TS-PC, T818 · MOZA R3, R16, R21 · Simucube 2 · Simagic · Asetek, VRS |
+| 📄 **Profile only, not tested yet** | Fanatec GT DD Pro, Podium, ClubSport, CSL Elite · Logitech G923, G PRO, G25, Driving Force GT · Thrustmaster T150, TX, T500 RS, T-GT, TS-XW, TS-PC, T818 · MOZA R3, R16, R21 · Simucube 2 Sport / Ultimate, Simucube 3 · Simagic · Asetek, VRS |
 | ❌ **Not supported** | Logitech TRUEFORCE (proprietary SDK; normal force feedback still works) |
 
 Per wheel and per feature (force feedback, pedals, clutch, buttons, D-pad, native input), with testers: **[Compatibility](docs/COMPATIBILITY.md)**.
@@ -232,7 +232,7 @@ Nothing to compile, no Python, no Visual Studio. The installer:
 
 **Does it work on a dedicated server?** Yes. The game does not send wheel ground contact to multiplayer clients, so there the app keeps the centering but has no terrain texture or impact detection.
 
-**The forces feel weak.** Check *Wheel torque (peak)*: it must be your base's real value (G27 2.5 Nm, MOZA R5 5.5 Nm). A higher number makes the forces weaker. To make them stronger, raise the *Force multiplier*.
+**The forces feel weak.** Check *Wheel torque (peak)*: it must be your base's real value (G27 2.5 Nm, MOZA R5 5.5 Nm). A number above the real one makes the forces weaker; a number below it makes them much stronger than shown, which is not safe on a strong base. Leave it at the real value and use the *Force multiplier* to make everything stronger or lighter.
 
 **The steering of my tractor feels a little heavy and does not return to centre.** With realistic centering on, that is intended: hydrostatic steering has some viscous weight and does not self-centre. You can switch it per vehicle.
 

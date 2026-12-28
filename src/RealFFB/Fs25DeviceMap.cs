@@ -23,6 +23,9 @@ namespace FS25RealFFB
         public string File = "";
         public readonly Dictionary<int, int> ButtonPhysical = new Dictionary<int, int>();   // logical -> botao real
         public readonly Dictionary<int, int> ButtonPov = new Dictionary<int, int>();        // logical -> 0 cima,1 dir,2 baixo,3 esq
+        // 0.19.2 (#13): the button the file gives to a "DP-..." input. On the MOZA rims the arrows are ordinary buttons (4..7 in
+        // FS25's own file), not a D-pad (POV): both are accepted.
+        public readonly Dictionary<int, int> PovButton = new Dictionary<int, int>();        // logical -> real button
         public readonly Dictionary<int, int> AxisPhysical = new Dictionary<int, int>();     // logical -> eixo (0 X ... 7 S1)
 
         private static readonly Regex TagRx = new Regex("<(buttonMapping|axisMapping|separateAxisMapping)\\b([^>]*)>", RegexOptions.IgnoreCase);
@@ -69,8 +72,13 @@ namespace FS25RealFFB
                     string label;
                     a.TryGetValue("label", out label);
                     int pov = PovOf(label);
-                    if (pov >= 0) { m.ButtonPov[logical] = pov; continue; }
                     int phys;
+                    if (pov >= 0)
+                    {
+                        m.ButtonPov[logical] = pov;
+                        if (int.TryParse(ph, out phys) && phys >= 0 && phys < ButtonMapper.PovBase) m.PovButton[logical] = phys;
+                        continue;
+                    }
                     if (int.TryParse(ph, out phys) && phys >= 0 && !m.ButtonPhysical.ContainsKey(logical)) m.ButtonPhysical[logical] = phys;
                 }
                 else

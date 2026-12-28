@@ -32,6 +32,12 @@ namespace FS25RealFFB
         // percentagem deste valor, por isso assumir muito = pedir pouco ao motor (seguro).
         public const double UnknownNm = 20.0;
 
+        // 0.19.2: makers with bases above 20 Nm say so in the catalogue (AssumeNm)
+        public static double AssumedNm(int vid, int pid, string productName)
+        {
+            return System.Math.Max(UnknownNm, DeviceCatalog.Find(vid, pid, productName).AssumeNm);
+        }
+
         public static WheelInfo Find(int vid, int pid) { return Find(vid, pid, null); }
 
         public static WheelInfo Find(int vid, int pid, string productName)

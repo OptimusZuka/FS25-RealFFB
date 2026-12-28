@@ -3,7 +3,7 @@
 //   1. o torque de pico real da base (do fabricante; ex.: CSL DD 5 Nm sem Boost Kit, 8 Nm com);
 //   2. o "FF %" configurado no software/menu do fabricante (Fanatec FF, MOZA "game FFB intensity",
 //      ganho Thrustmaster, ...). Se estiver a 50 %, a app usa o dobro da escala para o mesmo Nm.
-// Um impulso de teste de 1 Nm (limitado pela "Maximum force") ajuda a confirmar que soa razoavel.
+// Um impulso de teste (0.19.2: sobe devagar desde 2 % do motor e para quando o volante mexe, ver TestPulse) ajuda a confirmar.
 using System;
 using System.Drawing;
 using System.Globalization;
@@ -16,7 +16,12 @@ namespace FS25RealFFB
         private readonly IEffectSink dev;
         private readonly Settings s;
         private readonly NumericUpDown peak = new NumericUpDown(), ff = new NumericUpDown();
-        private readonly Timer pulseOff = new Timer();
+        private readonly Timer pulseTimer = new Timer();
+        private readonly System.Diagnostics.Stopwatch pulseClock = new System.Diagnostics.Stopwatch();
+        private readonly Label pulseLbl = new Label();
+        private readonly bool identified;
+        private TestPulse pulse;
+        private double confirmedNm = double.NaN;
         public double PeakNm { get { return (double)peak.Value; } }
         public double VendorFf { get { return (double)ff.Value; } }
         public CatalogEntry ChosenModel;   // 0.15: modelo escolhido na lista (modelo nao identificado automaticamente)
@@ -37,7 +42,7 @@ namespace FS25RealFFB
 
             // 0.15: modelo nao identificado -> escolher o modelo da lista (o pico vem do catalogo) ou escrever o valor
             int dy = 0;
-            bool identified = ce != null && ce.CeilingNm > 0;
+            identified = ce != null && ce.CeilingNm > 0;
             double ceiling = TorqueLimits.Ceiling(s.HwPeakNm);
             if (!identified)
             {
@@ -71,19 +76,24 @@ namespace FS25RealFFB
             l3.Text = (identified
                 ? L.F("{0}: the manufacturer's peak torque is {1} Nm. A higher value is not accepted; a lower one only if your base is limited.", ce.Model, ce.PeakNm.ToString("0.0", CultureInfo.InvariantCulture))
                 : L.T("Model not identified: choose it above or enter its peak torque. Until then the app assumes a strong base, so forces stay low."))
-                + "\n" + L.T("Test pulse: the app pushes the wheel with about 1 Nm for half a second (never above your Maximum force). On most bases this is a light but clear push.");
+                + "\n" + L.T("Test pulse: the app pushes the wheel very lightly at first and slowly harder, up to about 1 Nm, and stops as soon as the wheel moves. Keep your hands off the wheel.");
             Controls.Add(l3);
             ClientSize = new Size(560, 360 + dy + 20);
-            Button pulse = Btn(L.T("Send test pulse"), 20, 250 + dy + 10, false);
-            pulse.Click += delegate { Pulse(); };
+            Button pulseBtn = Btn(L.T("Send test pulse"), 20, 250 + dy + 10, false);
+            pulseBtn.Click += delegate { Pulse(); };
+            pulseLbl.SetBounds(210, 250 + dy + 10, 330, 34); pulseLbl.TextAlign = ContentAlignment.MiddleLeft; pulseLbl.ForeColor = Theme.Yellow; Controls.Add(pulseLbl);
             Button ok = Btn(L.T("Save"), 300, 300 + dy + 20, true);
             ok.DialogResult = DialogResult.OK;
             Button cancel = Btn(L.T("Cancel"), 430, 300 + dy + 20, false);
             cancel.DialogResult = DialogResult.Cancel;
             AcceptButton = ok; CancelButton = cancel;
-            pulseOff.Interval = 500;
-            pulseOff.Tick += delegate { pulseOff.Stop(); try { dev.SetConstant(0); dev.EmergencyStop(); } catch { } };
-            FormClosing += delegate { pulseOff.Stop(); try { dev.SetConstant(0); dev.EmergencyStop(); } catch { } };
+            pulseTimer.Interval = 15;
+            pulseTimer.Tick += delegate { PulseStep(); };
+            FormClosing += delegate(object cs, FormClosingEventArgs ca)
+            {
+                StopPulse();
+                if (DialogResult == DialogResult.OK && !ConfirmLow()) ca.Cancel = true;
+            };
         }
 
         private Button Btn(string t, int x, int y, bool primary)
@@ -95,8 +105,47 @@ namespace FS25RealFFB
             return b;
         }
 
+        // 0.19.2: a low value on a base the app does not know can make every force many times stronger than shown
+        private bool ConfirmLow()
+        {
+            if (!TestPulse.NeedsConfirm(identified, ChosenModel != null, PeakNm) || confirmedNm == PeakNm) return true;
+            DialogResult r = MessageBox.Show(this, L.F("You entered {0} Nm, but the app does not know this wheel base.\n\nIf your base is stronger than that, every force will be much STRONGER than shown. A lower number does not make the wheel lighter: use 'Force multiplier' for that.\n\nIs {0} Nm really the peak torque in the manufacturer's specifications?", PeakNm.ToString("0.0", CultureInfo.InvariantCulture)),
+                L.T("Calibrate force"), MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2);
+            if (r != DialogResult.Yes) return false;
+            confirmedNm = PeakNm;
+            return true;
+        }
+
+        private void StopPulse()
+        {
+            pulseTimer.Stop(); pulse = null;
+            try { dev.SetConstant(0); dev.EmergencyStop(); } catch { }
+        }
+
+        private void PulseStep()
+        {
+            if (pulse == null) { pulseTimer.Stop(); return; }
+            double dt = pulseClock.Elapsed.TotalSeconds;
+            pulseClock.Reset(); pulseClock.Start();
+            if (dt > 0.15) { StopPulse(); pulseLbl.Text = L.T("Stopped for safety. Try again."); return; }
+            int raw; double pos = double.NaN;
+            try { if (dev.Poll(out raw)) pos = raw / 10000.0; } catch { }
+            double pct = pulse.Step(dt, pos);
+            if (pulse.Done)
+            {
+                bool moved = pulse.Moved; double at = pulse.Pct;
+                StopPulse();
+                pulseLbl.Text = moved ? L.F("The wheel moved at {0} % of the motor. Stopped.", (at * 100).ToString("0"))
+                                      : L.F("Finished: the wheel did not move ({0} % of the motor).", (at * 100).ToString("0"));
+                return;
+            }
+            try { dev.SetConstant((int)Math.Round(pct * 10000)); } catch { }
+        }
+
         private void Pulse()
         {
+            StopPulse();
+            if (!ConfirmLow()) return;
             // calcular com os valores ainda nao gravados
             Settings t = new Settings();
             t.BaseNm = PeakNm; t.HwPeakNm = s.HwPeakNm; t.VendorFfPercent = VendorFf; t.MaxNm = Math.Min(s.MaxNm, PeakNm);
@@ -104,10 +153,13 @@ namespace FS25RealFFB
             try
             {
                 dev.SetSpring(0, 0, 0); dev.SetDamper(0, 0); dev.SetFriction(0, 0); dev.SetSine(0, 50000); dev.SetEngine(0, 25000);
-                dev.SetConstant(t.ToMag(nm));
+                dev.SetConstant(0);
             }
             catch { }
-            pulseOff.Start();
+            pulse = new TestPulse(t.ToMag(nm) / 10000.0, identified ? s.HwPeakNm : ChosenModel != null ? ChosenModel.PeakNm : 0);
+            pulseLbl.Text = L.T("Keep your hands off the wheel...");
+            pulseClock.Reset(); pulseClock.Start();
+            pulseTimer.Start();
         }
     }
 }

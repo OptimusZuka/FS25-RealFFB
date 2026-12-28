@@ -3,15 +3,33 @@
 ## [0.19.2] - unreleased (beta)
 
 ### Overview
-Fixes only, from your reports after 0.19.1: the Thrustmaster T598 wheel measurement, wheel oscillation while following the GPS on direct drive bases, the app no longer writing keys into FS25's controls file by itself, and the mouse wheel no longer changing settings while you scroll.
+Fixes only, from your reports after 0.19.1: the Thrustmaster T598 wheel measurement, wheel oscillation while following the GPS on direct drive bases, a softer start when the GPS or an AI worker takes the wheel on strong direct drive bases, a safer calibration pulse, the app no longer writing keys into FS25's controls file by itself, and a clear notice when there is a new version.
+
+### New
+- **Update notice.** When there is a new version, a yellow bar across the top of the window says so, on every page, with *Update now*, *What's new* and *Later*. It never takes the focus from the game and is not shown over the pinned windows.
+- **Follow strength** (Steering and pedals, 10-100 %): how strongly the wheel turns by itself to follow the GPS or an AI worker (#23). 100 % is the default.
+
+### Safety
+- **GPS / AI taking the wheel on direct drive bases** (Simucube 2 Pro, #23): the wheel now starts slowly and builds up over 3 seconds, and *Force multiplier* no longer makes this movement stronger. In our simulation of a 25 Nm base switched on 360 degrees off the line, the wheel turned at up to 370 degrees per second instead of about 1200. Belt and gear wheels are unchanged. *Simulation only: not confirmed on a real Simucube yet.*
+- **Calibration test pulse:** starts at 2 % of the motor, rises slowly and stops as soon as the wheel moves. Before, a value typed too low could send a strong push. On a base the app does not know, a torque below 5 Nm has to be confirmed.
+- **The 150 ms safety stop now also covers** *Measure my wheel*, *Test my wheel* and the calibration.
+- Bases of unknown torque from Simucube and Asetek start from the maker's strongest model instead of 20 Nm, so the forces start low. Simucube 2 and 3 models are in the list.
 
 ### Fixes
+- **Installer never finishing** when the Windows account is called "User" (or another word the report itself uses). The setup log no longer contains your user name or PC name.
+- **MOZA R5 Pro: 6 Nm.** It shares its USB ID with the R5 and was treated as 5.5 Nm (#20). The R5 stays at 5.5 Nm.
+- **Arrows on MOZA rims** (#13): FS25's own file calls them a D-pad, but they are ordinary buttons. The app now accepts both. *Not confirmed in game yet.*
+- **An AI worker no longer changes the vehicle's name for the app**, which gave it other forces and centering settings while the worker drove.
+- **No more false impacts** when the telemetry stops and returns.
+- **Vehicle profiles, buttons and centering choices are saved safely**: written complete, then swapped in. A file that could not be opened is not replaced.
+- Controls respond at once when you get into a vehicle, and the mod's check for changed bindings is spread over several frames.
+- The log is entirely in English.
 - **Wheel measurement on the Thrustmaster T598** (sometimes stopped with "could not bring the wheel to 90 degrees"): the step that turns the wheel to its start angle now uses constant force. The spring used before gets weak close to the target, which is probably why friction could stop the wheel too early. **Confirmed on a T598** by **martintrucker67** (issue #17): the measurement completes with FS25 closed and running. If it still stops, the log says how far the wheel turned and which way.
-- **Wheel oscillating while it follows the GPS or an AI worker** on direct drive bases with little internal damping (T598, #17): a little more damping while the wheel follows. In fast turns the wheel may trail the GPS slightly more. Belt and gear wheels unchanged. *Not confirmed in game yet.*
+- **Wheel oscillating while it follows the GPS or an AI worker** on direct drive bases with little internal damping (T598, #17): a little more damping while the wheel follows. In fast turns the wheel may trail the GPS slightly more. Belt and gear wheels unchanged. **martintrucker67** reports it much smaller on his T598; a slight movement remains.
 - **"Telemetry lost / receiving" repeating in menus and on foot** (since 0.19.1): the mod's sign of life is sent every 200 ms again. The lighter mod of 0.19.1 is kept.
 - **FS25's controls file is no longer written by the app.** Up to 0.19.1, with FS25 closed, the app added a free key (numpad, F5-F12...) to wheel actions that had none. Since 0.18 the buttons go through FS25's own controls, so this is now **off**: tick **Buttons → Old keyboard mode** only if you need it (a backup is kept). Nothing already in your file is removed. Thanks to **Greg 79 TV** for showing it in his video.
 - **The mouse wheel no longer changes lists and number boxes** while you scroll the page over them (seen in the same video). A list changes with the wheel only while it is open, a number box only while you type in it.
-- **Diagnostic report:** a force feedback base that the app sees but that HidHide's device list does not match (T598) is now a warning with an explanation instead of "no force feedback wheel base found". The setup log lists HidHide's devices to find out why. Gear shifters are never taken for a wheel base.
+- **Wheel missing from HidHide's device list (T598 owner, #17).** On that PC HidHide's own list came back empty for every controller, not only for the T598, so the wheel was never hidden. The cause is not confirmed. The setup now reads the wheel's address from Windows when that happens, shows it and asks before hiding it; no other device is ever hidden that way. The setup log keeps the size and the beginning of HidHide's answer. *Not confirmed on that PC yet.*
 - **The app now checks that your wheel really is in HidHide's list.** Before, the log said "wheel hidden" as soon as hiding was switched on, even when the wheel was not in the list and FS25 could still take it. If it is missing, the app says so and tells you what to do.
 - **Settings are saved safely.** The file is swapped in complete and the previous one is kept (`RealFFB.ini.bak`). If the file cannot be read, the previous copy is used and the unreadable file is kept instead of being replaced by defaults.
 - Closing the app: the safety watchdog ends before the wheel is released (it could, rarely, act on a wheel already being closed).

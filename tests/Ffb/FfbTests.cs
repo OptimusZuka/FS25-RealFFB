@@ -80,6 +80,7 @@ namespace FS25RealFFB.Tests
             EngineStartSequence();
             FfbStateTransitions();
             DedicatedServer();
+            Release0192SafetyTests.Run(Ok);
             Console.WriteLine("passed " + pass + ", failed " + fail);
             foreach (string f in failures) Console.WriteLine("  - " + f);
             return fail == 0 ? 0 : 1;
@@ -248,6 +249,10 @@ namespace FS25RealFFB.Tests
         // dos efeitos pedidos; a forca constante pode ter o sentido contrario ao eixo, como se suspeita na CSL DD).
         private static WheelProbe RunProbe(double damping, double stiction, int constSign) { return RunProbe(damping, stiction, constSign, 1); }
 
+        // 0.19.2: the window freezes for 0.3 s in the middle of a measurement
+        private static double pauseAt;
+        internal static WheelProbe RunProbeWithPause(double at) { pauseAt = at; try { return RunProbe(0.005, 0.1, 1, 1); } finally { pauseAt = 0; } }
+
         // offsetMode: how the base applies the spring's moved centre: 1 normal, 0 ignored, -1 the other way round
         // (0.19.2: the Thrustmaster T598 in Advanced Mode never reached 90 degrees with the old moved-centre spring, #17)
         private static WheelProbe RunProbe(double damping, double stiction, int constSign, int offsetMode)
@@ -259,7 +264,7 @@ namespace FS25RealFFB.Tests
             double t = 0, dt = 0.001, next = 0;
             while (t < 120 && !p.Finished)
             {
-                if (t >= next) { p.Step(t); next += 1.0 / 60.0; }
+                if (t >= next && !(pauseAt > 0 && t > pauseAt && t < pauseAt + 0.3)) { p.Step(t); next += 1.0 / 60.0; }
                 double f = d.SpringCoef / 10000.0 * (offsetMode * d.SpringOffset - w.Pos * 10000.0);
                 f = Math.Max(-d.SpringSat, Math.Min(d.SpringSat, f)) / 10000.0 * s.PeakNm;
                 f -= Math.Sign(w.Vel) * Math.Min(d.DamperSat / 10000.0 * s.PeakNm, Math.Abs(d.DamperCoef / 10000.0 * 7.5 * w.Vel));
@@ -1147,7 +1152,7 @@ namespace FS25RealFFB.Tests
             Ok("moza: R12 is not matched by the R1x of another name", DeviceCatalog.Find(0x346E, 0x7FFD, "MOZA R12 Base").PeakNm == 12);
             Ok("moza: stalk is not a wheel base model", DeviceCatalog.Find(0x346E, 0x0024, "MOZA Multi-function Stalk").CeilingNm == 0);
             Ok("moza: a model token without the brand is not identified", DeviceCatalog.Find(0x1234, 0x5678, "R9 Base").CeilingNm == 0);
-            Ok("moza: USB ID wins over the name", DeviceCatalog.Find(0x346E, 0x0004, "MOZA R9 Base").PeakNm == 5.5);
+            Ok("moza: USB ID wins over the name (except the R5 Pro, which shares the R5's ID)", DeviceCatalog.Find(0x346E, 0x0004, "MOZA R9 Base").PeakNm == 5.5);
             Ok("catalog: model list for the chooser includes the MOZA R5", DeviceCatalog.ModelsWithTorque().Exists(delegate(CatalogEntry e) { return e.Model == "MOZA R5" && e.PeakNm == 5.5; }));
         }
 
@@ -1356,7 +1361,6 @@ namespace FS25RealFFB.Tests
             e.Halt();
             r = e.Update(f, 10, false, 0.01, s);
             Ok("state: emergency stop -> zero immediately", r.Gain == 0);
-            Ok("state: watchdog still stops a frozen loop (see watchdog tests)", true);
         }
 
         // ------------------------------------------------------------------ 0.15: servidor dedicado

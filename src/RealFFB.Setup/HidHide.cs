@@ -124,7 +124,7 @@ namespace RealFFBSetup
                 }
                 catch { }
             }
-            return Cli() != null ? "desconhecida" : null;
+            return Cli() != null ? "unknown" : null;
         }
 
         public static int CompareVersions(string a, string b)
@@ -145,7 +145,7 @@ namespace RealFFBSetup
         public static string Run(string args)
         {
             string cli = Cli();
-            if (cli == null) throw new InvalidOperationException("HidHideCLI nao encontrado");
+            if (cli == null) throw new InvalidOperationException("HidHideCLI not found");
             return Exec(cli, args, 15000);
         }
 
@@ -164,9 +164,9 @@ namespace RealFFBSetup
                 System.Threading.Thread te = new System.Threading.Thread(delegate() { try { pe.CopyTo(se); } catch { } });
                 to.IsBackground = te.IsBackground = true;
                 to.Start(); te.Start();
-                if (!p.WaitForExit(timeoutMs)) { try { p.Kill(); } catch { } throw new InvalidOperationException("HidHideCLI sem resposta (feche o HidHide Configuration Client)"); }
-                if (!to.Join(5000) || !te.Join(5000)) throw new InvalidOperationException("HidHideCLI: saida incompleta");
-                if (p.ExitCode != 0) throw new InvalidOperationException("HidHideCLI " + args + " -> codigo " + p.ExitCode + " " + Decode(se.ToArray()).Trim());
+                if (!p.WaitForExit(timeoutMs)) { try { p.Kill(); } catch { } throw new InvalidOperationException("HidHideCLI did not answer (close the HidHide Configuration Client)"); }
+                if (!to.Join(5000) || !te.Join(5000)) throw new InvalidOperationException("HidHideCLI: incomplete answer");
+                if (p.ExitCode != 0) throw new InvalidOperationException("HidHideCLI " + args + " -> code " + p.ExitCode + " " + Decode(se.ToArray()).Trim());
                 return Decode(so.ToArray());
             }
         }

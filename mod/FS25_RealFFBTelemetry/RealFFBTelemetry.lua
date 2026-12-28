@@ -558,7 +558,7 @@ function RealFFBTelemetry:buildLine()
         if RealFFB_DEBUG_PROBE then try(function() probe(vehicle) end) end
     end
 
-    table.insert(parts, "veh=" .. clean(try(function() return vehicle:getFullName() end) or "?"))
+    table.insert(parts, "veh=" .. clean(RealFFBTelemetry.vehicleName(vehicle) or "?"))
     -- tipo do veiculo (tractor, combine, car, truck...) para a app escolher o desenho
     table.insert(parts, "vtype=" .. clean(tostring(vehicle.typeName or "?")))
     local si = try(function() return steerInfo(vehicle) end)
@@ -669,6 +669,35 @@ function RealFFBTelemetry:tryConnect()
     end
 end
 
+-- 0.19.2: while an AI worker drives, the game adds the worker's name to the vehicle's: "Fendt 942 Vario (Anna)". For the
+-- app that was another vehicle, with its own forces and centering. Only that ending is removed: parentheses that are part
+-- of the real name stay, and the name without a worker does not change, so saved profiles are kept.
+function RealFFBTelemetry.vehicleName(vehicle)
+    local full = try(function() return vehicle:getFullName() end)
+    if type(full) ~= "string" then return full end
+    local working = try(function() return vehicle:getIsAIActive() end) == true
+    if working then
+        -- the class function does not go through the AI specialization, so it gives the name without the worker
+        local base = try(function() return Vehicle.getFullName(vehicle) end)
+        if type(base) == "string" and base ~= "" and #full > #base and string.sub(full, 1, #base) == base
+            and string.match(string.sub(full, #base + 1), "^%s*%b()%s*$") ~= nil then return base end
+        -- the name seen on this same vehicle before the worker started
+        local seen = st.names ~= nil and st.names[vehicle] or nil
+        if seen ~= nil and string.sub(full, 1, #seen) == seen then return seen end
+        return full
+    end
+    st.names = st.names or setmetatable({}, { __mode = "k" })
+    st.names[vehicle] = full
+    return full
+end
+
+-- how long until the app's file is read again; 0.19.2: at once when the player gets into a vehicle
+function RealFFBTelemetry.readNow(t, driving)
+    local entered = driving and not st.wasDriving
+    st.wasDriving = driving
+    return entered or t >= (st.nextRead or 0)
+end
+
 function RealFFBTelemetry:update(dt)
     if g_dedicatedServer ~= nil then return end
     if not isNum(dt) or dt <= 0 then return end
@@ -684,7 +713,7 @@ function RealFFBTelemetry:update(dt)
     end
     pcall(function()
         -- 0.19.1: leitura do ficheiro de comandos limitada (ver READ_ACTIVE_MS); o ultimo valor continua a ser aplicado
-        if st.t >= (st.nextRead or 0) then
+        if RealFFBTelemetry.readNow(st.t, driving) then
             st.nextRead = st.t + ((driving and inp.active) and READ_ACTIVE_MS or (driving and 100 or READ_IDLE_MS))
             readInput(st.t)
         end

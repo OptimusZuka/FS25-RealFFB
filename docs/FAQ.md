@@ -12,6 +12,12 @@ The native input never changes `inputBinding.xml`. Only the older keyboard path 
 **Why must the wheel be hidden (HidHide)?**
 If FS25 can see the wheel, the game and RealFFB fight over its motor and force feedback stops working. HidHide hides it only while the app is open.
 
+**The wheel turns too hard when the GPS switches on.**
+Lower *Follow strength* on the Steering and pedals page (from 0.19.2), and check that *Wheel torque (peak)* is the real value of your base. You can also untick *Wheel follows GPS steering*.
+
+**How do I know there is a new version?**
+From 0.19.2 a yellow bar appears across the top of the window. Older versions only show a button above the settings and a line in the log.
+
 **The wheel returns slowly to the centre.**
 Check your base's own damping (Fanatec: NDP/NFR, see [FANATEC.md](FANATEC.md)), and the *Center* slider. The new self-centering is a beta you can try (Force feedback page). Self-centering is still being improved, see [KNOWN-ISSUES.md](KNOWN-ISSUES.md).
 
@@ -28,4 +34,4 @@ See [COMPATIBILITY.md](COMPATIBILITY.md). It separates wheels that were really t
 No. Its only internet request is the update check on GitHub. Reports are files you choose to share.
 
 **How do I go back to the previous version?**
-Install 0.17.1 from the [releases page](https://github.com/OptimusZuka/FS25-RealFFB/releases). Your settings stay.
+Download the previous installer from the [releases page](https://github.com/OptimusZuka/FS25-RealFFB/releases) and run it over the current one. Your settings stay.

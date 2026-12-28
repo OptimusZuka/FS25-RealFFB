@@ -94,7 +94,7 @@ namespace RealFFBSetup
             foreach (string g in guesses) if (IsValidGameDir(g)) { source = "instalacao fora da Steam"; return g; }
             string store = GameEdition.StoreGameDir();
             if (store != null) { source = "Microsoft Store / Xbox app"; return store; }
-            source = steam == null ? "Steam nao encontrada e jogo fora das pastas habituais" : "FS25 nao encontrado nas bibliotecas da Steam";
+            source = steam == null ? "Steam not found and game not in the usual folders" : "FS25 not found in the Steam libraries";
             return null;
         }
 

@@ -73,13 +73,13 @@ namespace RealFFBSetup
                     case "remember": code = Remember(res); break;
                     case "install": code = LocalInstaller.Install(); break;
                     case "uninstall": code = LocalInstaller.Uninstall(); break;
-                    default: res.Add("error", "comando desconhecido: " + cmd); code = 1; break;
+                    default: res.Add("error", "unknown command: " + cmd); code = 1; break;
                 }
             }
             catch (Exception ex)
             {
                 res.Add("error", ex.Message);
-                Log("ERRO " + cmd + ": " + ex);
+                Log("ERROR " + cmd + ": " + ex);
                 code = 1;
             }
             res.Add("exit", code.ToString());
@@ -98,7 +98,7 @@ namespace RealFFBSetup
             try
             {
                 File.AppendAllText(Path.Combine(State.Dir, "setup_log.txt"),
-                    DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " [" + cmd + "] exit " + code + "\r\n" + LogText.ToString());
+                    DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " [" + cmd + "] exit " + code + "\r\n" + Diagnostics.Anon(LogText.ToString()));   // 0.19.2: people attach this file
             }
             catch { }
         }
@@ -164,7 +164,7 @@ namespace RealFFBSetup
             res.Add("fanatec_other", "");
 
             string ver = HidHide.InstalledVersion();
-            string status = ver == null ? "missing" : (ver != "desconhecida" && HidHide.CompareVersions(ver, HidHide.MinVersion) < 0 ? "outdated" : "ok");
+            string status = ver == null ? "missing" : (ver != "unknown" && HidHide.CompareVersions(ver, HidHide.MinVersion) < 0 ? "outdated" : "ok");
             res.Add("hidhide", status);
             res.Add("hidhide_version", ver ?? "");
             res.Add("admin", Diagnostics.IsAdmin() ? "1" : "0");
@@ -175,7 +175,7 @@ namespace RealFFBSetup
         internal static int InstallHidHide(Result res)
         {
             string ver = HidHide.InstalledVersion();
-            if (ver != null && (ver == "desconhecida" || HidHide.CompareVersions(ver, HidHide.MinVersion) >= 0))
+            if (ver != null && (ver == "unknown" || HidHide.CompareVersions(ver, HidHide.MinVersion) >= 0))
             {
                 res.Add("status", "present");
                 res.Add("version", ver);
@@ -267,7 +267,7 @@ namespace RealFFBSetup
         private static bool Responding()
         {
             try { HidHide.Apps(); return true; }
-            catch (Exception ex) { Log("HidHideCLI ainda nao responde: " + ex.Message); return false; }
+            catch (Exception ex) { Log("HidHideCLI does not answer yet: " + ex.Message); return false; }
         }
 
         private static int Reboot(Result res) { res.Add("reboot", "1"); return 3; }
@@ -323,10 +323,26 @@ namespace RealFFBSetup
 
             // 2) identificar a base: HidHide (todos os dispositivos de jogo, mesmo escondidos) + DirectInput
             //    pela RealFFB.exe, que ja esta autorizada e por isso ve o volante mesmo escondido.
-            List<HidHide.GamingDevice> gaming = HidHide.GamingDevices();
+            string answer = HidHide.Run("--dev-gaming");
+            List<HidHide.GamingDevice> gaming = HidHide.ParseGaming(answer);
+            Log(Wheels.DescribeAnswer(answer, gaming.Count));
             List<FfbInfo> ffb = Wheels.ScanFfb(exe, Log);
             List<WheelDevice> others = new List<WheelDevice>();
             List<WheelDevice> wheels = Wheels.Find(gaming, ffb, st.Get("HH_Base"), others);
+            // 0.19.2 (#17): the wheel is missing from HidHide's list. Its path is read from Windows, and it is only used if the
+            // user confirms it below (never in quiet mode).
+            bool fromWindows = false;
+            if (wheels.Count == 0 && !quiet)
+            {
+                List<HidHide.GamingDevice> extra = Wheels.FromWindows(ffb, wheels, Wheels.WindowsHid(Log));
+                foreach (HidHide.GamingDevice g in extra) Log("From Windows (not in HidHide's list): " + Wheels.Describe(g));
+                if (extra.Count > 0)
+                {
+                    gaming.AddRange(extra); others.Clear();
+                    wheels = Wheels.Find(gaming, ffb, st.Get("HH_Base"), others);
+                    fromWindows = wheels.Count > 0;
+                }
+            }
             // 0.19.2: everything the decision is based on, so a missed wheel can be explained from setup_log.txt (#17)
             foreach (HidHide.GamingDevice g in gaming) Log("HidHide device: " + Wheels.Describe(g));
             foreach (FfbInfo fi in ffb) Log("DirectInput: " + fi.Tag + " " + fi.Product + (fi.Ffb ? " [force feedback]" : ""));
@@ -381,6 +397,7 @@ namespace RealFFBSetup
             {
                 StringBuilder t = new StringBuilder();
                 t.AppendLine(L.F("Wheel: {0}", b.Label));
+                if (fromWindows) t.AppendLine(L.T("HidHide's own device list does not include this wheel, so its address was read from Windows. Continue only if this is your steering wheel."));
                 t.AppendLine();
                 t.AppendLine(L.F("Hide only the {0} from games:", b.Label));
                 foreach (string p in safe) t.AppendLine("   " + p);
@@ -431,8 +448,8 @@ namespace RealFFBSetup
         internal static int PatchGameXml(Result res)
         {
             string gx = Path.Combine(GameLocator.ProfileDir(), "game.xml");
-            if (!File.Exists(gx)) { res.Add("status", "absent"); Log("game.xml ainda nao existe (o FS25 cria-o na primeira execucao)."); return 2; }
-            if (GameRunning()) { res.Add("status", "game-running"); Log("FS25 aberto: o jogo reescreve o game.xml ao fechar. Feche-o primeiro."); return 1; }
+            if (!File.Exists(gx)) { res.Add("status", "absent"); Log("game.xml does not exist yet (FS25 creates it the first time it runs)."); return 2; }
+            if (GameRunning()) { res.Add("status", "game-running"); Log("FS25 is open: the game rewrites game.xml when it closes. Close it first."); return 1; }
             byte[] raw = File.ReadAllBytes(gx);
             bool bom = raw.Length >= 3 && raw[0] == 0xEF && raw[1] == 0xBB && raw[2] == 0xBF;
             string xml = new UTF8Encoding(false).GetString(raw, bom ? 3 : 0, raw.Length - (bom ? 3 : 0));
@@ -456,7 +473,7 @@ namespace RealFFBSetup
             st.Save();
             res.Add("status", "patched");
             res.Add("backup", bak);
-            Log("game.xml ajustado (copia: " + bak + ")");
+            Log("game.xml adjusted (copy: " + bak + ")");
             return 0;
         }
 
@@ -474,7 +491,7 @@ namespace RealFFBSetup
             if (orig == null) return;
             string gx = Path.Combine(GameLocator.ProfileDir(), "game.xml");
             if (!File.Exists(gx)) return;
-            if (GameRunning()) { Log("FS25 aberto: game.xml nao foi reposto."); return; }
+            if (GameRunning()) { Log("FS25 is open: game.xml was not restored."); return; }
             string[] o = orig.Split(';');
             if (o.Length != 3) return;
             byte[] raw = File.ReadAllBytes(gx);
@@ -482,11 +499,11 @@ namespace RealFFBSetup
             string xml = new UTF8Encoding(false).GetString(raw, bom ? 3 : 0, raw.Length - (bom ? 3 : 0));
             string j, v, f;
             GameXml.Read(xml, out j, out v, out f);
-            if (GameXml.NeedsPatch(xml)) { Log("game.xml foi alterado depois da instalacao: mantido como esta."); return; }
+            if (GameXml.NeedsPatch(xml)) { Log("game.xml was changed after the installation: left as it is."); return; }
             // forceFeedback: repor o valor original (ou remover o elemento, se nao existia)
             WriteSafe(gx, GameXml.Apply(xml, o[0], o[1], o[2]), bom);
             st.Set("GX_Orig", null); st.Set("GX_Patched", null);
-            Log("game.xml reposto: joystick=" + o[0] + " vibration=" + o[1] + " forceFeedback=" + (o[2] == "" ? "(removido)" : o[2]));
+            Log("game.xml restored: joystick=" + o[0] + " vibration=" + o[1] + " forceFeedback=" + (o[2] == "" ? "(removed)" : o[2]));
         }
 
         // ------------------------------------------------------------------ desinstalacao
@@ -501,7 +518,7 @@ namespace RealFFBSetup
             st.Save();
             if (Get("purge") != null)
             {
-                try { Directory.Delete(State.Dir, true); } catch (Exception ex) { Log("Pasta de dados: " + ex.Message); }
+                try { Directory.Delete(State.Dir, true); } catch (Exception ex) { Log("Data folder: " + ex.Message); }
             }
             else
             {

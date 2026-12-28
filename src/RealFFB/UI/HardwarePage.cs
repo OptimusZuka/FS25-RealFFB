@@ -167,6 +167,17 @@ namespace FS25RealFFB
         }
 
         // 0.17.1: medicao automatica (WheelProbe). O FFB normal fica em pausa durante a medicao.
+        // 0.19.2: the measurement, the guided test and the calibration move the wheel with the normal force feedback off, and the
+        // watchdog only watched the normal force feedback: a frozen window left the last force on the wheel. The app's cycle
+        // keeps running under these windows, so the same watchdog now covers them.
+        private DialogResult Guarded(Form f)
+        {
+            assistantOpen = true;
+            try { return f.ShowDialog(this); }
+            finally { assistantOpen = false; }
+        }
+        private bool assistantOpen;
+
         private void RunWheelProbe()
         {
             if (wheel == null || !wheel.IsOpen) { Log("Wheel measurement: no wheel open."); return; }
@@ -174,7 +185,7 @@ namespace FS25RealFFB
             Panic("wheel measurement (normal force feedback paused)");
             using (WheelProbeForm f = new WheelProbeForm(wheel, settings))
             {
-                f.ShowDialog(this);
+                Guarded(f);
                 WheelProbe p = f.Probe;
                 if (p != null)
                 {
@@ -202,7 +213,7 @@ namespace FS25RealFFB
             Panic("wheel test (normal force feedback paused)");
             using (WheelTestWizard w = new WheelTestWizard(wheel, settings, Log))
             {
-                w.ShowDialog(this);
+                Guarded(w);
                 if (w.Result != null && w.Result.Steps.Count > 0) { lastWheelTest = w.Result; Log("Wheel test: " + w.Result.Summary()); }
             }
             wheel.EmergencyStop();
@@ -236,7 +247,7 @@ namespace FS25RealFFB
             CatalogEntry ce = DeviceCatalog.Find(wheel.OpenVid, wheel.OpenPid, wheel.OpenProduct);
             using (CalibrationWizard w = new CalibrationWizard(wheel, settings, ce))
             {
-                if (w.ShowDialog(this) == DialogResult.OK)
+                if (Guarded(w) == DialogResult.OK)
                 {
                     // 0.15: o assistente ja limita o valor ao teto; esta verificacao repete-a (nenhum caminho passa o teto)
                     if (w.ChosenModel != null)

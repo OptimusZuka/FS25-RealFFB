@@ -59,6 +59,8 @@ namespace FS25RealFFB
         public string Key = "";
         public string Model = "";
         public double PeakNm;
+        // 0.19.2: torque unknown, but the maker's strongest base is known: assume that one (forces start low on all of them)
+        public double AssumeNm;
         public WheelDrive Drive = WheelDrive.DirectDrive;
         public ValidationLevel Validation = ValidationLevel.Unknown;
         public string QuirksText = "";
@@ -139,6 +141,11 @@ namespace FS25RealFFB
                 double n;
                 if (double.TryParse(v, NumberStyles.Float, CultureInfo.InvariantCulture, out n)) e.PeakNm = n;
             }
+            if (d.TryGetValue("AssumeNm", out v) && (overwrite || e.AssumeNm <= 0))
+            {
+                double n;
+                if (double.TryParse(v, NumberStyles.Float, CultureInfo.InvariantCulture, out n)) e.AssumeNm = Math.Max(WheelCatalog.UnknownNm, n);
+            }
             if (d.TryGetValue("Drive", out v) && overwrite)
             {
                 if (v.Equals("Gear", StringComparison.OrdinalIgnoreCase)) e.Drive = WheelDrive.Gear;
@@ -174,7 +181,15 @@ namespace FS25RealFFB
             string key = vid.ToString("X4") + ":" + pid.ToString("X4");
             e.Key = key;
             bool drivSet = false;
-            if (sections.TryGetValue(key, out d)) { Fill(e, d, true); e.Known = true; e.IdentifiedBy = "usb"; drivSet = d.ContainsKey("Drive"); }
+            // 0.19.2 (#20): one USB ID, two models told apart by the device name: [VVVV:PPPP name:REGEX] (MOZA R5 / R5 Pro)
+            if (!string.IsNullOrEmpty(productName))
+                foreach (KeyValuePair<string, Dictionary<string, string>> kv in sections)
+                    if (kv.Key.StartsWith(key + " name:", StringComparison.OrdinalIgnoreCase) && ModelMatch(kv.Key.Substring(key.Length + 6), productName))
+                    {
+                        Fill(e, kv.Value, true); e.Known = true; e.IdentifiedBy = "usb"; drivSet = kv.Value.ContainsKey("Drive");
+                        break;
+                    }
+            if (!e.Known && sections.TryGetValue(key, out d)) { Fill(e, d, true); e.Known = true; e.IdentifiedBy = "usb"; drivSet = d.ContainsKey("Drive"); }
             if (!e.Known && !string.IsNullOrEmpty(productName))
                 foreach (KeyValuePair<string, Dictionary<string, string>> kv in sections)
                     if (kv.Key.StartsWith("model:", StringComparison.OrdinalIgnoreCase) && kv.Value.ContainsKey("PeakNm")

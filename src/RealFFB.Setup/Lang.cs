@@ -33,6 +33,7 @@ namespace RealFFBSetup
 
         // en, pt-BR, es, fr
         private static readonly string[] T4 = {
+            "HidHide's own device list does not include this wheel, so its address was read from Windows. Continue only if this is your steering wheel.", "A lista de dispositivos do HidHide não inclui este volante, por isso o endereço dele foi lido do Windows. Continue apenas se este for o seu volante.", "La lista de dispositivos de HidHide no incluye este volante, por eso su dirección se leyó de Windows. Continúe solo si este es su volante.", "La liste de périphériques de HidHide ne contient pas ce volant ; son adresse a donc été lue dans Windows. Continuez seulement s'il s'agit bien de votre volant.",
             "Device setup", "Configuração dos dispositivos", "Configuración de los dispositivos", "Configuration des périphériques",
             "Continue", "Continuar", "Continuar", "Continuer",
             "Cancel", "Cancelar", "Cancelar", "Annuler",

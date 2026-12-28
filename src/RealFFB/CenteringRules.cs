@@ -88,9 +88,13 @@ namespace FS25RealFFB
 
         private static string FilePath { get { return AppInfo.DataFile("centragem.ini"); } }
 
+        private static bool unread;   // 0.19.2: the file exists but could not be read: never replaced
+        internal static bool Unread { get { return unread; } }
+
         private static void EnsureLoaded()
         {
             if (map != null) return;
+            unread = false;
             map = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
             try
             {
@@ -105,7 +109,7 @@ namespace FS25RealFFB
                     if (mode != 0) map[raw.Substring(0, eq).Trim()] = mode;
                 }
             }
-            catch { }
+            catch { unread = true; }
         }
 
         public static int Get(string vehicle)
@@ -120,11 +124,13 @@ namespace FS25RealFFB
         {
             if (string.IsNullOrEmpty(vehicle)) return;
             EnsureLoaded();
+            if (unread) { Dictionary<string, int> mem = map; map = null; EnsureLoaded(); foreach (KeyValuePair<string, int> kv in mem) map[kv.Key] = kv.Value; }
             if (mode == 0) map.Remove(vehicle); else map[vehicle] = mode;
+            if (unread) throw new IOException("centragem.ini could not be read, so it is not replaced; the choice applies until the app closes");
             StringBuilder sb = new StringBuilder();
             sb.AppendLine("; FS25 RealFFB - centering per vehicle (on = always centers, off = never centers)");
             foreach (KeyValuePair<string, int> kv in map) sb.AppendLine(kv.Key + "=" + (kv.Value == 1 ? "on" : "off"));
-            File.WriteAllText(FilePath, sb.ToString(), Encoding.UTF8);
+            SafeFile.Write(FilePath, sb.ToString(), Encoding.UTF8);
         }
 
         public static int Count() { EnsureLoaded(); return map.Count; }

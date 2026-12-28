@@ -45,7 +45,7 @@ namespace RealFFBSetup
         public static string Apply(string xml, string joy, string vib, string ffb)
         {
             Match j = Joystick.Match(xml);
-            if (!j.Success) throw new InvalidOperationException("game.xml sem <joystick>: formato desconhecido, nada foi alterado");
+            if (!j.Success) throw new InvalidOperationException("game.xml has no <joystick>: unknown format, nothing was changed");
             string tag = j.Value;
             if (joy != null && joy.Length > 0) tag = SetAttr(tag, "enable", joy);
             if (vib != null && vib.Length > 0) tag = SetAttr(tag, "vibration", vib);

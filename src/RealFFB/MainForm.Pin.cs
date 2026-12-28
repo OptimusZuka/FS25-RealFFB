@@ -27,6 +27,7 @@ namespace FS25RealFFB
         {
             if (vehPinned && !pinned) ToggleVehPin();   // sai do modo so-veiculo antes
             pinned = !pinned;
+            RefreshBanner();
             if (pinned)
             {
                 normalBounds = WindowState == FormWindowState.Normal ? Bounds : RestoreBounds;
@@ -59,6 +60,7 @@ namespace FS25RealFFB
         {
             if (pinned && !vehPinned) TogglePin();      // sai do modo compacto normal antes
             vehPinned = !vehPinned;
+            RefreshBanner();
             bool v = vehPinned;
             if (v)
             {

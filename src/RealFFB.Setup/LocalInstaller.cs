@@ -259,7 +259,7 @@ namespace RealFFBSetup
             Busy(3);
             bool reboot = false;
             string ver = HidHide.InstalledVersion();
-            bool hidOk = ver != null && (ver == "desconhecida" || HidHide.CompareVersions(ver, HidHide.MinVersion) >= 0);
+            bool hidOk = ver != null && (ver == "unknown" || HidHide.CompareVersions(ver, HidHide.MinVersion) >= 0);
             if (hidOk) { Out(L.F("HidHide {0} already installed.", ver)); Ok(3); }
             else
             {

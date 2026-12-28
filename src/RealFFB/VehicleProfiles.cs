@@ -30,12 +30,15 @@ namespace FS25RealFFB
         public static double[] Load(string vehicle, double[] baseline)
         {
             try { return Settings.TuningFromLines(File.ReadAllLines(FileFor(vehicle)), baseline); }
-            catch { return null; }
+            catch { unread = FileFor(vehicle); return null; }
         }
+
+        private static string unread = "";   // 0.19.2: profile that exists but could not be read
 
         public static void Save(string vehicle, double[] tuning)
         {
-            File.WriteAllText(FileFor(vehicle), "; FS25 RealFFB - perfil de " + vehicle + "\r\nVehicle=" + vehicle + "\r\n" + Settings.TuningToText(tuning));
+            if (unread == FileFor(vehicle)) { SafeFile.KeepAside(unread); unread = ""; }
+            SafeFile.Write(FileFor(vehicle), "; FS25 RealFFB - perfil de " + vehicle + "\r\nVehicle=" + vehicle + "\r\n" + Settings.TuningToText(tuning));
         }
 
         public static void Delete(string vehicle) { try { File.Delete(FileFor(vehicle)); } catch { } }

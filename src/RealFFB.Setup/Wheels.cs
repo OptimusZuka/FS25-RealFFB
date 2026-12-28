@@ -136,6 +136,78 @@ namespace RealFFBSetup
             return null;
         }
 
+        // ------------------------------------------------------------------ 0.19.2 (#17): HidHide's list comes back without the wheel
+        // Seen on one PC only (Thrustmaster T598; the list was empty for every controller). The cause is not confirmed.
+        // The wheel's own path is then read from Windows. Used only for a base that DirectInput reports with force feedback,
+        // and only its joystick/gamepad collections; the USB parent is never added this way.
+        public sealed class HidNode { public string Id; public string[] HardwareIds; }
+
+        // Pure (tested): the HID entries of the force feedback bases that HidHide's list did not match
+        public static List<HidHide.GamingDevice> FromWindows(List<FfbInfo> ffb, List<WheelDevice> wheels, List<HidNode> nodes)
+        {
+            List<HidHide.GamingDevice> r = new List<HidHide.GamingDevice>();
+            if (ffb == null || nodes == null) return r;
+            foreach (HidNode n in nodes)
+            {
+                int vid, pid;
+                if (n == null || GroupKey(n.Id, out vid, out pid) == null || !IsGameCollection(n.HardwareIds)) continue;
+                FfbInfo f = null;
+                foreach (FfbInfo x in ffb) if (x.Ffb && x.Vid == vid && x.Pid == pid && !LooksLikeAccessory(x.Product)) f = x;
+                if (f == null) continue;
+                bool seen = false;
+                if (wheels != null) foreach (WheelDevice w in wheels) if (w.Vid == vid && w.Pid == pid) seen = true;
+                foreach (HidHide.GamingDevice g in r) if (g.InstancePath.Equals(n.Id, StringComparison.OrdinalIgnoreCase)) seen = true;
+                if (seen) continue;
+                HidHide.GamingDevice d = new HidHide.GamingDevice();
+                d.InstancePath = n.Id; d.Product = f.Product; d.Vid = vid; d.Pid = pid;
+                r.Add(d);
+            }
+            return r;
+        }
+
+        // joystick (4), gamepad (5) or multi-axis controller (8): the collections a game reads. Never keyboards, mice or vendor pages.
+        private static bool IsGameCollection(string[] hardwareIds)
+        {
+            if (hardwareIds != null)
+                foreach (string h in hardwareIds)
+                    if (Regex.IsMatch(h ?? "", "HID_DEVICE_UP:0001_U:000[458]$", RegexOptions.IgnoreCase) || Regex.IsMatch(h ?? "", "^HID_DEVICE_SYSTEM_GAME$", RegexOptions.IgnoreCase)) return true;
+            return false;
+        }
+
+        // Connected HID devices as Windows lists them (read only)
+        public static List<HidNode> WindowsHid(Action<string> log)
+        {
+            List<HidNode> r = new List<HidNode>();
+            try
+            {
+                System.Management.ManagementObjectSearcher q = new System.Management.ManagementObjectSearcher(
+                    "SELECT DeviceID, HardwareID, ConfigManagerErrorCode FROM Win32_PnPEntity WHERE DeviceID LIKE 'HID%'");
+                q.Options.Timeout = TimeSpan.FromSeconds(15);
+                using (q)
+                using (System.Management.ManagementObjectCollection c = q.Get())
+                    foreach (System.Management.ManagementBaseObject o in c)
+                        using (o)
+                        {
+                            object err = o["ConfigManagerErrorCode"];
+                            if (err != null && Convert.ToInt32(err) == 45) continue;   // not connected now
+                            HidNode n = new HidNode();
+                            n.Id = o["DeviceID"] as string; n.HardwareIds = o["HardwareID"] as string[];
+                            if (n.Id != null) r.Add(n);
+                        }
+            }
+            catch (Exception ex) { if (log != null) log("Windows device list failed: " + ex.Message); }
+            return r;
+        }
+
+        // Pure (tested): what HidHide answered, for setup_log.txt: its size and how it begins, on one line
+        public static string DescribeAnswer(string raw, int devices)
+        {
+            string s = raw ?? "";
+            string head = Regex.Replace(s.Length > 160 ? s.Substring(0, 160) : s, "\\s+", " ").Trim();
+            head = Regex.Replace(head, "((?:VID_[0-9A-Fa-f]{4}[^\\\\\"]*)(?:\\\\)+)[^\"]*", "$1...");   // no serial numbers
+            return "HidHide --dev-gaming: " + s.Length + " characters, " + devices + " device(s); begins with: " + (head.Length == 0 ? "(empty)" : head);
+        }
+
         public static bool HasFfb(List<FfbInfo> ffb, int vid, int pid)
         {
             if (ffb == null) return false;

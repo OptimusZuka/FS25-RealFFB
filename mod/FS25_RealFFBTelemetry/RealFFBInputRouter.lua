@@ -29,6 +29,7 @@ R.EXCLUDED = {
     AXIS_ACCELERATE_VEHICLE = true, AXIS_BRAKE_VEHICLE = true, AXIS_MOVE_SIDE_VEHICLE = true, AXIS_CLUTCH_VEHICLE = true,
 }
 R.STALE_MS = 500          -- app silent for longer -> everything released
+R.SCAN_PER_FRAME = 24    -- actions checked per frame once the buttons are routed
 R.REBUILD_MS = 2000       -- bindings re-read (player changed controls, mods loaded)
 R.MAX_LOG = 300           -- diagnostic lines per session
 R.DEBUG = false           -- 0.19.1: diagnostics (Tab watch) only with modSettings/FS25_RealFFB_debug.txt
@@ -224,19 +225,30 @@ function R.collect(ib, vid, pid)
 end
 
 -- signature of the wheel's bindings: changes when the player edits the controls
-local function signature(ib, vid, pid)
-    local parts = {}
-    for _, action in pairs(ib.actions or {}) do
+-- 0.19.2: a few actions per frame instead of all of them in one frame (R.SCAN_PER_FRAME; nil = all at once)
+local function scanStart(ib, vid, pid)
+    local list = {}
+    for _, action in pairs(ib.actions or {}) do list[#list + 1] = action end
+    return { list = list, i = 0, parts = {}, vid = vid, pid = pid }
+end
+
+-- returns the signature when the last action was read, nil while there is more
+local function scanStep(sc, count)
+    local last = math.min(#sc.list, sc.i + (count or #sc.list))
+    while sc.i < last do
+        sc.i = sc.i + 1
+        local action = sc.list[sc.i]
         if type(action) == "table" and type(action.bindings) == "table" then
             for _, b in pairs(action.bindings) do
-                if type(b) == "table" and R.deviceMatches(b.deviceId, vid, pid) then
-                    parts[#parts + 1] = tostring(action.name) .. ":" .. table.concat(b.axisNames or {}, "+")
+                if type(b) == "table" and R.deviceMatches(b.deviceId, sc.vid, sc.pid) then
+                    sc.parts[#sc.parts + 1] = tostring(action.name) .. ":" .. table.concat(b.axisNames or {}, "+")
                 end
             end
         end
     end
-    table.sort(parts)
-    return tostring(vid) .. tostring(pid) .. "|" .. table.concat(parts, ",")
+    if sc.i < #sc.list then return nil end
+    table.sort(sc.parts)
+    return tostring(sc.vid) .. tostring(sc.pid) .. "|" .. table.concat(sc.parts, ",")
 end
 
 -- is the wheel visible to FS25 (setup mode)? then the game reads it itself and the router stays out
@@ -771,6 +783,8 @@ end
 function R.update(nowMs, path, driving)
     R.nowMs = nowMs
     if R.DEBUG then tabWatchSafe(nowMs) end
+    if driving ~= false and S.wasDriving == false then S.nextRead = 0 end   -- 0.19.2: at once when getting into a vehicle
+    S.wasDriving = driving ~= false
     if path ~= nil and nowMs >= (S.nextRead or 0) then
         S.nextRead = nowMs + ((driving ~= false) and R.READ_ACTIVE_MS or R.READ_IDLE_MS)
         local f = readFile(path)
@@ -788,11 +802,17 @@ function R.update(nowMs, path, driving)
         if R.status ~= -3 then log("game input structures not found: router off, the app keeps the keyboard path") end
         R.status = -3; return
     end
-    if R.wheelVisible(ib, S.vid, S.pid) then R.status = -2; S.vbs = {}; S.sig = nil; return end
-    if nowMs >= S.nextRebuild then
+    if R.wheelVisible(ib, S.vid, S.pid) then R.status = -2; S.vbs = {}; S.sig = nil; S.scan = nil; return end
+    if S.scan == nil and nowMs >= S.nextRebuild then
         S.nextRebuild = nowMs + R.REBUILD_MS
-        local sig = signature(ib, S.vid, S.pid)
-        if sig ~= S.sig then
+        S.scan = scanStart(ib, S.vid, S.pid)
+    end
+    if S.scan ~= nil and (S.scan.vid ~= S.vid or S.scan.pid ~= S.pid) then S.scan = scanStart(ib, S.vid, S.pid) end
+    if S.scan ~= nil then
+        -- the first time (nothing routed yet) everything is read at once: the buttons must work immediately
+        local sig = scanStep(S.scan, S.sig ~= nil and R.SCAN_PER_FRAME or nil)
+        if sig ~= nil then S.scan = nil end
+        if sig ~= nil and sig ~= S.sig then
             local vbs = R.collect(ib, S.vid, S.pid)
             if vbs == nil then R.status = -3; return end
             S.vbs = vbs; S.sig = sig
@@ -822,5 +842,5 @@ function R.telemetry()
 end
 
 function R.reset()
-    S.vbs = {}; S.sig = nil; S.nextRebuild = 0; S.ctx = nil; S.queue = {}; S.eff = {}; S.tseq = -1; S.seq = -1
+    S.vbs = {}; S.sig = nil; S.scan = nil; S.nextRebuild = 0; S.ctx = nil; S.queue = {}; S.eff = {}; S.tseq = -1; S.seq = -1
 end

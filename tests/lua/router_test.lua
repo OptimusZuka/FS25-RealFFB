@@ -503,5 +503,26 @@ do
     ok("idle: app data never looks stale between reads on foot (" .. reads .. " reads in 2 s)", not staleSeen)
 end
 
+-- 0.19.2: the check for changed bindings is spread over several frames
+do
+    local ib, A = newGame()
+    for i = 1, 400 do ib.actions[#ib.actions + 1] = { name = "FILL" .. i, bindings = {} } end
+    start(ib)
+    ok("scan: the first contact reads everything at once (" .. #R.S.vbs .. " bindings)", #R.S.vbs == 6)
+    local worst, frames, real = 0, 0, R.deviceMatches
+    for _, a in ipairs(ib.actions) do if a.name:sub(1, 4) == "FILL" then a.bindings = { Binding.new(STICK, { "BUTTON_9" }) } end end
+    table.insert(A["SWITCH_VEHICLE"].bindings, Binding.new(WHEEL, { "BUTTON_9" }))   -- the player binds one more button
+    R.S.nextRebuild = 0
+    local n
+    R.deviceMatches = function(...) n = n + 1; return real(...) end
+    for i = 1, 60 do
+        n = 0; frame(ib, "")
+        if #R.S.vbs == 6 then frames = frames + 1; if n > worst then worst = n end else break end
+    end
+    R.deviceMatches = real
+    ok("scan: a new binding is still found (" .. frames .. " frames later)", #R.S.vbs == 7 and frames >= 10 and frames <= 30)
+    ok("scan: only a few actions per frame (at most " .. worst .. " bindings compared)", worst <= R.SCAN_PER_FRAME + 6)
+end
+
 print(string.format("%d lua tests, %d failures", passes + fails, fails))
 return fails

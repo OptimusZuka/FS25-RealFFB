@@ -20,7 +20,7 @@ this work is based on the repository, the bench data of 1 Dec 2026 and the issue
 ## Changes (code, local)
 
 ### 1. Hardware identification (`devices.ini`, `MainForm.ApplyDeviceTorque`)
-- **MOZA R5 Pro**: identified by the model token in the device name ("MOZA … R5 … Pro") = 6 Nm (mozaracing.com). Never taken for an R5, and the R5 is never taken for an R5 Pro. Its USB ID is not known yet, so the name is the only match.
+- **MOZA R5 Pro**: identified by the model token in the device name ("MOZA … R5 … Pro") = 6 Nm (mozaracing.com). Never taken for an R5, and the R5 is never taken for an R5 Pro. Its USB ID (346E:0004) turned out to be the R5's (issue #16), so until 0.19.1 it was still treated as an R5; from 0.19.2 the name decides within that ID.
 - **044F:B696**: identified as "Thrustmaster T248 / T128 (same USB ID)" with **no torque**: Thrustmaster does not publish it and the ID is shared, so nothing is guessed.
 - **044F:B66E T300 RS**: identified with **no torque** (not published).
 - **Unknown torque -> the app asks, once per device**: "does not know the maximum force of … Choose your wheel model, or enter its torque, now?". The answer goes through the existing Calibrate force wizard, which already offers the model list and a manual torque.

@@ -196,6 +196,41 @@ namespace RealFFBSetupTests
             string desc = Wheels.Describe(gd);
             Eq("setup log: device line has the IDs and no instance serial", true, desc.StartsWith("044F:B696") && !desc.Contains("2A1B3C4D"));
 
+            // --- 0.19.2: Windows accounts called "User" / "Profile" (the installer never finished)
+            string[] odd = { "User", "user", "Profile", "PC", "Documents" };
+            foreach (string who in odd)
+            {
+                string line = "", src = @"C:\Users\" + who + @"\AppData and " + who + " again on DESKTOP-1";
+                System.Threading.Thread th = new System.Threading.Thread(delegate() { line = Diagnostics.Anon(src, @"C:\Users\" + who, @"C:\Users\" + who + @"\Documents", who, "DESKTOP-1"); });
+                th.IsBackground = true; th.Start();
+                Eq("anon: account '" + who + "' finishes", true, th.Join(3000));
+                Eq("anon: account '" + who + "' text", @"%USERPROFILE%\AppData and " + (who.Length > 2 ? "<user>" : who) + " again on <pc>", line);
+            }
+            Eq("anon: nothing to replace, nothing changed", "abc", Diagnostics.Anon("abc", null, "", "", ""));
+
+            // --- 0.19.2 (#17): HidHide's list without the wheel -> its path from Windows
+            List<Wheels.HidNode> hid = new List<Wheels.HidNode>();
+            string t598Id = @"HID\VID_044F&PID_B696&MI_00\7&2A1B3C4D&0&0000";
+            hid.Add(Node(t598Id, "HID_DEVICE_UP:0001_U:0004"));
+            hid.Add(Node(@"HID\VID_044F&PID_B696&MI_01\7&99999999&0&0000", "HID_DEVICE_UP:FF00_U:0001"));   // vendor collection
+            hid.Add(Node(@"HID\VID_044F&PID_B660\7&11111111&0&0000", "HID_DEVICE_UP:0001_U:0004"));            // shifter with "force feedback"
+            hid.Add(Node(@"HID\VID_1234&PID_5678\7&22222222&0&0000", "HID_DEVICE_UP:0001_U:0004"));            // joystick without force feedback
+            hid.Add(Node(@"HID\VID_046D&PID_C52B\7&33333333&0&0000", "HID_DEVICE_UP:0001_U:0006"));            // keyboard
+            FfbInfo stick = new FfbInfo(); stick.Vid = 0x1234; stick.Pid = 0x5678; stick.Product = "Joystick";
+            List<FfbInfo> seen = new List<FfbInfo> { t598, shifter, stick };
+            List<HidHide.GamingDevice> win = Wheels.FromWindows(seen, new List<WheelDevice>(), hid);
+            Eq("from windows: only the force feedback wheel's game entry", t598Id, win.Count == 1 ? win[0].InstancePath : win.Count.ToString());
+            List<WheelDevice> rest = new List<WheelDevice>();
+            List<WheelDevice> winWheels = Wheels.Find(win, seen, null, rest);
+            Eq("from windows: it is identified as the wheel", true, winWheels.Count == 1 && winWheels[0].Reason == "ffb" && rest.Count == 0);
+            List<string> hide = Wheels.PathsFor(winWheels[0], win, null);
+            Eq("from windows: only that entry is hidden, never its USB parent", t598Id, string.Join(";", hide.ToArray()));
+            Eq("from windows: nothing when HidHide already listed the wheel", 0, Wheels.FromWindows(seen, winWheels, hid).Count);
+            Eq("from windows: nothing without a force feedback wheel", 0, Wheels.FromWindows(new List<FfbInfo> { stick, shifter }, new List<WheelDevice>(), hid).Count);
+            string ans = Wheels.DescribeAnswer("[ {\r\n \"deviceInstancePath\" : \"HID\\\\VID_044F&PID_B696\\\\7&2A1B3C4D&0&0000\" } ]", 1);
+            Eq("hidhide answer: size and beginning, on one line, no serial number", true, ans.Contains(" characters, 1 device(s)") && ans.Contains("VID_044F&PID_B696") && !ans.Contains("2A1B3C4D") && !ans.Contains("\n"));
+            Eq("hidhide answer: empty is said", true, Wheels.DescribeAnswer("", 0).Contains("0 characters") && Wheels.DescribeAnswer("", 0).Contains("(empty)"));
+
             // 0.19.2: HidHideCLI time limit
             Eq("cli: output is read", true, HidHide.Exec("cmd.exe", "/c echo hello", 15000).Contains("hello"));
             System.Diagnostics.Stopwatch sw = System.Diagnostics.Stopwatch.StartNew(); bool timedOut = false;
@@ -219,6 +254,7 @@ namespace RealFFBSetupTests
             catch (HidHide.DownloadException) { Console.WriteLine("ok     " + name); }
         }
 
+        private static Wheels.HidNode Node(string id, string usage) { Wheels.HidNode n = new Wheels.HidNode(); n.Id = id; n.HardwareIds = new[] { id, usage }; return n; }
         private static HidHide.GamingDevice Dev(string inst, string cont) { return Dev(inst, cont, 0); }
 
         private static HidHide.GamingDevice Dev(string inst, string cont, int count)

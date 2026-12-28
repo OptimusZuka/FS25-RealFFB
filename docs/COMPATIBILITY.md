@@ -2,9 +2,9 @@
 
 FS25 RealFFB sends standard **DirectInput** force feedback, so it is built to work with most PC wheels. This page lists **what has actually been tested** and by whom. A wheel that has a profile in the app is not the same as a wheel someone has tested: those are listed separately at the end.
 
-Last update: **v0.19.1** (20 Dec 2026). Sources: every GitHub issue and comment up to #21 (read again on 20 Dec), comments on KingMods, user logs and compatibility reports, earlier versions of this page and the app's built-in pairs.
+Last update: **v0.19.2** (28 Dec 2026). Sources: every GitHub issue and comment up to #23 (read again on 28 Dec), comments on KingMods, user logs and compatibility reports, earlier versions of this page and the app's built-in pairs.
 
-**Summary:** 7 wheels confirmed on real hardware (Fanatec CSL DD, Logitech G920, G29, MOMO Racing, MOZA R5, R5 Pro, Thrustmaster T128), force feedback reported working on 3 more (Logitech G27, MOZA R9 with the 0.19.1 fix, Thrustmaster T300 RS GT), 4 with open reports (Thrustmaster T248, T598, MOZA R12, CAMMUS C5).
+**Summary:** 8 wheels confirmed on real hardware (Fanatec CSL DD, Logitech G920, G29, MOMO Racing, MOZA R5, R5 Pro, Simucube 2 Pro, Thrustmaster T128), force feedback reported working on 3 more (Logitech G27, MOZA R9 with the 0.19.1 fix, Thrustmaster T300 RS GT), 4 with open reports (Thrustmaster T248, T598, MOZA R12, CAMMUS C5).
 
 **New in 0.19 for every wheel:** pedals are read from every axis Windows reports (some wheels' pedals were invisible before), each pedal can be inverted, the brake response can be set, and wheels whose peak torque is unknown are asked once instead of assuming 20 Nm.
 
@@ -47,15 +47,15 @@ Notes: turn off the centering spring in Logitech G HUB (or Logitech Gaming Softw
 |---|---|---|---|---|---|---|---|---|---|---|
 | **T248** (Xbox/PC) | 🟠 Known issues | ➖ | ➖ | ➖ | ➖ | ⚠️ not working / mapped wrong (0.17.x); with the first native-input test build the wheel was not visible in FS25's settings during setup | ⚠️ | 🔧 not retested since the later fixes | 0.18 test build (first) | leonw0120-ux |
 | **T300 RS GT** (044F:B66E) | 🔵 Reported working (known issues) | ✅ "overall it works great, finally can really feel the force" (set the peak torque: not published, 0.19 asks) | ✅ | ➖ | ➖ | ⚠️ bindings still wrong with another device connected (0.18.0) | ➖ | ⚠️ | 0.18.0, 4 Dec 2026 | Ramza87 (also: wheels stop responding with the front loader selected, log needed) |
-| **T598** (Advanced Mode: shares 044F:B696 with the T248) | 🟠 Known issues | 🔧 0.19.1: choose "Thrustmaster T598" in Calibrate force (direct drive, 5 Nm); measurement did not reach 90°, full log needed | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | 0.19.0, Dec 2026 | martintrucker67 (issue #17) |
+| **T598** (Advanced Mode: shares 044F:B696 with the T248) | 🟠 Known issues | 🔧 choose "Thrustmaster T598" in Calibrate force (direct drive, 5 Nm); the wheel measurement works in 0.19.2 (confirmed by the owner); on this PC HidHide's own list is empty, so the wheel stayed visible to FS25 (🔧 0.19.2, to be confirmed) | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | 0.19.0, Dec 2026 | martintrucker67 (issue #17) |
 | **T128** (shares 044F:B696 with the T248) | ✅ Confirmed | ✅ with the peak torque at 2 Nm (0.19 asks for it) | ✅ | ✅ | ➖ | ✅ | ➖ | ➖ | 0.18.0, 2 Dec 2026 | **guillouxcyril67-png** ("everything works normally"; if a black square appears bottom left, untick System → Manage HidHide automatically; GPS switched off by wheel movements: fixed in 0.19) |
 
 ### MOZA
 
 | Model | Status | Force feedback | Steering | Pedals | Clutch | Buttons | D-pad | Native input (0.18) | Last tested | Tester |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **R5** (346E:0004) | ✅ Confirmed (known issues) | ✅ (several owners; 🔧 0.19.1: no force after a stop or calibration, reported by KingofDaSouth82 on 0.19.0) | ✅ | ✅ (brake response option added in 0.19, as requested) | 🔧 fixed in 0.18 | ✅ mostly (0.18.0) | ⚠️ rim arrows not working | 🔧 | 0.19.0, 13 Dec 2026 | **Tarasovgg**, **dafke1305** ("ffb works just fine"), **buzzdrone8-hash** (works with Manage HidHide automatically unticked), Birchmachine, Easy-EZZ, KingofDaSouth82 |
-| **R5 Pro** (346E:0004) | ✅ Confirmed | ✅ ("works 100 %"; 6 Nm in the catalog from 0.19) | ✅ | ✅ | ➖ | ➖ | ➖ | ➖ | 0.19.0, 11 Dec 2026 | **Muecke74**, **sim2reality** (on 0.19.0 only with computed torque; 🔧 0.19.1 should make the default mode work) |
+| **R5** (346E:0004) | ✅ Confirmed (known issues) | ✅ (several owners; 🔧 0.19.1: no force after a stop or calibration, reported by KingofDaSouth82 on 0.19.0) | ✅ | ✅ (brake response option added in 0.19, as requested) | 🔧 fixed in 0.18 | ✅ mostly (0.18.0) | ⚠️ rim arrows not working (🔧 0.19.2, to be confirmed) | 🔧 | 0.19.0, 13 Dec 2026 | **Tarasovgg**, **dafke1305** ("ffb works just fine"), **buzzdrone8-hash** (works with Manage HidHide automatically unticked), Birchmachine, Easy-EZZ, KingofDaSouth82 |
+| **R5 Pro** (346E:0004) | ✅ Confirmed | ✅ ("works 100 %"; 🔧 6 Nm really used only from 0.19.2, 5.5 Nm before) | ✅ | ✅ | ➖ | ➖ | ➖ | ➖ | 0.19.0, 11 Dec 2026 | **Muecke74**, **sim2reality** (on 0.19.0 only with computed torque; 🔧 0.19.1 should make the default mode work) |
 | **R9** (346E:0002) | 🔵 Reported working (with the fix now in 0.19.1) | ✅ on the owner's self-built 0.19.0 with the same fix (effects reloaded after a stop); 0.19.1 not confirmed yet | ✅ | ➖ | ➖ | ✅ buttons read | ➖ | ➖ | 0.19.0 (patched), 16 Dec 2026 | **bricke1994** (issue #21, found the cause) |
 | **R12** | 🟠 Known issues | ⚠️ "doesn't work", no details yet | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | 0.18.0, Dec 2026 | Morken Modding (KingMods comment; asked for a compatibility report) |
 | **R3** | ⚪ Awaiting testing | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | – | an owner commented on KingMods; no log yet |
@@ -65,6 +65,12 @@ Notes: turn off the centering spring in Logitech G HUB (or Logitech Gaming Softw
 | Model | Status | Force feedback | Steering | Pedals | Clutch | Buttons | D-pad | Native input (0.18) | Last tested | Tester |
 |---|---|---|---|---|---|---|---|---|---|---|
 | **C5** | 🟠 Known issues | ⚠️ no force feedback (detected, steering works) | ✅ | ➖ | ➖ | ➖ | ➖ | ➖ | 0.15.x | Bardanius, waiting for a log |
+
+### Simucube
+
+| Model | Status | Force feedback | Steering | Pedals | Clutch | Buttons | D-pad | Native input (0.18) | Last tested | Tester |
+|---|---|---|---|---|---|---|---|---|---|---|
+| **2 Pro** (25 Nm) | ✅ Confirmed (known issue) | ✅; ⚠️ the wheel turned hard when the GPS switched on (🔧 0.19.2: soft start and Follow strength, to be confirmed) | ✅ | ➖ | ➖ | ➖ | ➖ | ➖ | 0.19.1, Dec 2026 | **DerTaps** (issue #23) |
 
 ### Game editions
 
@@ -85,7 +91,7 @@ These use a documented DirectInput interface that the app implements, but **nobo
 | Logitech | G923, G25, Driving Force GT, PRO Racing Wheel | Turn off the G HUB centering spring. TRUEFORCE is not supported (proprietary SDK); normal force feedback works. |
 | Thrustmaster | T150, TMX, TX, T500 RS, T-GT, TS-XW, TS-PC, T818 | Peak torque not in the catalog: use Calibrate force. T150: PS3 switch position on PC. |
 | MOZA | R16, R21 | Peak torque set from the model name. From 0.19.1 every MOZA base gets the after-stop fix. |
-| Simucube | 2 Sport / Pro / Ultimate | Keep True Drive's DirectInput effect sliders up, or use computed torque. |
+| Simucube | 2 Sport / Ultimate, 3 Sport / Pro / Ultimate | Keep True Drive's DirectInput effect sliders up, or use computed torque. |
 | Simagic | Alpha / Mini / Ultimate, EVO / Sport / Pro | Set the peak torque. |
 | Others | Asetek, VRS, other HID PID bases; PXN (experimental) | Recognised by name where possible. |
 

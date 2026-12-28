@@ -32,7 +32,7 @@ namespace FS25RealFFB
             { "Damping", "Resistance to fast wheel movements while driving. Higher = calmer, slower wheel." },
             { "Standstill weight (friction)", "Weight of the hydraulic steering when stopped or crawling. Fades as speed rises." },
             { "Reference speed", "Speed at which centering and damping reach full strength." },
-            { "Return speed", "How fast the wheel comes back to centre by itself. 100% = like the vehicle: slow when crawling, quicker at speed, slowing down as it reaches the centre. Lower = slower return. Direct drive wheels only." },
+            { "Follow strength", "How strongly the wheel turns by itself to follow the GPS or an AI worker. 100% = normal. Lower it if that feels too strong; 'Force multiplier' does not make it stronger on direct drive bases." },
             { "Suspension bumps", "Strength of bumps, potholes and impacts." },
             { "Terrain texture", "Vibration of the ground: tarmac, dirt, grass and field." },
             { "Engine vibration", "Engine vibration. Follows RPM and load; stronger at a standstill, softer while driving." },
@@ -494,6 +494,8 @@ namespace FS25RealFFB
             CheckBox followGpsBox = Theme.Check(L.T("Wheel follows GPS steering"), settings.FollowGps, W);
             followGpsBox.CheckedChanged += delegate { settings.FollowGps = followGpsBox.Checked; try { settings.Save(); } catch { } };
             flow.Controls.Add(followGpsBox);
+            flow.Controls.Add(Slider("Follow strength", 10, 100, (int)Math.Round(settings.FollowStrength * 100),
+                delegate(int v) { settings.FollowStrength = v / 100.0; }, Pct));   // 0.19.2 (#23)
             // 0.19: taking over from the GPS / AI by turning the wheel (advanced, off by default). Off: the game keeps the
             // steering until its own GPS / AI key switches it off; a weak wheel lagging behind never cancels the GPS.
             CheckBox takeBox = Theme.Check(L.T("Advanced: turning the wheel firmly takes over from GPS / AI"), settings.FollowTakeOver, W);
@@ -757,6 +759,12 @@ namespace FS25RealFFB
             Controls.Add(rightPanel);
             Controls.Add(leftPanel);
             Controls.Add(accent);
+            // 0.19.2: a new version is announced across the whole window, on every page (it was one small button)
+            updateBanner = new UpdateBanner();
+            updateBanner.Install += delegate { InstallUpdate(); };
+            updateBanner.Notes += delegate { OpenReleasePage(); };
+            updateBanner.Later += delegate { updateDismissed = true; RefreshBanner(); };
+            Controls.Add(updateBanner);
             Controls.Add(header);
             headerPanel = header; accentPanel = accent;
 
@@ -934,7 +942,8 @@ namespace FS25RealFFB
             double nm = settings.HwPeakNm > 0 ? settings.HwPeakNm : (info.Known ? info.PeakNm : 0);
             // Desconhecido: assumir uma base forte. As forcas sao percentagem deste valor, por isso o motor
             // recebe pouco (antes 3 Nm assumidos = 100% do motor numa base de 15-25 Nm).
-            settings.BaseNm = nm > 0 ? nm : WheelCatalog.UnknownNm;
+            double assumed = WheelCatalog.AssumedNm(wheel.OpenVid, wheel.OpenPid, wheel.OpenProduct);
+            settings.BaseNm = nm > 0 ? nm : assumed;
             settings.BaseDevice = id;
             // Volantes Logitech (engrenagens/correia) tem atrito interno: forcas pequenas perdem-se.
             // Comecar com o dobro da forca; o utilizador ajusta em "Force multiplier". Fanatec: 100 %.
@@ -944,7 +953,7 @@ namespace FS25RealFFB
             UpdateMaxSlider();
             settings.TorqueSource = nm > 0 ? "catalog" : "assumed";
             Log(nm > 0 ? string.Format(CultureInfo.InvariantCulture, "Wheel {0}: peak torque {1:0.0} Nm (adjust 'Wheel torque' if yours differs).", id, nm)
-                       : string.Format(CultureInfo.InvariantCulture, "WARNING: unknown wheel {0}: assuming {1:0} Nm so the forces start low. Set 'Wheel torque (peak)' to the manufacturer value of YOUR base.", id, WheelCatalog.UnknownNm));
+                       : string.Format(CultureInfo.InvariantCulture, "WARNING: unknown wheel {0}: assuming {1:0} Nm so the forces start low. Set 'Wheel torque (peak)' to the manufacturer value of YOUR base.", id, assumed));
             try { settings.Save(); } catch { }
             AskTorqueIfUnknown(id, info.Model);
         }
@@ -963,7 +972,7 @@ namespace FS25RealFFB
             MethodInvoker ask = delegate
             {
                 DialogResult r = MessageBox.Show(this,
-                    L.F("FS25 RealFFB does not know the maximum force of {0}.\n\nUntil it is set, the app assumes a strong {1} Nm base to be safe, so on a smaller wheel every force feels very weak.\n\nChoose your wheel model, or enter its torque, now?", label, WheelCatalog.UnknownNm.ToString("0")),
+                    L.F("FS25 RealFFB does not know the maximum force of {0}.\n\nUntil it is set, the app assumes a strong {1} Nm base to be safe, so on a smaller wheel every force feels very weak.\n\nChoose your wheel model, or enter its torque, now?", label, settings.BaseNm.ToString("0")),
                     "FS25 RealFFB", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
                 if (r == DialogResult.Yes) RunCalibration();
                 else Log("Peak torque question declined: it stays assumed. Hardware > Calibrate force sets it at any time.");
@@ -1086,8 +1095,7 @@ namespace FS25RealFFB
             ApplyTuning(t);
             settings.ForceScale = 1.0;
             loadingProfile = true;
-            settings.ReturnSpeed = 1.0;   // 0.17: o slider da 0.16 nao era reposto
-            try { SetSlider("Force multiplier", 100); SetSlider("Return speed", 100); } finally { loadingProfile = false; }
+            try { SetSlider("Force multiplier", 100); SetSlider("Follow strength", 100); } finally { loadingProfile = false; }
             UpdateMaxSlider();
             try { settings.Save(); } catch { }
             UpdateProfileLabel();
@@ -1194,7 +1202,7 @@ namespace FS25RealFFB
             t.LargeChange = Math.Max(1, (max - min) / 20);
             l.Text = L.T(title);
             v.Text = fmt(t.Value);
-            t.ValueChanged += delegate { onChange(t.Value); v.Text = fmt(t.Value); if (!loadingProfile) TuningChanged(); };
+            t.ValueChanged += delegate { onChange(t.Value); v.Text = fmt(t.Value); if (!loadingProfile && title != "Follow strength") TuningChanged(); };
             sliders[title] = t;
             string help;
             if (Help.TryGetValue(title, out help)) { help = L.T(help); tips.SetToolTip(p, help); tips.SetToolTip(l, help); tips.SetToolTip(v, help); tips.SetToolTip(t, help); }
@@ -1544,8 +1552,25 @@ namespace FS25RealFFB
         {
             pendingUpdate = r;
             updateBtn.Text = L.F("New version available: v{0}  (install)", r.Version);
-            updateBtn.Visible = true;
             Log("Updates: new version v" + r.Version + ". Notes: " + r.PageUrl);
+            updateBanner.SetVersion(r.Version);
+            RefreshBanner();
+        }
+
+        private UpdateBanner updateBanner;
+        private bool updateDismissed;   // "Later": hidden until the app is opened again; the button in the settings column stays
+
+        // never over the small windows kept on top of the game
+        private void RefreshBanner()
+        {
+            updateBanner.Visible = pendingUpdate != null && !updateDismissed && !pinned && !vehPinned;
+            updateBtn.Visible = pendingUpdate != null && updateDismissed;
+        }
+
+        private void OpenReleasePage()
+        {
+            if (pendingUpdate == null) return;
+            try { Process.Start(pendingUpdate.PageUrl); } catch (Exception ex) { Log("Could not open the browser: " + ex.Message); }
         }
 
         private void InstallUpdate()
@@ -1733,13 +1758,13 @@ namespace FS25RealFFB
             else { o = new FfbOutput(); o.CopyInfo(req); }
             lastOut = o;
             // 0.18: centering monitor (diagnostics only): returns, stop-and-go, residual, overshoot -> log every 60 s
-            centerMon.Feed(clockSec.Elapsed.TotalSeconds, engine.WheelPos, req.SpringNm > 0.05 && enableBox.Checked && device.IsOpen);
+            centerMon.Feed(clockSec.Elapsed.TotalSeconds, engine.WheelPos, req.SpringNm > 0.05 && !engine.Following && enableBox.Checked && device.IsOpen);
             if (clockSec.Elapsed.TotalSeconds - centerMonLast >= 60)
             {
                 centerMonLast = clockSec.Elapsed.TotalSeconds;
                 if (centerMon.HasData) { Log("[centering] " + centerMon.Summary() + (adapter is DiConditionAdapter ? "" : " (not the conditions adapter)")); centerMon.Reset(); }
             }
-            if (watchdog != null) watchdog.Beat(enableBox.Checked && device.IsOpen);
+            if (watchdog != null) watchdog.Beat((enableBox.Checked || assistantOpen) && device.IsOpen);   // 0.19.2: also while an assistant moves the wheel
             Trace(f, o);
 
             if (now - lastLiveMs >= 33) { lastLiveMs = now; UpdateLive(f); }
@@ -2045,7 +2070,7 @@ namespace FS25RealFFB
                 if (lastOut.CollCount != lastCollLogged)
                 {
                     if (lastCollLogged >= 0 && lastOut.CollCount > lastCollLogged)
-                        Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "Impacto: -{0:0.0} km/h em ~0,1 s, travao {1:0}%", lastOut.CollDv * 3.6, brkOut * 100));
+                        Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "Impact: -{0:0.0} km/h in ~0.1 s, brake {1:0}%", lastOut.CollDv * 3.6, brkOut * 100));
                     lastCollLogged = lastOut.CollCount;
                 }
                 tractor.CollCount = lastOut.CollCount; tractor.CollLevel = lastOut.CollLevel; tractor.CollX = lastOut.CollX; tractor.CollZ = lastOut.CollZ;

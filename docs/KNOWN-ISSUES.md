@@ -1,4 +1,16 @@
-# Known issues (v0.19.0)
+# Known issues (v0.19.2)
+
+## Fixed in 0.19.2, waiting for confirmation from the people who reported it
+These were built and tested on simulated data only.
+- **GPS / AI turning the wheel hard on strong direct drive bases** (Simucube 2 Pro, #23): softer start and *Follow strength* slider.
+- **Arrows on MOZA rims** not working (#13).
+- **MOZA R5 Pro** treated as 5.5 Nm instead of 6 Nm (#20).
+- **Wheel never hidden because HidHide's own device list is empty** (one PC with a Thrustmaster T598, #17). The cause is not confirmed; the setup now reads the wheel's address from Windows.
+
+## Open
+- **Slight movement of the wheel while it follows the GPS** on bases with little damping (T598, #17): much smaller in 0.19.2 according to the owner, not gone.
+- **Short stutters measured in game** (up to 6.5 ms, #18): the mod's file reads were reduced in 0.19.1 and one more check is spread over several frames in 0.19.2. We have not proven that the mod causes them.
+- **Force-closing the app** (End task) can leave the wheel hidden from other games until RealFFB is opened and closed again.
 
 ## Vehicle switching (TAB)
 **Tab works once on foot, then never inside a vehicle?** Check your bindings. If one wheel button is bound both to *Switch vehicle* and to another action that exists inside vehicles (for example *Look left/right* on the D-pad), FS25 drops *Switch vehicle* inside vehicles entirely, so even the Tab key does nothing there. On foot there is no conflict, which is why the first Tab works. Fix: remove that button from one of the two actions. Found with the 0.19 Tab diagnostics on a Fanatec CSL DD (D-pad button 20 bound to both).

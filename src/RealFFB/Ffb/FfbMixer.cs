@@ -17,6 +17,7 @@ namespace FS25RealFFB
     internal sealed class FfbMixer
     {
         private double lastSpringNm = double.NaN;
+        public const double FollowRiseNmPerS = 2.4;
 
         public void Reset() { lastSpringNm = 0; }
 
@@ -26,7 +27,10 @@ namespace FS25RealFFB
         {
             double gain = o.Gain;
             double scale = Math.Max(0.25, Math.Min(4.0, s.ForceScale));
-            o.SpringNm *= scale; o.DamperNm *= scale; o.FrictionNm *= scale; o.BumpNm *= scale; o.TextureNm *= scale; o.EngineNm *= scale;
+            // 0.19.2 (#23): on direct drive bases the multiplier no longer makes the GPS / AI steering stronger (2.5 Nm at
+            // most, see "Follow strength"); it can still make it lighter. Bumps, texture and engine are not affected.
+            double steer = o.Follow && !s.GearDriven ? Math.Min(1.0, scale) : scale;
+            o.SpringNm *= steer; o.DamperNm *= steer; o.FrictionNm *= scale; o.BumpNm *= scale; o.TextureNm *= scale; o.EngineNm *= scale;
 
             o.SpringNm *= gain; o.DamperNm *= gain; o.FrictionNm *= gain; o.BumpNm *= gain; o.TextureNm *= gain;
 
@@ -48,7 +52,10 @@ namespace FS25RealFFB
             double cap = s.ForceCapNm;
             o.SpringNm = Cap(o.SpringNm, cap);
             // limite de variacao da centragem (seguranca: troca de veiculo, perda de telemetria, arranque)
-            double maxStep = 0.3 * s.PeakNm * Math.Max(0.002, dt);
+            // 0.19.2 (#23): while following, never faster than on the 8 Nm base this was tuned on (2.4 Nm/s)
+            double rate = 0.3 * s.PeakNm;
+            if (o.Follow && !s.GearDriven) rate = Math.Min(rate, FollowRiseNmPerS);
+            double maxStep = rate * Math.Max(0.002, dt);
             if (!double.IsNaN(lastSpringNm) && Math.Abs(o.SpringNm - lastSpringNm) > maxStep)
                 o.SpringNm = lastSpringNm + Math.Sign(o.SpringNm - lastSpringNm) * maxStep;
             lastSpringNm = o.SpringNm;

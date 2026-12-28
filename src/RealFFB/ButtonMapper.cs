@@ -36,6 +36,7 @@ namespace FS25RealFFB
             public string DeviceId, DeviceName, Action = "";
             public int Kind;      // 0 = botao, 1 = eixo
             public int Index;     // botao ou eixo (base 0)
+            public int Alt = -1;  // 0.19.2 (#13): the same input as another button (MOZA arrows: D-pad in FS25's file, buttons in Windows)
             public int Sign = 1;  // eixo: +1 / -1
             public int[] Vks = new int[0];
             public bool Down;
@@ -44,8 +45,8 @@ namespace FS25RealFFB
                 StringBuilder k = new StringBuilder();
                 foreach (int v in Vks) { if (k.Length > 0) k.Append("+"); k.Append(((Keys)v).ToString()); }
                 string[] dp = { "D-pad up", "D-pad right", "D-pad down", "D-pad left" };
-                string src = Kind == 0 ? (Index >= PovBase && Index < PovBase + 4 ? dp[Index - PovBase] : "botao " + (Index + 1))
-                    : "eixo " + (Index < FfbDevice.AxisNames.Length ? FfbDevice.AxisNames[Index] : (Index + 1).ToString()) + (Sign > 0 ? "+" : Sign < 0 ? "-" : "");
+                string src = Kind == 0 ? (Index >= PovBase && Index < PovBase + 4 ? dp[Index - PovBase] : "button " + (Index + 1))
+                    : "axis " + (Index < FfbDevice.AxisNames.Length ? FfbDevice.AxisNames[Index] : (Index + 1).ToString()) + (Sign > 0 ? "+" : Sign < 0 ? "-" : "");
                 return DeviceName + " " + src + " -> " + k + (Action.Length > 0 ? "  (" + Action + ")" : "");
             }
         }
@@ -567,7 +568,7 @@ namespace FS25RealFFB
                 // player set up by hand in the app keep their key
                 if (SuppressWheel && id == WheelId && m.Action.Length > 0) continue;
                 bool want;
-                if (m.Kind == 0) want = m.Index < Buttons && now[m.Index];
+                if (m.Kind == 0) want = (m.Index < Buttons && now[m.Index]) || (m.Alt >= 0 && m.Alt < Buttons && now[m.Alt]);
                 else
                 {
                     if (axis == null || m.Index >= Axes) continue;
@@ -715,6 +716,7 @@ namespace FS25RealFFB
                 foreach (Mapping x in Mappings) if (x.DeviceId == WheelId && x.Kind == 0 && x.Index == n.Index) return true;
                 return false;
             });
+            foreach (Mapping n in made) if (n.Alt >= 0 && Mappings.Exists(delegate(Mapping x) { return x.DeviceId == WheelId && x.Kind == 0 && x.Index == n.Alt; })) n.Alt = -1;
             Mappings.AddRange(made);
             Save();
             log(string.Format("Wheel buttons: {0} bindings from FS25 for {1}. {2} with no keyboard key in FS25. Other controllers ({3} bindings) are used by the game directly.",
@@ -761,13 +763,18 @@ namespace FS25RealFFB
                     if (!ParsePadDevice(pb[0], out v, out p)) continue;
                     if (v != vid || p != pid) { others++; continue; }   // o jogo ve este comando: nao traduzir
                     Match mb = btnRx.Match(pb[1]), mh = halfRx.Match(pb[1]);
-                    int kind = 0, index, sign = 1;
+                    int kind = 0, index, sign = 1, second = -1;
                     if (mb.Success)
                     {
                         int logical = int.Parse(mb.Groups[1].Value) - 1;   // FS25: BUTTON_1 = logico 0
                         int phys, pov;
                         if (map == null) index = logical;
-                        else if (map.ButtonPov.TryGetValue(logical, out pov)) index = PovBase + pov;
+                        else if (map.ButtonPov.TryGetValue(logical, out pov))
+                        {
+                            index = PovBase + pov;
+                            // 0.19.2 (#13): arrows that are ordinary buttons in Windows (MOZA rims)
+                            if (!map.PovButton.TryGetValue(logical, out second) || map.ButtonPhysical.ContainsValue(second)) second = -1;
+                        }
                         else if (map.ButtonPhysical.TryGetValue(logical, out phys)) index = phys;
                         else { missing.Add(action + " (" + wheelName + " " + pb[1] + ": not in FS25's file for this wheel)"); continue; }
                     }
@@ -793,7 +800,7 @@ namespace FS25RealFFB
                     foreach (Mapping x in res) if (x.Kind == kind && x.Index == index && x.Action == action) dup = true;
                     if (dup) continue;
                     Mapping m = new Mapping();
-                    m.DeviceId = WheelId; m.DeviceName = wheelName; m.Kind = kind; m.Index = index; m.Sign = sign; m.Vks = vks; m.Action = action;
+                    m.DeviceId = WheelId; m.DeviceName = wheelName; m.Kind = kind; m.Index = index; m.Sign = sign; m.Vks = vks; m.Action = action; m.Alt = second;
                     res.Add(m);
                 }
             }
@@ -810,9 +817,10 @@ namespace FS25RealFFB
                 foreach (int v in m.Vks) { if (k.Length > 0) k.Append(","); k.Append(v); }
                 sb.AppendLine(m.DeviceId + "|" + m.Kind + "|" + m.Index + "|" + m.Sign + "|" + k + "|" + m.DeviceName.Replace("|", " ") + "|" + m.Action);
             }
-            try { File.WriteAllText(path, sb.ToString()); } catch (Exception ex) { log("Controllers: could not save - " + ex.Message); }
+            try { if (unread) { SafeFile.KeepAside(path); unread = false; } SafeFile.Write(path, sb.ToString()); } catch (Exception ex) { log("Controllers: could not save - " + ex.Message); }
         }
 
+        private bool unread;   // 0.19.2: the bindings file exists but could not be read
         private void Load()
         {
             try
@@ -831,7 +839,7 @@ namespace FS25RealFFB
                 }
                 log("Controllers: " + Mappings.Count + " bindings loaded.");
             }
-            catch { }
+            catch (Exception ex) { unread = true; log("Controllers: the bindings file could not be read (" + ex.Message + "); a copy is kept as RealFFB_comandos.txt.unread before anything is saved."); }
         }
 
         public void Dispose()

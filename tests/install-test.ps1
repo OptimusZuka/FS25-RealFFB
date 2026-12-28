@@ -14,6 +14,27 @@ function RunSetup([string]$exe, [string]$argline, [int]$timeoutSec = 120) {
     if (-not $p.WaitForExit($timeoutSec * 1000)) { try { $p.Kill() } catch {}; Write-Host "   TIMEOUT: $argline"; return -1 }
     return $p.ExitCode
 }
+# 0.19.2: Start-Process -Wait waits for the whole process tree. When the official HidHide installer hung on the test machine
+# (28 Dec 2026), the test hung with it until the 40 minute limit. Now only our own program is waited for, with a time limit.
+function RunSetupExe([string]$exe, [string[]]$argv, [int]$timeoutSec = 900) {
+    $p = Start-Process $exe -ArgumentList $argv -PassThru
+    $null = $p.Handle   # keeps the exit code readable
+    if (-not $p.WaitForExit($timeoutSec * 1000)) {
+        Write-Host "   TIMEOUT after $timeoutSec s: $exe"
+        Get-Process | Where-Object { $_.Name -match 'HidHide|msiexec|RealFFB|FS25_|_iu' } | ForEach-Object { Write-Host "   still running: $($_.Name) $($_.Id)" }
+        try { $p.Kill() } catch {}
+        return -1
+    }
+    # the uninstaller continues in a copy of itself (_iu*.tmp / _unins.tmp)
+    for ($i = 0; $i -lt 120 -and (Get-Process -Name '_iu*', '_unins*' -ErrorAction SilentlyContinue); $i++) { Start-Sleep -Milliseconds 500 }
+    return $p.ExitCode
+}
+# HidHide's own installer still open after ours has finished: give it time, then say so
+function Wait-HidHideInstaller([int]$sec = 180) {
+    for ($i = 0; $i -lt $sec; $i++) { if (-not (Get-Process -Name 'HidHide_*' -ErrorAction SilentlyContinue)) { return $true }; Start-Sleep -Seconds 1 }
+    Get-Process -Name 'HidHide_*', 'msiexec' -ErrorAction SilentlyContinue | ForEach-Object { Write-Host "   HidHide's installer is still open: $($_.Name) $($_.Id)" }
+    return $false
+}
 function Get-HidHideCli {
     foreach ($p in @("$env:ProgramFiles\Nefarius Software Solutions\HidHide\x64\HidHideCLI.exe", "$env:ProgramFiles\Nefarius Software Solutions\HidHide\HidHideCLI.exe")) { if (Test-Path $p) { return $p } }
     return $null
@@ -42,12 +63,25 @@ $state = "$env:APPDATA\FS25 RealFFB\install-state.ini"
 
 Write-Host "`n== 1. Fresh install, HidHide not installed =="
 Check 'HidHide absent before' ((Get-HidHideCli) -eq $null)
-$p = Start-Process $setupExe -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/LOG=install1.log' -PassThru -Wait
-Check 'installer exit code 0' ($p.ExitCode -eq 0) "($($p.ExitCode))"
+$code = RunSetupExe $setupExe @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/LOG=install1.log')
+Check 'installer exit code 0' ($code -eq 0) "($code)"
+$hhDone = Wait-HidHideInstaller
 Get-Content install1.log | Select-String 'Helper ' | ForEach-Object { Write-Host "   $_" }
 $appExe = @("$env:LOCALAPPDATA\Programs\FS25 RealFFB\RealFFB.exe", "$env:ProgramFiles\FS25 RealFFB\RealFFB.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
 Check 'RealFFB.exe installed' ($appExe -ne $null) $appExe
 $appDir = Split-Path $appExe
+if (-not $hhDone -or (Get-HidHideCli) -eq $null) {
+    # HidHide itself did not install here. Without it, sections 1-6 prove nothing: the test FAILS, but it ends and says why.
+    Get-Content "$env:APPDATA\FS25 RealFFB\setup_log.txt" -ErrorAction SilentlyContinue | Select-Object -Last 40 | ForEach-Object { Write-Host "   log: $_" }
+    Check 'HidHide installed by the installer (official, signature checked)' $false "HidHide's own installer did not finish on this machine; HidHide checks NOT RUN"
+    Get-Process -Name 'HidHide_*' -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+    $un = Get-ChildItem $appDir -Filter 'unins*.exe' | Select-Object -First 1
+    $code = RunSetupExe $un.FullName @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART') 300
+    Check 'uninstaller exit code 0 (without HidHide)' ($code -eq 0) "($code)"
+    Check 'app folder removed (without HidHide)' (-not (Test-Path $appExe))
+    Write-Host "`n$fails failure(s)"
+    exit $fails
+}
 Check 'HidHide installed by the installer (official, signature checked)' ((Get-HidHideCli) -ne $null)
 Check 'state: HidHide installed by us' ((Ini $state 'HH_InstalledByUs') -eq '1')
 if ((Ini $state 'PendingResume') -eq '1') {
@@ -87,9 +121,9 @@ Check 'diag: no user name' (-not ($diag -match [regex]::Escape($env:USERNAME)))
 
 Write-Host "`n== 4. Uninstall, keeping HidHide =="
 $un = Get-ChildItem $appDir -Filter 'unins*.exe' | Select-Object -First 1
-$p = Start-Process $un.FullName -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -PassThru -Wait
+$code = RunSetupExe $un.FullName @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART') 300
 Start-Sleep -Seconds 3
-Check 'uninstaller exit code 0' ($p.ExitCode -eq 0) "($($p.ExitCode))"
+Check 'uninstaller exit code 0' ($code -eq 0) "($code)"
 $apps = Apps; $devs = Devs
 Write-Host $apps; Write-Host $devs
 Check 'RealFFB.exe removed from HidHide' (-not ($apps -like '*RealFFB.exe*'))
@@ -102,8 +136,8 @@ Check 'game.xml restored' ($gxNow -eq $gxOrig)
 if ($gxNow -ne $gxOrig) { Write-Host "--- game.xml now:"; Write-Host $gxNow; Get-Content "$env:APPDATA\FS25 RealFFB\setup_log.txt" -ErrorAction SilentlyContinue | Select-Object -Last 30 | ForEach-Object { Write-Host "   log: $_" } }
 
 Write-Host "`n== 5. Reinstall with HidHide already installed and configured =="
-$p = Start-Process $setupExe -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/LOG=install2.log' -PassThru -Wait
-Check 'installer exit code 0' ($p.ExitCode -eq 0) "($($p.ExitCode))"
+$code = RunSetupExe $setupExe @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/LOG=install2.log')
+Check 'installer exit code 0' ($code -eq 0) "($code)"
 Get-Content install2.log | Select-String 'Helper ' | ForEach-Object { Write-Host "   $_" }
 $apps = Apps
 Check 'RealFFB.exe allowed again' ($apps -like "*$appExe*")
@@ -126,8 +160,8 @@ Check 'no "installed by us" marker left' (-not (Get-ItemProperty 'HKCU:\Software
 
 Write-Host "`n== 7. Final uninstall of FS25 RealFFB without HidHide =="
 $un = Get-ChildItem $appDir -Filter 'unins*.exe' | Select-Object -First 1
-$p = Start-Process $un.FullName -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -PassThru -Wait
-Check 'uninstaller exit code 0 with HidHide already removed' ($p.ExitCode -eq 0) "($($p.ExitCode))"
+$code = RunSetupExe $un.FullName @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART') 300
+Check 'uninstaller exit code 0 with HidHide already removed' ($code -eq 0) "($code)"
 Check 'app folder removed' (-not (Test-Path $appExe))
 
 Write-Host "`n$fails failure(s)"

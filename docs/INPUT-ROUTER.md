@@ -135,8 +135,9 @@ For each physical input (button `B<n>`, D-pad direction `P<d>`, pedal `A<n>`), t
 3. **Real numbering** (button 0 = BUTTON_1), which is what FS25 does for wheels without a file. It is never used for a
    number that the file gives to another input. The D-pad has no default name.
 
-ByFe's BUTTON_18 and BUTTON_20 are, in the tested G920 file, the D-pad right and left (`DP-...` labels). If the real
-file has no such entries, learning resolves them.
+ByFe's BUTTON_18 and BUTTON_20 are not in FS25's current device file for the G920: that file has no D-pad (`DP-...`)
+entries, so learning or the built-in pairs resolve them. The G920 fixture in our tests has such entries only to test the
+parser. The MOZA R5 file does have them, with the real button numbers (4-7): both are accepted from 0.19.2.
 
 ## Safety rules in the code
 

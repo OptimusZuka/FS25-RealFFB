@@ -22,20 +22,28 @@ namespace RealFFBSetup
         public static string Anon(string s)
         {
             if (s == null) return "";
-            string home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-            if (!string.IsNullOrEmpty(home)) s = Replace(s, home, "%USERPROFILE%");
-            string docs = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
-            if (!string.IsNullOrEmpty(docs)) s = Replace(s, docs, "%DOCUMENTS%");
-            if (Environment.UserName.Length > 2) s = Replace(s, Environment.UserName, "<user>");
-            if (Environment.MachineName.Length > 2) s = Replace(s, Environment.MachineName, "<pc>");
-            return s;
+            return Anon(s, Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
+                Environment.UserName, Environment.MachineName);
         }
 
-        private static string Replace(string s, string what, string with)
+        // Pure (tested). 0.19.2: one pass over the text, and what was written in is never read again. Before, a Windows account called
+        // "User" (or "Profile") was found again inside "<user>" / "%USERPROFILE%" and the installer never finished.
+        internal static string Anon(string s, string home, string docs, string user, string pc)
         {
-            int i;
-            while ((i = s.IndexOf(what, StringComparison.OrdinalIgnoreCase)) >= 0) s = s.Substring(0, i) + with + s.Substring(i + what.Length);
-            return s;
+            if (string.IsNullOrEmpty(s)) return "";
+            string[] what = { home, docs, user, pc };
+            string[] with = { "%USERPROFILE%", "%DOCUMENTS%", "<user>", "<pc>" };
+            StringBuilder o = new StringBuilder(s.Length);
+            int i = 0;
+            while (i < s.Length)
+            {
+                int hit = -1;
+                for (int k = 0; k < what.Length && hit < 0; k++)
+                    if (!string.IsNullOrEmpty(what[k]) && what[k].Length > 2 && string.Compare(s, i, what[k], 0, what[k].Length, StringComparison.OrdinalIgnoreCase) == 0) hit = k;
+                if (hit < 0) o.Append(s[i++]);
+                else { o.Append(with[hit]); i += what[hit].Length; }
+            }
+            return o.ToString();
         }
 
         public sealed class Check
@@ -108,7 +116,7 @@ namespace RealFFBSetup
             string exe = Path.Combine(appDir, "RealFFB.exe");
             string ver = HidHide.InstalledVersion();
             if (ver == null) { r.Add(new Check("HidHide installed", "ERROR", "not installed (run the FS25 RealFFB installer again)")); return; }
-            bool old = ver != "desconhecida" && HidHide.CompareVersions(ver, HidHide.MinVersion) < 0;
+            bool old = ver != "unknown" && HidHide.CompareVersions(ver, HidHide.MinVersion) < 0;
             r.Add(new Check("HidHide installed", old ? "WARN" : "OK", "version " + ver + (old ? " (outdated, minimum " + HidHide.MinVersion + ")" : "")));
 
             List<string> apps, devs; List<HidHide.GamingDevice> gaming; bool cloak;
@@ -134,6 +142,13 @@ namespace RealFFBSetup
             List<FfbInfo> ffb = Wheels.ScanFfb(File.Exists(exe) ? exe : null, null);
             List<WheelDevice> others = new List<WheelDevice>();
             List<WheelDevice> wheels = Wheels.Find(gaming, ffb, st.Get("HH_Base"), others);
+            // 0.19.2 (#17): the wheel is not in HidHide's own list: its path comes from Windows (as in the configuration)
+            bool fromWindows = false;
+            if (wheels.Count == 0)
+            {
+                List<HidHide.GamingDevice> extra = Wheels.FromWindows(ffb, wheels, Wheels.WindowsHid(null));
+                if (extra.Count > 0) { gaming.AddRange(extra); others.Clear(); wheels = Wheels.Find(gaming, ffb, st.Get("HH_Base"), others); fromWindows = wheels.Count > 0; }
+            }
             FfbInfo unmatched = wheels.Count == 0 ? Wheels.UnmatchedFfbBase(ffb, wheels) : null;
             if (wheels.Count == 0 && unmatched != null)
                 // 0.19.2 (#17, Thrustmaster T598): seen by RealFFB.exe with force feedback, but not matched, so not known to be hidden
@@ -145,7 +160,7 @@ namespace RealFFBSetup
             {
                 List<string> names = new List<string>();
                 foreach (WheelDevice w in wheels) names.Add(w.Label + (w.Reason == "ffb" ? "" : " [" + w.Reason + "]"));
-                r.Add(new Check("Steering wheel detected", "OK", string.Join("; ", names.ToArray())));
+                r.Add(new Check("Steering wheel detected", "OK", string.Join("; ", names.ToArray()) + (fromWindows ? " (path read from Windows: HidHide's own device list does not include it)" : "")));
             }
 
             // volante escolhido: todas as entradas necessarias estao na lista?

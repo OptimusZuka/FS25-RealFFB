@@ -112,7 +112,10 @@ namespace FS25RealFFB
             {
                 bump = 0; bumpOut = 0; kickSlow = 0;
                 o.TextureHz = 10;
-                Following = false; TakeOver = false; followOverride = false; followTgt = double.NaN; followFar = 0; followAge = 0;
+                Following = false; TakeOver = false; followOverride = false; followTgt = double.NaN; followFar = 0; followAge = 0; followOnS = 0;
+                // 0.19.2: the impact counter is kept while there is no telemetry. Without it the count went N -> 0 -> N and
+                // every return of the telemetry was logged and drawn as a new impact (204 in one session).
+                o.CollCount = collCount; o.CollDv = collDv; o.CollLevel = collLevel; o.CollX = collX; o.CollZ = collZ;
                 return o;
             }
 
@@ -472,6 +475,18 @@ namespace FS25RealFFB
         private bool followOverride;
         private double followTgt = double.NaN, followFar, followClearT, followAge, followPrevPos = double.NaN, followVel;
         private const double FollowNm = 2.5, FollowSlew = 1.5, FollowGrabErr = 0.15, FollowGrabSec = 0.5, FollowProgress = 0.12;
+        // 0.19.2 (issue #23, Simucube 2 Pro): soft start on direct drive bases. The target the wheel is sent to starts slowly
+        // and reaches the normal speed after FollowSoftS seconds, however far from the line the GPS was switched on.
+        public const double FollowSoftSlew = 0.15, FollowSoftS = 3.0;
+        private double followOnS;
+
+        // Pure (tested): how fast the target may move (axis per second) followedS seconds after the wheel started following.
+        internal static double FollowSlewAt(double followedS, bool directDrive)
+        {
+            if (!directDrive || followedS >= FollowSoftS) return FollowSlew;
+            double x = Clamp(followedS / FollowSoftS, 0, 1);
+            return FollowSoftSlew + (FollowSlew - FollowSoftSlew) * x * x;
+        }
 
         private void ApplyFollow(TelemetryFrame f, ForceRequest o, Settings s, double dt)
         {
@@ -479,7 +494,7 @@ namespace FS25RealFFB
             bool auto = want && f.Auto != 0 && Ok(f.Steer) && Ok(WheelPos) && gain > 0.01;
             if (!auto)
             {
-                Following = false; TakeOver = false; followOverride = false; followTgt = double.NaN; followFar = 0; followClearT = 0; followAge = 0;
+                Following = false; TakeOver = false; followOverride = false; followTgt = double.NaN; followFar = 0; followClearT = 0; followAge = 0; followOnS = 0;
                 followPrevPos = double.NaN; followVel = 0;
                 return;
             }
@@ -487,7 +502,8 @@ namespace FS25RealFFB
             double k = s.SteerSens * (s.SteerInvert ? -1 : 1);
             double tgt = Clamp(-f.Steer / k, -1, 1);
             if (!Ok(followTgt)) followTgt = WheelPos;     // comeca onde o volante esta
-            double step = FollowSlew * dt;
+            double step = FollowSlewAt(followOnS, !s.GearDriven) * dt;
+            followOnS += dt;
             followTgt += Clamp(tgt - followTgt, -step, step);
 
             // 0.19: the game has authority over the steering while the GPS / AI drives. The wheel lagging behind the
@@ -518,7 +534,8 @@ namespace FS25RealFFB
             o.SpringOffset = Clamp(followTgt, -1, 1);
             o.SpringK = 1.0;
             // 0.16: volantes de engrenagens a ~55% do pico (antes 2,5 Nm = 100% de um G29 durante toda a tarefa)
-            o.SpringNm = Math.Min(s.MaxNm, s.GearDriven ? 0.55 * s.PeakNm : FollowNm);
+            // 0.19.2 (#23): "Follow strength" (100 % = as before)
+            o.SpringNm = Math.Min(s.MaxNm, s.GearDriven ? 0.55 * s.PeakNm : FollowNm) * Clamp(s.FollowStrength, 0.1, 1.0);
             o.FrictionNm = 0;
             // 0.19.2: more damping while the wheel follows. With 0.25 Nm / K 0.12 a base with little internal damping
             // (Thrustmaster T598: 18-21 centre crossings in the measurement) kept oscillating on long GPS runs (#17).

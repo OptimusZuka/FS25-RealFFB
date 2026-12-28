@@ -52,12 +52,12 @@ namespace FS25RealFFB
         public bool PerVehicle = true;  // afinacoes de FFB guardadas por veiculo
         public bool OpenGame = true;   // 0.15.1: o atalho do ambiente de trabalho tambem abre o FS25
         public bool AutoFfb = true;    // FFB ativo logo ao abrir a app   // liga o HidHide ao abrir a app e desliga ao fechar   // comandos -> teclas (so sem HidHide)
-        public double ReturnSpeed = 1.0;   // 0.16: velocidade do regresso ao centro (1 = modelo base; 0,5..2)
         public double SteerSens = 1.0;     // 1.0 = rotacao total da base = esbarro total do trator
         public bool SteerInvert = false;
         public bool FollowAuto = true;     // 0.11: o volante segue a IA / o GPS do jogo (0.19.1: so para migrar)
         // 0.19.1 (issue #19): separate options. Files from before 0.19.1 only have FollowAuto: both take its value.
         public bool FollowAi = true, FollowGps = true;
+        public double FollowStrength = 1.0;   // 0.19.2 (#23): force used to follow AI / GPS, 0.1..1 (1 = as before)
         // 0.19.2: write free keyboard keys into FS25's inputBinding.xml for wheel actions without one (old keyboard
         // fallback). OFF by default: since 0.18 the buttons go through FS25's own controls, and writing the player's
         // controls file surprised people (keys F5/F6 appearing; one made it read-only and lost his own changes).
@@ -258,11 +258,11 @@ namespace FS25RealFFB
             sb.AppendLine("OpenGame=" + (OpenGame ? "1" : "0"));
             sb.AppendLine("PerVehicle=" + (PerVehicle ? "1" : "0"));
             sb.AppendLine("SteerSens=" + SteerSens.ToString(c));
-            sb.AppendLine("ReturnSpeed=" + ReturnSpeed.ToString(c));
             sb.AppendLine("SteerInvert=" + (SteerInvert ? "1" : "0"));
             sb.AppendLine("FollowAuto=" + (FollowAi || FollowGps ? "1" : "0"));
             sb.AppendLine("FollowAi=" + (FollowAi ? "1" : "0"));
             sb.AppendLine("FollowGps=" + (FollowGps ? "1" : "0"));
+            sb.AppendLine("FollowStrength=" + FollowStrength.ToString(c));
             sb.AppendLine("AddKeysToGameFile=" + (AddKeysToGameFile ? "1" : "0"));
             sb.AppendLine("RealisticCentering=" + (RealisticCentering ? "1" : "0"));
             for (int i = 0; i < 3; i++)
@@ -339,11 +339,11 @@ namespace FS25RealFFB
                         case "OpenGame": s.OpenGame = v == "1"; break;
                         case "PerVehicle": s.PerVehicle = v == "1"; break;
                         case "SteerSens": if (isNum) s.SteerSens = Math.Max(0.5, Math.Min(4, d)); break;
-                        case "ReturnSpeed": if (isNum) s.ReturnSpeed = Math.Max(0.5, Math.Min(2, d)); break;
                         case "SteerInvert": s.SteerInvert = v == "1"; break;
                         case "FollowAuto": s.FollowAuto = v == "1"; if (!s.followSplitRead) { s.FollowAi = s.FollowAuto; s.FollowGps = s.FollowAuto; } break;
                         case "FollowAi": s.FollowAi = v == "1"; s.followSplitRead = true; break;
                         case "FollowGps": s.FollowGps = v == "1"; s.followSplitRead = true; break;
+                        case "FollowStrength": if (isNum) s.FollowStrength = Math.Max(0.1, Math.Min(1, d)); break;
                         case "AddKeysToGameFile": s.AddKeysToGameFile = v == "1"; break;
                         case "RealisticCentering": s.RealisticCentering = v == "1"; break;
                         case "PedalInvert":
