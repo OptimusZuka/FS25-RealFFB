@@ -65,7 +65,17 @@ Write-Host "`n== 1. Fresh install, HidHide not installed =="
 Check 'HidHide absent before' ((Get-HidHideCli) -eq $null)
 $code = RunSetupExe $setupExe @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/LOG=install1.log')
 Check 'installer exit code 0' ($code -eq 0) "($code)"
-$hhDone = Wait-HidHideInstaller
+$hhDone = Wait-HidHideInstaller 20
+if (-not $hhDone) {
+    Get-CimInstance Win32_Process | Where-Object { $_.Name -match 'msiexec|HidHide|rundll32|drvinst|pnputil|nefcon|devcon|certutil' } | ForEach-Object { Write-Host "   open: $($_.ProcessId) <- $($_.ParentProcessId) $($_.Name) | $($_.CommandLine)" }
+    if (((Get-HidHideCli) -ne $null) -and ((HH @('--cloak-state')) -match 'cloak')) {
+        # what the restart we ask the user for would do: end HidHide's own installer
+        Write-Host '   HidHide answers; closing its installer (stands for the Windows restart)'
+        Get-Process -Name 'HidHide_*', 'msiexec' -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+        Start-Sleep -Seconds 5
+        $hhDone = $true
+    }
+}
 Get-Content install1.log | Select-String 'Helper ' | ForEach-Object { Write-Host "   $_" }
 $appExe = @("$env:LOCALAPPDATA\Programs\FS25 RealFFB\RealFFB.exe", "$env:ProgramFiles\FS25 RealFFB\RealFFB.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
 Check 'RealFFB.exe installed' ($appExe -ne $null) $appExe

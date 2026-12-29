@@ -214,6 +214,17 @@ namespace RealFFBSetup
 
             int rc = HidHide.RunInstaller(file, true);
             Log("HidHide installer (silent) -> " + rc);
+            // 0.19.2: HidHide's own installer sometimes never closes although HidHide is installed and answers (seen on the
+            // test machines, Dec 2026). That is not a failure: a restart finishes it, as after any driver.
+            if (rc == HidHide.TimedOut && HidHide.InstalledVersion() != null && Responding())
+            {
+                res.Add("status", "installed");
+                res.Add("version", HidHide.InstalledVersion());
+                State late = State.Load(); late.Set("HH_InstalledByUs", "1"); late.Set("HH_Preexisting", null); late.Save();
+                MarkInstalledByUs(true);
+                Log("HidHide is installed and answers, but its own installer did not close within 5 minutes. A Windows restart finishes it.");
+                return Reboot(res);
+            }
             if (rc == HidHide.TimedOut)
             {
                 res.Add("status", "timeout");

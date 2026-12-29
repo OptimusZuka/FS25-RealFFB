@@ -17,6 +17,7 @@ Fixes only, from your reports after 0.19.1: the Thrustmaster T598 wheel measurem
 
 ### Fixes
 - **Installer never finishing** when the Windows account is called "User" (or another word the report itself uses). The setup log no longer contains your user name or PC name.
+- **Installer: HidHide reported as failed although it was installed**, when HidHide's own installer does not close. The app now checks that HidHide answers and asks for a Windows restart.
 - **MOZA R5 Pro: 6 Nm.** It shares its USB ID with the R5 and was treated as 5.5 Nm (#20). The R5 stays at 5.5 Nm.
 - **Arrows on MOZA rims** (#13): FS25's own file calls them a D-pad, but they are ordinary buttons. The app now accepts both. *Not confirmed in game yet.*
 - **An AI worker no longer changes the vehicle's name for the app**, which gave it other forces and centering settings while the worker drove.
