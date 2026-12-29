@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.19.2] - 2026-12-28 (beta)
+## [0.19.2] - 2026-12-29 (beta)
 
 ### Overview
 Fixes only, from your reports after 0.19.1: the Thrustmaster T598 wheel measurement, wheel oscillation while following the GPS on direct drive bases, a softer start when the GPS or an AI worker takes the wheel on strong direct drive bases, a safer calibration pulse, the app no longer writing keys into FS25's controls file by itself, and a clear notice when there is a new version.
