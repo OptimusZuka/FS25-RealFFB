@@ -645,6 +645,10 @@ function RealFFBTelemetry:buildLine()
             if #ts > 0 then table.insert(parts, "ts=" .. table.concat(ts, ";")) end
         end
     end
+    local ws = RealFFBTelemetry.wheelSpin(vehicle)
+    if ws ~= nil then table.insert(parts, "ws=" .. ws) end
+    local wet = try(function() return g_currentMission.environment.weather:getGroundWetness() end)
+    if isNum(wet) then table.insert(parts, "wet=" .. fmt(wet)) end
     local gff = try(function() return gameFfb(vehicle, inp.active and inp.steer or nil) end)
     if gff ~= nil then table.insert(parts, gff) end
     return table.concat(parts, "|")
@@ -689,6 +693,31 @@ function RealFFBTelemetry.vehicleName(vehicle)
     st.names = st.names or setmetatable({}, { __mode = "k" })
     st.names[vehicle] = full
     return full
+end
+
+-- Tyre forces: per wheel "axle speed (rad/s),radius (m),longitudinal slip,friction". Read only. Only where the
+-- physics runs (single player / host); anything the game does not have is sent as "nan" or the field is left out.
+function RealFFBTelemetry.wheelSpin(vehicle)
+    local spec = vehicle.spec_wheels
+    if spec == nil or type(spec.wheels) ~= "table" or type(getWheelShapeAxleSpeed) ~= "function" then return nil end
+    if g_currentMission == nil or type(g_currentMission.getIsServer) ~= "function" or not g_currentMission:getIsServer() then return nil end
+    local out, any = {}, false
+    for i, w in ipairs(spec.wheels) do
+        if i > 16 then break end
+        local node, shape = wheelValue(w, "node"), wheelValue(w, "wheelShape")
+        local speed, slip = nil, nil
+        if node ~= nil and shape ~= nil and wheelValue(w, "wheelShapeCreated") ~= false then
+            local ok, s = pcall(getWheelShapeAxleSpeed, node, shape)
+            if ok and isNum(s) then speed = s; any = true end
+            if type(getWheelShapeSlip) == "function" then
+                local ok2, ls = pcall(getWheelShapeSlip, node, shape)
+                if ok2 then slip = ls end
+            end
+        end
+        table.insert(out, fmt(speed) .. "," .. fmt(wheelValue(w, "radius")) .. "," .. fmt(slip) .. "," .. fmt(wheelValue(w, "tireGroundFrictionCoeff")))
+    end
+    if not any then return nil end
+    return table.concat(out, ";")
 end
 
 -- how long until the app's file is read again; 0.19.2: at once when the player gets into a vehicle

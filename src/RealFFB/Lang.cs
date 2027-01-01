@@ -139,6 +139,8 @@ namespace FS25RealFFB
             "Standstill weight (friction)", "Peso parado (atrito)", "Peso en parado (fricción)", "Poids à l'arrêt (friction)",
             "Reference speed", "Velocidade de referência", "Velocidad de referencia", "Vitesse de référence",
             "Suspension bumps", "Pancadas da suspensão", "Golpes de suspensión", "Chocs de suspension",
+            "Tyre forces", "Forças dos pneus", "Fuerzas de los neumáticos", "Forces des pneus",
+            "Steering weight from the tyres. Cars and trucks: heavier in a bend, light when the front slides. All wheeled vehicles: a rumble when the wheels spin. Centering when driving straight does not change. 0% = off.", "Peso da direção vindo dos pneus. Carros e caminhões: mais pesada na curva, leve quando a frente escorrega. Todos os veículos com rodas: vibração quando as rodas patinam. A centralização em reta não muda. 0% = desligado.", "Peso de la dirección según los neumáticos. Coches y camiones: más pesada en curva, ligera cuando el frente patina. Todos los vehículos con ruedas: vibración cuando las ruedas patinan. El centrado en recta no cambia. 0% = desactivado.", "Poids de la direction selon les pneus. Voitures et camions : plus lourde en virage, légère quand l'avant glisse. Tous les véhicules à roues : vibration quand les roues patinent. Le centrage en ligne droite ne change pas. 0% = désactivé.",
             "Terrain texture", "Textura do terreno", "Textura del terreno", "Texture du terrain",
             "Engine vibration", "Vibração do motor", "Vibración del motor", "Vibration moteur",
             "Steering sensitivity", "Sensibilidade da direção", "Sensibilidad de la dirección", "Sensibilité de direction",

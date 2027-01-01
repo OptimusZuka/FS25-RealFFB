@@ -57,6 +57,7 @@ namespace FS25RealFFB
         public bool FollowAuto = true;     // 0.11: o volante segue a IA / o GPS do jogo (0.19.1: so para migrar)
         // 0.19.1 (issue #19): separate options. Files from before 0.19.1 only have FollowAuto: both take its value.
         public bool FollowAi = true, FollowGps = true;
+        public double TyreForces = 0;         // cornering weight, front slide, wheel spin; 0 = off (exactly as 0.19.2)
         public double FollowStrength = 1.0;   // 0.19.2 (#23): force used to follow AI / GPS, 0.1..1 (1 = as before)
         // 0.19.2: write free keyboard keys into FS25's inputBinding.xml for wheel actions without one (old keyboard
         // fallback). OFF by default: since 0.18 the buttons go through FS25's own controls, and writing the player's
@@ -262,6 +263,7 @@ namespace FS25RealFFB
             sb.AppendLine("FollowAuto=" + (FollowAi || FollowGps ? "1" : "0"));
             sb.AppendLine("FollowAi=" + (FollowAi ? "1" : "0"));
             sb.AppendLine("FollowGps=" + (FollowGps ? "1" : "0"));
+            sb.AppendLine("TyreForces=" + TyreForces.ToString(c));
             sb.AppendLine("FollowStrength=" + FollowStrength.ToString(c));
             sb.AppendLine("AddKeysToGameFile=" + (AddKeysToGameFile ? "1" : "0"));
             sb.AppendLine("RealisticCentering=" + (RealisticCentering ? "1" : "0"));
@@ -343,6 +345,7 @@ namespace FS25RealFFB
                         case "FollowAuto": s.FollowAuto = v == "1"; if (!s.followSplitRead) { s.FollowAi = s.FollowAuto; s.FollowGps = s.FollowAuto; } break;
                         case "FollowAi": s.FollowAi = v == "1"; s.followSplitRead = true; break;
                         case "FollowGps": s.FollowGps = v == "1"; s.followSplitRead = true; break;
+                        case "TyreForces": if (isNum) s.TyreForces = Clamp01(d); break;
                         case "FollowStrength": if (isNum) s.FollowStrength = Math.Max(0.1, Math.Min(1, d)); break;
                         case "AddKeysToGameFile": s.AddKeysToGameFile = v == "1"; break;
                         case "RealisticCentering": s.RealisticCentering = v == "1"; break;

@@ -33,6 +33,7 @@ namespace FS25RealFFB
             { "Standstill weight (friction)", "Weight of the hydraulic steering when stopped or crawling. Fades as speed rises." },
             { "Reference speed", "Speed at which centering and damping reach full strength." },
             { "Follow strength", "How strongly the wheel turns by itself to follow the GPS or an AI worker. 100% = normal. Lower it if that feels too strong; 'Force multiplier' does not make it stronger on direct drive bases." },
+            { "Tyre forces", "Steering weight from the tyres. Cars and trucks: heavier in a bend, light when the front slides. All wheeled vehicles: a rumble when the wheels spin. Centering when driving straight does not change. 0% = off." },
             { "Suspension bumps", "Strength of bumps, potholes and impacts." },
             { "Terrain texture", "Vibration of the ground: tarmac, dirt, grass and field." },
             { "Engine vibration", "Engine vibration. Follows RPM and load; stronger at a standstill, softer while driving." },
@@ -180,6 +181,7 @@ namespace FS25RealFFB
         private string centerNote = "";   // texto curto para o painel ao vivo
         private string centerVeh = null, centerKey = null;
         private SteerKind centerKind = SteerKind.Unknown;
+        private string recipeVeh;
         private bool fillingCenter;
         private double lastProfileSaveMs;
         private Label profileLabel;
@@ -467,6 +469,8 @@ namespace FS25RealFFB
                 delegate(int v) { settings.Bumps = v / 100.0; }, Pct));
             flow.Controls.Add(Slider("Terrain texture", 0, 100, (int)(settings.Texture * 100),
                 delegate(int v) { settings.Texture = v / 100.0; }, Pct));
+            flow.Controls.Add(Slider("Tyre forces", 0, 100, (int)Math.Round(settings.TyreForces * 100),
+                delegate(int v) { settings.TyreForces = v / 100.0; }, Pct));
             flow.Controls.Add(Slider("Engine vibration", 0, 100, (int)(settings.Engine * 100),
                 delegate(int v) { settings.Engine = v / 100.0; }, Pct));
             flow.Controls.Add(Slider("Engine start", 0, 100, (int)Math.Round(settings.EngineStart * 100),
@@ -1095,7 +1099,7 @@ namespace FS25RealFFB
             ApplyTuning(t);
             settings.ForceScale = 1.0;
             loadingProfile = true;
-            try { SetSlider("Force multiplier", 100); SetSlider("Follow strength", 100); } finally { loadingProfile = false; }
+            try { SetSlider("Force multiplier", 100); SetSlider("Follow strength", 100); SetSlider("Tyre forces", 0); } finally { loadingProfile = false; }
             UpdateMaxSlider();
             try { settings.Save(); } catch { }
             UpdateProfileLabel();
@@ -1135,6 +1139,9 @@ namespace FS25RealFFB
             }
             if (inVeh || centerVeh == null) centerVeh = veh;   // ao sair do veiculo mantem-se o ultimo (pausa, menus)
             int mode = CenteringOverrides.Get(centerVeh);
+            TyreRecipe recipe = inVeh ? TyreRecipe.For(centerKind, f.VehicleType, f.Category, mode == 1) : engine.Recipe;
+            if (recipe.Name != engine.Recipe.Name || inVeh && veh != recipeVeh) { recipeVeh = veh; Log("Tyre forces: " + veh + " -> " + recipe.Name + (settings.TyreForces > 0 ? "" : " (off)")); }
+            engine.Recipe = recipe;
             bool centers = mode == 1 || (mode == 0 && (!settings.RealisticCentering || CenteringRules.CentersInRealLife(centerKind)));
             string key = centerVeh + "|" + mode + "|" + centerKind + "|" + settings.RealisticCentering + "|" + L.Current;
             if (key != centerKey && centerCard != null)
@@ -1202,7 +1209,7 @@ namespace FS25RealFFB
             t.LargeChange = Math.Max(1, (max - min) / 20);
             l.Text = L.T(title);
             v.Text = fmt(t.Value);
-            t.ValueChanged += delegate { onChange(t.Value); v.Text = fmt(t.Value); if (!loadingProfile && title != "Follow strength") TuningChanged(); };
+            t.ValueChanged += delegate { onChange(t.Value); v.Text = fmt(t.Value); if (!loadingProfile && title != "Follow strength" && title != "Tyre forces") TuningChanged(); };
             sliders[title] = t;
             string help;
             if (Help.TryGetValue(title, out help)) { help = L.T(help); tips.SetToolTip(p, help); tips.SetToolTip(l, help); tips.SetToolTip(v, help); tips.SetToolTip(t, help); }

@@ -90,7 +90,7 @@ namespace FS25RealFFB
                 //    it the wheel stops a few degrees from the centre instead (safe);
                 //  - damper: native, constant, at least CenterDamp while centering. Position independent.
                 o.SpringOffset = 0;
-                o.SpringCoef = (int)Math.Min(10000.0, o.SpringSat * 10000.0 / (MainSatDeg * 10000.0 / WheelDeg));
+                o.SpringCoef = (int)Math.Min(10000.0, o.SpringSat / TyreW(r) * 10000.0 / (MainSatDeg * 10000.0 / WheelDeg));
                 if (o.SpringCoef < 1) o.SpringCoef = 1;
                 double deg = Clamp(wheelPos, -1, 1) * WheelDeg;
                 double aux = AuxNm(s) * Clamp(r.SpringNm / AuxFullAtNm, 0, 1);
@@ -104,7 +104,22 @@ namespace FS25RealFFB
                 o.DamperCoef = Math.Max(o.DamperCoef, CenterDamp);
                 o.DamperSat = Math.Max(o.DamperSat, o.SpringSat);
             }
+            if (!r.Follow && o.SpringSat > 0 && Ok(wheelPos) && TyreW(r) != 1 && (s.GearDriven || s.NewCentering)) ApplyTyreWeight(o, TyreW(r), wheelPos);
             return o;
+        }
+
+        private static double TyreW(ForceRequest r) { return r.Follow || !Ok(r.TyreWeight) ? 1 : Clamp(r.TyreWeight, 0.2, 1.6); }
+
+        // "Tyre forces" on a spring with a fixed centre. Lighter: a softer spring. Heavier: the stiffness is often already at the
+        // DirectInput limit, so the spring is moved a little past the centre, by the wheel position only (as the 0.17.1 centering
+        // does). The weight is 1 near the centre, so the centre itself never moves.
+        private static void ApplyTyreWeight(FfbOutput o, double w, double wheelPos)
+        {
+            if (w < 1) { o.SpringCoef = (int)(o.SpringCoef * w); return; }
+            if (o.SpringCoef < 200) return;
+            double x = Clamp(wheelPos, -1, 1) * 10000.0;
+            double now = Math.Min(o.SpringSat / w, Math.Abs(x) * o.SpringCoef / 10000.0);
+            o.SpringOffset = (int)Math.Round(Clamp(x - Math.Sign(x) * now * w * 10000.0 / o.SpringCoef, -10000, 10000));
         }
     }
 

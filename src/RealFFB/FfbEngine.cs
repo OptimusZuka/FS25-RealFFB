@@ -20,6 +20,8 @@ namespace FS25RealFFB
 {
     internal sealed class FfbEngine
     {
+        internal readonly TyreSense Tyres = new TyreSense();    // "Tyre forces" (off by default)
+        internal TyreRecipe Recipe = TyreRecipe.None;           // set by the window when the vehicle changes
         private double gain;
         private double bump;
         private double vertEnergy;
@@ -172,6 +174,20 @@ namespace FS25RealFFB
                 o.SpringNm = Math.Max(o.SpringNm, o.GameSpringNm);
             }
             double noCenter = 1 - centerSm;
+
+            // "Tyre forces": scales the centering of road vehicles. It never goes below today's centering, except while the
+            // front slides. The extra weight fades out towards the centre (by position only, never by wheel speed), so a
+            // released wheel arrives at the centre with the same force as before.
+            Tyres.Update(f, Recipe, dt);
+            double feel = Clamp(s.TyreForces, 0, 1);
+            if (feel > 0)
+            {
+                double deg = Ok(WheelPos) ? Math.Abs(WheelPos) * 540.0 : 90.0;
+                double far = Clamp((deg - 15) / 45, 0, 1); far = far * far * (3 - 2 * far);
+                double weight = (1 + Recipe.Corner * feel * Tyres.Corner * far) * (1 - Recipe.Relief * feel * Tyres.Slide);
+                o.SpringNm *= weight;
+                o.TyreWeight = weight;
+            }
 
             // Direcao hidraulica (orbitrol) parado ou quase parado: o volante nao centra, mas tem peso
             // viscoso (o oleo a passar na valvula) e o pneu arrasta no chao. Plena ate ~1 km/h e some
@@ -365,6 +381,13 @@ namespace FS25RealFFB
                 if (hz < 4) hz = 4;
             }
             o.TextureHz = hz;
+            // "Tyre forces": spinning wheels. The lugs pass at the speed of the WHEEL, not of the vehicle.
+            if (feel > 0 && Tyres.Spin > 0.01 && !f.ContactUnknown)
+            {
+                o.TextureNm += feel * Tyres.Spin * s.Texture * s.MaxNm * (s.GearDriven ? 0.10 : 0.30) * mod;
+                double lug = s.GearDriven ? Clamp(5 + Tyres.WheelSpeed, 5, 14) : Clamp(6 + Tyres.WheelSpeed * 1.5, 6, 25);
+                o.TextureHz = Math.Round(hz + (lug - hz) * Tyres.Spin);
+            }
 
             // Motor: vibracao a frequencia de combustao (6 cilindros, 4 tempos: rpm/20 Hz),
             // um pouco mais forte com carga; parado e ao ralenti sente-se melhor.

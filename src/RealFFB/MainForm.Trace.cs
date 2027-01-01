@@ -22,6 +22,8 @@ namespace FS25RealFFB
         private const long TraceMaxBytes = 50L * 1024 * 1024;
         private StreamWriter traceW;
         private int traceCheckMs;
+        private const bool TyreTestRecording = true;   // TEST BUILD ONLY: set to false before any release
+        private bool tyreSession;
         private bool traceChecked, traceOn, traceStopped;
         private double traceStartMs;
 
@@ -32,15 +34,19 @@ namespace FS25RealFFB
             if (!traceChecked || unchecked(now - traceCheckMs) > 2000)
             {
                 traceCheckMs = now; traceChecked = true;
-                bool want = !traceStopped && File.Exists(AppInfo.DataFile("trace.on"));
+                // Test build: once "Tyre forces" was used, the whole session is recorded (also at 0 %, to compare), in its own file
+                if (TyreTestRecording && settings.TyreForces > 0) tyreSession = true;
+                bool byFile = File.Exists(AppInfo.DataFile("trace.on"));
+                bool want = !traceStopped && (byFile || tyreSession);
                 if (want && traceW == null)
                 {
                     try
                     {
-                        traceW = new StreamWriter(AppInfo.DataFile("RealFFB_trace.csv"), true);
-                        traceW.WriteLine("ms;kmh;wheelPos;sentSteer;gameSteer;springSat;springK;springOff;damperSat;damperK;frictionSat;const;sine;active;engineOn;rpm;gain;engineMag;yawRate;latVel;wheelAngle;springNm;auxNm;damperNm;massT;tyre");
+                        string tname = byFile ? "RealFFB_trace.csv" : "RealFFB_tyres_" + DateTime.Now.ToString("yyyyMMdd-HHmm", System.Globalization.CultureInfo.InvariantCulture) + ".csv";
+                        traceW = new StreamWriter(AppInfo.DataFile(tname), true);
+                        traceW.WriteLine("ms;kmh;wheelPos;sentSteer;gameSteer;springSat;springK;springOff;damperSat;damperK;frictionSat;const;sine;active;engineOn;rpm;gain;engineMag;yawRate;latVel;wheelAngle;springNm;auxNm;damperNm;massT;tyre;vehicle;recipe;tyreForces;vz;wy;slideDeg;slide;latAcc;corner;spin;spinOk;wet;wheels;wheelspin");
                         traceStartMs = clock.Elapsed.TotalMilliseconds;
-                        Log("Diagnostic trace ON -> RealFFB_trace.csv (stops by itself after 30 min or 50 MB)");
+                        Log("Diagnostic trace ON -> " + tname + " (stops by itself after 30 min or 50 MB)");
                     }
                     catch { traceW = null; }
                 }
@@ -76,7 +82,12 @@ namespace FS25RealFFB
                     // 0.18: requested centering force (Nm, from the physics - NOT measured torque), helper torque, damper,
                     // mass, raw tyre data from the mod (lat slip,contact force per wheel; empty if the game gives none)
                     + string.Format(c, ";{0:0.000};{1:0.000};{2:0.000};{3:0.0};{4}", o.SpringNm, o.AuxNm, o.DamperNm,
-                        (f != null && !double.IsNaN(f.MassT)) ? f.MassT : 0, f != null && f.TyreRaw != null ? f.TyreRaw : ""));
+                        (f != null && !double.IsNaN(f.MassT)) ? f.MassT : 0, f != null && f.TyreRaw != null ? f.TyreRaw.Replace(';', '/') : "")
+                    // tyre forces: everything needed to tune them. Per wheel, separated by "/": contact,ground,suspension,angle,x,z
+                    + string.Format(c, ";{0};{1};{2:0.00};{3:0.000};{4:0.0000};{5:0.00};{6:0.000};{7:0.00};{8:0.000};{9:0.000};{10};{11:0.00};{12};{13}",
+                        f != null ? f.Vehicle.Replace(';', ' ') : "", engine.Recipe.Name, settings.TyreForces, f != null ? f.Vz : double.NaN, f != null ? f.Wy : double.NaN,
+                        engine.Tyres.SlideDeg, engine.Tyres.Slide, engine.Tyres.LatAcc, engine.Tyres.Corner, engine.Tyres.Spin, engine.Tyres.SpeedTrusted ? 1 : 0, f != null ? f.Wetness : double.NaN,
+                        f != null && f.WheelsRaw != null ? f.WheelsRaw.Replace(';', '/') : "", f != null && f.WheelSpinRaw != null ? f.WheelSpinRaw.Replace(';', '/') : ""));
             }
             catch { }
         }

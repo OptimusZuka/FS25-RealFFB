@@ -68,5 +68,22 @@ local due = RealFFBTelemetry.readNow
 due(0, false)
 ok("input file: read at once when entering a vehicle", due(1, true) == true)
 
+-- tyre forces: wheel speeds
+do
+    local server = true
+    local oldM, oldG, oldS = g_currentMission, getWheelShapeAxleSpeed, getWheelShapeSlip
+    g_currentMission = { getIsServer = function() return server end }
+    local v = { spec_wheels = { wheels = { { physics = { node = 1, wheelShape = 7, radius = 0.8 } }, { physics = {} } } } }
+    getWheelShapeAxleSpeed = nil
+    ok("wheel speed: nothing sent when the game has no such function", RealFFBTelemetry.wheelSpin(v) == nil)
+    getWheelShapeAxleSpeed = function(n, s) return 5 end
+    getWheelShapeSlip = function() error("x") end
+    local t = RealFFBTelemetry.wheelSpin(v)
+    ok("wheel speed: speed and radius per wheel, errors contained (" .. tostring(t) .. ")", type(t) == "string" and t:match("^5[%.0]*,0%.8[0]*,") ~= nil and select(2, t:gsub(";", "")) == 1)
+    server = false
+    ok("wheel speed: nothing on a multiplayer client", RealFFBTelemetry.wheelSpin(v) == nil)
+    g_currentMission, getWheelShapeAxleSpeed, getWheelShapeSlip = oldM, oldG, oldS
+end
+
 print(string.format("%d lua tests (vehicle look), %d failures", passes + fails, fails))
 return fails

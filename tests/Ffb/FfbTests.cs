@@ -81,6 +81,7 @@ namespace FS25RealFFB.Tests
             FfbStateTransitions();
             DedicatedServer();
             Release0192SafetyTests.Run(Ok);
+            TyreForceTests.Run(Ok);
             Console.WriteLine("passed " + pass + ", failed " + fail);
             foreach (string f in failures) Console.WriteLine("  - " + f);
             return fail == 0 ? 0 : 1;

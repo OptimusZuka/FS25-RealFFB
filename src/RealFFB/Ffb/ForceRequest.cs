@@ -17,6 +17,9 @@ namespace FS25RealFFB
 {
     internal sealed class ForceRequest
     {
+        // "Tyre forces": SpringNm already has it; a spring with a fixed centre also needs it, because far from the limit its force
+        // comes from the stiffness, which DirectInput caps. 1 = as always.
+        public double TyreWeight = 1;
         public double SpringNm, SpringK, SpringOffset;
         public double GameSpringNm;   // 0.18: FS25's own force-feedback force (diagnostics)
         public double DamperNm, DamperK;

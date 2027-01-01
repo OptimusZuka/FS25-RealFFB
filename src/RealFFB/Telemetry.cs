@@ -45,6 +45,9 @@ namespace FS25RealFFB
         public double[] WheelX = new double[0], WheelZ = new double[0];   // posicao no veiculo (m): x esquerda, z frente
         public double[] WheelSteerA = new double[0];
         public bool[] WheelContact = new bool[0];
+        public double[] WheelSpeed = new double[0];   // speed of each tyre's surface (m/s); empty = not sent by the mod
+        public string WheelsRaw, WheelSpinRaw;        // as sent, for the recording
+        public double Wetness = double.NaN;           // wet ground (weather), recording only
         public string VehicleType = "";
         public string Category = "";   // 0.12: categoria da loja do jogo
         // 0.19.1: aspeto para o desenho: marca da loja, cor base configurada (linear 0..1, como o jogo a guarda;
@@ -221,6 +224,19 @@ namespace FS25RealFFB
                     case "irx": { double a = Num(v); f.RouterRejected = double.IsNaN(a) ? 0 : (long)a; } break;
                     case "wbt": f.WheelSeen = v.Trim(); break;
                     case "ts": f.TyreRaw = v.Trim(); break;
+                    case "ws":
+                        {
+                            f.WheelSpinRaw = v.Trim();
+                            string[] ww = v.Split(';');
+                            f.WheelSpeed = new double[ww.Length];
+                            for (int wi = 0; wi < ww.Length; wi++)
+                            {
+                                string[] q = ww[wi].Split(',');
+                                f.WheelSpeed[wi] = q.Length >= 2 ? Num(q[0]) * Num(q[1]) : double.NaN;
+                            }
+                        }
+                        break;
+                    case "wet": f.Wetness = Num(v); break;
                     case "gff":
                         {
                             string[] g = v.Split(',');
@@ -229,7 +245,7 @@ namespace FS25RealFFB
                         break;
                 }
             }
-            if (wheels != null) ParseWheels(f, wheels);
+            if (wheels != null) { f.WheelsRaw = wheels; ParseWheels(f, wheels); }
             return f;
         }
 
